@@ -11,6 +11,7 @@ SRCS = test_main.c fake_port.c \
        $(APP)/util/crc32.c \
        $(APP)/drivers/fram.c \
        $(APP)/drivers/spiflash.c \
+       $(APP)/drivers/mcp2518fd.c \
        $(APP)/inputs/pulse_meter.c $(APP)/inputs/debounce.c $(APP)/inputs/analog.c $(APP)/inputs/turn.c \
        $(APP)/storage/rec_store.c $(APP)/storage/settings.c $(APP)/storage/odometer.c \
        $(APP)/logic/warnings.c \

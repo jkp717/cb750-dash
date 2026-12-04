@@ -5,6 +5,7 @@
 
 #include "../app/can/can_msgs.h"
 #include "../app/drivers/fram.h"
+#include "../app/drivers/mcp2518fd.h"
 #include "../app/inputs/analog.h"
 #include "../app/inputs/debounce.h"
 #include "../app/inputs/pulse_meter.h"
@@ -429,6 +430,107 @@ static void test_can_msgs(void)
     CHECK(rx.type == CAN_ALERT_INCOMING_CALL && strcmp(rx.text, "Bob") == 0);
 }
 
+static uint32_t mem32(uint16_t a)
+{
+    return (uint32_t)g_mcp[a] | ((uint32_t)g_mcp[a + 1] << 8) | ((uint32_t)g_mcp[a + 2] << 16) |
+           ((uint32_t)g_mcp[a + 3] << 24);
+}
+
+static void set32(uint16_t a, uint32_t v)
+{
+    g_mcp[a] = (uint8_t)v;
+    g_mcp[a + 1] = (uint8_t)(v >> 8);
+    g_mcp[a + 2] = (uint8_t)(v >> 16);
+    g_mcp[a + 3] = (uint8_t)(v >> 24);
+}
+
+static void test_mcp2518fd(void)
+{
+    puts("mcp2518fd");
+    CHECK(mcp_len_to_dlc(0) == 0 && mcp_len_to_dlc(8) == 8 && mcp_len_to_dlc(9) == 9);
+    CHECK(mcp_len_to_dlc(20) == 11 && mcp_len_to_dlc(64) == 15 && mcp_len_to_dlc(33) == 14);
+    CHECK(mcp_dlc_to_len(13) == 32 && mcp_dlc_to_len(15) == 64);
+
+    fake_port_reset();
+    fake_mcp_reset();
+    CHECK(mcp_init() == APP_OK);
+    CHECK((g_mcp[0x002] >> 5) == 0);                  /* OPMOD = normal FD */
+    CHECK(mem32(0x004) == 0x003E0F0Fu);               /* NBTCFG 500k */
+    CHECK(mem32(0x008) == 0x000E0303u);               /* DBTCFG 2M */
+    CHECK(mem32(0x00C) == 0x02020F00u);               /* TDC auto, TDCO 15, EDGFLTEN */
+    CHECK((mem32(0x000) & (1u << 20)) && !(mem32(0x000) & (1u << 19)) && (mem32(0x000) & (1u << 16)));
+    CHECK(mem32(0x050) == 0x07200000u);               /* TXQ 8 x 8 B, 3 attempts */
+    CHECK(mem32(0x05C) == 0xE3200080u);               /* FIFO1 TX 4 x 64 B */
+    CHECK(mem32(0x068) == 0x0F000009u);               /* FIFO2 RX 16 x 8 B */
+    CHECK(mem32(0x074) == 0xE3000009u);               /* FIFO3 RX 4 x 64 B */
+    CHECK(g_mcp[0x1D0] == 0x82 && mem32(0x1F0) == 0x120 && mem32(0x1F4) == 0x400007E0u);
+    CHECK(g_mcp[0x1D1] == 0x83 && mem32(0x1F8) == 0x142 && mem32(0x1FC) == 0x400007FFu);
+    CHECK(g_mcp[0xE04] == 0x40 && g_mcp[0xE05] == 0x00 && g_mcp[0xE07] == 0x03);
+    CHECK(mem32(0xE0C) == 1);                         /* ECC on */
+    CHECK(mem32(0x01C) == 0xB9020000u);               /* IE: IVM CERR SERR RXOV ECC RX */
+
+    /* Oscillator never ready -> timeout. */
+    fake_mcp_reset();
+    g_mcp[0xE01] = 0;
+    CHECK(mcp_init() == APP_ERR_TIMEOUT);
+
+    /* Classic send into the TXQ. */
+    fake_mcp_reset();
+    CHECK(mcp_init() == APP_OK);
+    g_mcp[0x054] = 0x01;          /* TXQ not full */
+    set32(0x058, 0x010);          /* UA -> RAM 0x410 */
+    can_msg_t m = { .id = 0x101, .dlc = 8, .data = { 1, 2, 3, 4, 5, 6, 7, 8 } };
+    CHECK(mcp_send(&m) == APP_OK);
+    CHECK(mem32(0x410) == 0x101 && mem32(0x414) == 0x08);
+    CHECK(g_mcp[0x418] == 1 && g_mcp[0x41F] == 8);
+    CHECK(g_mcp[0x051] == 0x03);  /* UINC | TXREQ */
+    g_mcp[0x054] = 0x00;          /* full */
+    CHECK(mcp_send(&m) == APP_ERR);
+
+    /* FD send into FIFO1: 20 bytes -> DLC 11, FDF + BRS. */
+    g_mcp[0x060] = 0x01;
+    set32(0x064, 0x040);
+    mcp_frame_t fd = { .id = 0x141, .fdf = true, .brs = true, .len = 20 };
+    for (int i = 0; i < 20; i++) fd.data[i] = (uint8_t)(0xA0 + i);
+    CHECK(mcp_send_fd(&fd) == APP_OK);
+    CHECK(mem32(0x440) == 0x141 && mem32(0x444) == 0xCBu);
+    CHECK(g_mcp[0x448] == 0xA0 && g_mcp[0x45B] == 0xB3);
+    CHECK(g_mcp[0x05D] == 0x03);
+
+    /* Receive a classic frame from FIFO2. */
+    mcp_frame_t f;
+    CHECK(mcp_receive(&f) == APP_ERR_EMPTY);
+    g_mcp[0x06C] = 0x01;
+    set32(0x070, 0x100);
+    set32(0x500, 0x131);
+    set32(0x504, 0x08);
+    for (int i = 0; i < 8; i++) g_mcp[0x508 + i] = (uint8_t)(0x10 + i);
+    CHECK(mcp_receive(&f) == APP_OK);
+    CHECK(f.id == 0x131 && !f.ext && !f.fdf && f.len == 8 && f.data[7] == 0x17);
+    CHECK(g_mcp[0x069] == 0x01);  /* UINC */
+    g_mcp[0x06C] = 0x00;
+
+    /* Receive an extended-ID FD frame from FIFO3. */
+    uint32_t xid = 0x18DAF110u;
+    g_mcp[0x078] = 0x01;
+    set32(0x07C, 0x200);
+    set32(0x600, ((xid >> 18) & 0x7FFu) | ((xid & 0x3FFFFu) << 11));
+    set32(0x604, 0xD0u | 15u);    /* FDF BRS IDE DLC 15 */
+    g_mcp[0x608 + 63] = 0x5A;
+    CHECK(mcp_receive(&f) == APP_OK);
+    CHECK(f.id == xid && f.ext && f.fdf && f.brs && f.len == 64 && f.data[63] == 0x5A);
+
+    /* Service: bus error + RX overflow on FIFO2, TEC 128 (error passive). */
+    mcp_status_t s;
+    memset(&s, 0, sizeof s);
+    set32(0x01C, (mem32(0x01C) & 0xFFFF0000u) | (1u << 13) | (1u << 11));
+    set32(0x028, 1u << 2);
+    set32(0x034, (1u << 20) | (128u << 8));
+    CHECK(mcp_service(&s) == APP_OK);
+    CHECK(s.bus_errors == 1 && s.rx_overflows == 1 && s.tec == 128 && s.error_passive && !s.bus_off);
+    CHECK(g_mcp[0x01D] == 0xDF);  /* CERRIF written 0, others written 1 */
+}
+
 int main(void)
 {
     test_crc32();
@@ -441,6 +543,7 @@ int main(void)
     test_debounce_turn();
     test_warnings();
     test_can_msgs();
+    test_mcp2518fd();
     printf("\n%d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

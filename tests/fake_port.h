@@ -11,4 +11,8 @@ extern long g_fram_write_limit;
 
 void fake_port_reset(void);
 
+extern uint8_t g_mcp[4096];
+extern uint32_t g_mcp_writes;
+void fake_mcp_reset(void);
+
 #endif

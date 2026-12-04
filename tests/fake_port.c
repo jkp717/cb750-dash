@@ -91,6 +91,51 @@ static uint8_t fram_byte(uint8_t in)
     return out;
 }
 
+/*
+ * Minimal MCP2518FD: a flat 4 KB register/RAM space. READ/WRITE with auto-increment.
+ * Writing REQOP (CiCON byte 3) is reflected in OPMOD (byte 2) at once. Everything else is
+ * plain memory, so tests preload status/UA registers to steer the driver.
+ */
+uint8_t g_mcp[4096];
+uint32_t g_mcp_writes; /* count of WRITE instructions */
+static uint8_t s_mcp_hdr[2];
+static uint16_t s_mcp_addr;
+
+void fake_mcp_reset(void)
+{
+    memset(g_mcp, 0, sizeof g_mcp);
+    g_mcp[0xE01] = 0x04;  /* OSC.OSCRDY */
+    g_mcp[0x002] = 0x80;  /* OPMOD = config */
+    g_mcp_writes = 0;
+}
+
+static uint8_t mcp_byte(uint8_t in)
+{
+    uint8_t out = 0xFF;
+    if (s_pos < 2) {
+        s_mcp_hdr[s_pos] = in;
+        if (s_pos == 1) {
+            s_mcp_addr = (uint16_t)(((s_mcp_hdr[0] & 0x0F) << 8) | s_mcp_hdr[1]);
+            if ((s_mcp_hdr[0] >> 4) == 0x2) {
+                g_mcp_writes++;
+            }
+        }
+    } else {
+        uint8_t cmd = s_mcp_hdr[0] >> 4;
+        if (cmd == 0x3) {
+            out = g_mcp[s_mcp_addr];
+        } else if (cmd == 0x2) {
+            g_mcp[s_mcp_addr] = in;
+            if (s_mcp_addr == 0x003) {
+                g_mcp[0x002] = (uint8_t)((g_mcp[0x002] & 0x1F) | ((in & 0x07) << 5));
+            }
+        }
+        s_mcp_addr = (s_mcp_addr + 1) & 0x0FFF;
+    }
+    s_pos++;
+    return out;
+}
+
 app_status_t port_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
 {
     if (s_cs == PORT_CS_FRAM && g_fram_fail_reads > 0) {
@@ -99,7 +144,7 @@ app_status_t port_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
     }
     for (size_t i = 0; i < len; i++) {
         uint8_t in = tx ? tx[i] : 0xFF;
-        uint8_t out = (s_cs == PORT_CS_FRAM) ? fram_byte(in) : 0xFF;
+        uint8_t out = (s_cs == PORT_CS_FRAM) ? fram_byte(in) : (s_cs == PORT_CS_CAN) ? mcp_byte(in) : 0xFF;
         if (rx) {
             rx[i] = out;
         }
@@ -107,9 +152,10 @@ app_status_t port_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
     return APP_OK;
 }
 
+/* Advances 1 ms per call so driver wait loops terminate. Tests that need a fixed time pass it explicitly. */
 uint32_t port_millis(void)
 {
-    return g_fake_ms;
+    return g_fake_ms++;
 }
 
 uint32_t port_irq_save(void)
