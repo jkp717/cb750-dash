@@ -1,0 +1,27 @@
+# Host unit tests for app/. Needs gcc (or clang: make CC=clang).
+#   make -C tests            build and run (Linux/macOS/WSL, with sanitizers)
+#   make -C tests SAN=       on MinGW/MSYS2, which has no AddressSanitizer
+CC ?= gcc
+SAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wno-sign-conversion -O1 -g $(SAN)
+LDLIBS = -lm
+
+APP = ../app
+SRCS = test_main.c fake_port.c \
+       $(APP)/util/crc32.c \
+       $(APP)/drivers/fram.c \
+       $(APP)/drivers/spiflash.c \
+       $(APP)/inputs/pulse_meter.c $(APP)/inputs/debounce.c $(APP)/inputs/analog.c $(APP)/inputs/turn.c \
+       $(APP)/storage/rec_store.c $(APP)/storage/settings.c $(APP)/storage/odometer.c \
+       $(APP)/logic/warnings.c
+
+run: test_app
+	./test_app
+
+test_app: $(SRCS) $(wildcard $(APP)/*/*.h) $(APP)/port.h fake_port.h
+	$(CC) $(CFLAGS) -o $@ $(SRCS) $(LDLIBS)
+
+clean:
+	rm -f test_app test_app.exe
+
+.PHONY: run clean

@@ -1,0 +1,27 @@
+# CubeIDE build output
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+
+# CubeIDE / Eclipse per-user files
+.metadata/
+.settings/
+*.launch
+!cb750_brain/*.launch
+
+# Host tests
+tests/test_app
+tests/test_app.exe
+
+# Editors / OS
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
