@@ -28,10 +28,12 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `storage/settings` | User settings with defaults and range checks. |
 | `storage/odometer` | Odometer, trips A/B, maintenance reference points (integer metres). |
 | `logic/warnings` | Indicator and warning bits (oil lamp vs. oil pressure warning, battery, oil temp). |
+| `can/can_msgs` | CAN IDs, rates, frame pack/unpack, phone-alert segmentation (`docs/can_protocol.md`). Shared with the gauge. |
 
 ## Not done yet
 
-- MCP2518FD driver (port of Microchip's `drv_canfdspi`) and CAN message definitions (IDs and layouts not assigned yet).
+- MCP2518FD driver (port of Microchip's `drv_canfdspi`).
+- Firmware-update frames (0x140-0x142) detailed design.
 - `port_stm32.c` and the main task loop (needs the generated project).
 - BLE: ANCS + CTS clients.
 - Bootloader / OTA.
@@ -40,5 +42,6 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 
 - Tyre circumference default 2040 mm (measure).
 - Oil hot threshold default 130 °C (confirm for the air-cooled engine).
-- Maintenance items and intervals (all disabled).
+- Maintenance defaults (`app/storage/maint_items.h`): oil + filter 3000 mi, chain 500 mi, valves 6000 mi, plugs 6000 mi.
+  Typical values; check the CB750K service manual.
 - Oil temperature curve uses only the 5 AEM points in HANDOFF.md; add the full table for better accuracy below 60 °C.

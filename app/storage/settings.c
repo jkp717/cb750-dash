@@ -37,8 +37,11 @@ void settings_defaults(settings_t *s)
         .nocharge_rpm = 3000,
         .oil_warn_rpm = 500,
         .lockout_dkmh = 50,       /* 5 km/h */
-        .maint_interval_m = { 0, 0, 0, 0 }, /* items not defined yet */
     };
+    static const maint_item_def_t k_items[MAINT_ITEMS] = MAINT_ITEM_TABLE;
+    for (unsigned i = 0; i < MAINT_ITEMS; i++) {
+        s->maint_interval_m[i] = MILES_TO_M(k_items[i].default_miles);
+    }
 }
 
 bool settings_sanitize(settings_t *s)

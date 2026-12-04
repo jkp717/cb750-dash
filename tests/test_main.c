@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../app/can/can_msgs.h"
 #include "../app/drivers/fram.h"
 #include "../app/inputs/analog.h"
 #include "../app/inputs/debounce.h"
@@ -337,6 +338,97 @@ static void test_warnings(void)
     CHECK(!(warnings_update(&ws, &in, &cfg, 50) & WARN_OIL_HOT));
 }
 
+static void test_can_msgs(void)
+{
+    puts("can_msgs");
+    can_msg_t m;
+    uint8_t ctr = 0;
+
+    can_status_t st = { .warn_bits = 0x1234, .turn_raw = CAN_TURN_L_LIT, .sys_flags = CAN_SYS_CLOCK_SYNCED };
+    can_pack_status(&m, &st, 0x1B); /* only low nibble used */
+    CHECK(m.id == 0x100 && m.dlc == 8);
+    CHECK(m.data[0] == 0x34 && m.data[1] == 0x12); /* little-endian */
+    CHECK(m.data[7] == 0xB0);
+    can_status_t st2;
+    CHECK(can_unpack_status(&m, &st2, &ctr));
+    CHECK(st2.warn_bits == 0x1234 && st2.turn_raw == CAN_TURN_L_LIT && ctr == 0x0B);
+    CHECK(!can_unpack_speed_rpm(&m, &(can_speed_rpm_t){ 0 }, NULL)); /* wrong id */
+
+    can_engine_clock_t ec = { .oil_temp_dc = -125, .oilt_status = 0, .hour = CAN_HOUR_NOT_SYNCED };
+    can_pack_engine_clock(&m, &ec, 1);
+    can_engine_clock_t ec2;
+    CHECK(can_unpack_engine_clock(&m, &ec2, NULL));
+    CHECK(ec2.oil_temp_dc == -125 && ec2.hour == CAN_HOUR_NOT_SYNCED);
+
+    can_trip_t tr = { .trip_a_m = 123456, .trip_b_m = 4000000000u };
+    can_pack_trip(&m, &tr, 2);
+    can_trip_t tr2;
+    CHECK(can_unpack_trip(&m, &tr2, NULL));
+    CHECK(tr2.trip_a_m == 123460);              /* 10 m resolution */
+    CHECK(tr2.trip_b_m == 0xFFFFFFu * 10u);     /* saturates */
+
+    can_maint_t mt = { .item = 2, .state = CAN_MAINT_OVERDUE, .remaining_m = -1500 };
+    can_pack_maint(&m, &mt, 3);
+    can_maint_t mt2;
+    CHECK(can_unpack_maint(&m, &mt2, NULL) && mt2.remaining_m == -1500 && mt2.item == 2);
+
+    can_setting_set_t ss = { .key = CAN_SET_TYRE_CIRC_MM, .value = 1995 };
+    can_pack_setting_set(&m, &ss, 4);
+    can_setting_set_t ss2;
+    CHECK(can_unpack_setting_set(&m, &ss2, NULL) && ss2.key == CAN_SET_TYRE_CIRC_MM && ss2.value == 1995);
+
+    can_hb_t hb = { .ver = { 0, 1, 2 }, .state = CAN_HB_RUN, .fault_bits = 0x8001, .extra = 77 };
+    can_pack_hb(&m, CAN_ID_GAUGE_HB, &hb, 5);
+    can_hb_t hb2;
+    CHECK(!can_unpack_hb(&m, CAN_ID_BRAIN_HB, &hb2, NULL));
+    CHECK(can_unpack_hb(&m, CAN_ID_GAUGE_HB, &hb2, NULL) && hb2.fault_bits == 0x8001 && hb2.extra == 77);
+
+    /* Phone alert round trip, several lengths. */
+    static const char *texts[] = { "", "Bob", "Josh P", "Mom (mobile) - running late, be there in 10" };
+    for (unsigned t = 0; t < sizeof texts / sizeof texts[0]; t++) {
+        can_alert_tx_t tx;
+        can_alert_rx_t rx;
+        can_alert_rx_init(&rx);
+        can_alert_tx_init(&tx, (uint8_t)t, CAN_ALERT_TEXT, texts[t], strlen(texts[t]));
+        bool done = false;
+        int frames = 0;
+        while (can_alert_tx_next(&tx, &m)) {
+            frames++;
+            done = can_alert_rx_feed(&rx, &m, 0);
+        }
+        CHECK(done);
+        CHECK(frames == tx.n_frames);
+        CHECK(rx.type == CAN_ALERT_TEXT && strcmp(rx.text, texts[t]) == 0);
+    }
+
+    /* Long UTF-8 text is cut to <= 88 bytes without splitting a character. */
+    char longtxt[114];
+    memset(longtxt, 'a', sizeof longtxt);
+    longtxt[87] = (char)0xC3; /* 'é' = C3 A9 straddles the 88-byte limit */
+    longtxt[88] = (char)0xA9;
+    can_alert_tx_t tx;
+    can_alert_tx_init(&tx, 1, CAN_ALERT_TEXT, longtxt, 114);
+    CHECK(tx.len == 87);
+    CHECK(tx.n_frames == 13);
+
+    /* Missing frame -> never completes; times out, next alert still works. */
+    can_alert_rx_t rx;
+    can_alert_rx_init(&rx);
+    can_alert_tx_init(&tx, 3, CAN_ALERT_TEXT, texts[3], strlen(texts[3]));
+    can_alert_tx_next(&tx, &m);
+    CHECK(!can_alert_rx_feed(&rx, &m, 0));
+    can_alert_tx_next(&tx, &m); /* drop frame 1 */
+    bool done = false;
+    while (can_alert_tx_next(&tx, &m)) {
+        done |= can_alert_rx_feed(&rx, &m, 10);
+    }
+    CHECK(!done);
+    can_alert_tx_init(&tx, 4, CAN_ALERT_INCOMING_CALL, "Bob", 3);
+    can_alert_tx_next(&tx, &m);
+    CHECK(can_alert_rx_feed(&rx, &m, 500));
+    CHECK(rx.type == CAN_ALERT_INCOMING_CALL && strcmp(rx.text, "Bob") == 0);
+}
+
 int main(void)
 {
     test_crc32();
@@ -348,6 +440,7 @@ int main(void)
     test_analog();
     test_debounce_turn();
     test_warnings();
+    test_can_msgs();
     printf("\n%d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

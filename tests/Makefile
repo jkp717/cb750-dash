@@ -13,7 +13,8 @@ SRCS = test_main.c fake_port.c \
        $(APP)/drivers/spiflash.c \
        $(APP)/inputs/pulse_meter.c $(APP)/inputs/debounce.c $(APP)/inputs/analog.c $(APP)/inputs/turn.c \
        $(APP)/storage/rec_store.c $(APP)/storage/settings.c $(APP)/storage/odometer.c \
-       $(APP)/logic/warnings.c
+       $(APP)/logic/warnings.c \
+       $(APP)/can/can_msgs.c
 
 run: test_app
 	./test_app

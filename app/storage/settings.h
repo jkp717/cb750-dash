@@ -6,9 +6,9 @@
 #define APP_SETTINGS_H
 
 #include "../port.h"
+#include "maint_items.h"
 
 #define SETTINGS_VERSION 1u
-#define MAINT_ITEMS 4u
 
 typedef enum { UNITS_MPH = 0, UNITS_KMH = 1 } units_t;
 
