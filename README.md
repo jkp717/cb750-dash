@@ -1,4 +1,4 @@
-# CB750 brain firmware
+# cb750-dash — CB750 brain firmware
 
 Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: `../cb750_brain_kicad_revA`
 (see its `HANDOFF.md`).
