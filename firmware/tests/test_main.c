@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../app/ble/ancs.h"
+#include "../app/ble/cts.h"
+#include "../app/ble/phone.h"
 #include "../app/can/can_msgs.h"
 #include "../app/drivers/fram.h"
 #include "../app/drivers/mcp2518fd.h"
@@ -16,6 +19,7 @@
 #include "../app/storage/rec_store.h"
 #include "../app/storage/settings.h"
 #include "../app/util/crc32.h"
+#include "fake_ble.h"
 #include "fake_port.h"
 
 static int g_fail;
@@ -531,6 +535,225 @@ static void test_mcp2518fd(void)
     CHECK(g_mcp[0x01D] == 0xDF);  /* CERRIF written 0, others written 1 */
 }
 
+/* ---- BLE: CTS, ANCS, phone link ---------------------------------------------------------- */
+static struct {
+    int alerts;
+    ancs_alert_kind_t kind;
+    char name[80];
+    int dismissed;
+    int times;
+    cts_time_t t;
+    bool connected, ancs_ready;
+} g_ph;
+
+static void ph_alert(void *ctx, ancs_alert_kind_t kind, const char *name, uint8_t len)
+{
+    (void)ctx;
+    g_ph.alerts++;
+    g_ph.kind = kind;
+    memcpy(g_ph.name, name, len);
+    g_ph.name[len] = '\0';
+}
+static void ph_dismissed(void *ctx) { (void)ctx; g_ph.dismissed++; }
+static void ph_time(void *ctx, const cts_time_t *t) { (void)ctx; g_ph.times++; g_ph.t = *t; }
+static void ph_link(void *ctx, bool c, bool a) { (void)ctx; g_ph.connected = c; g_ph.ancs_ready = a; }
+
+static void test_cts(void)
+{
+    puts("cts");
+    cts_time_t t;
+    const uint8_t ok[10] = { 0xEA, 0x07, 12, 5, 14, 30, 59, 6, 0, 0 }; /* 2026-12-05 14:30:59 Sat */
+    CHECK(cts_parse_current_time(ok, 10, &t));
+    CHECK(t.year == 2026 && t.month == 12 && t.day == 5 && t.hour == 14 && t.minute == 30 && t.second == 59);
+    CHECK(t.day_of_week == 6);
+    CHECK(!cts_parse_current_time(ok, 9, &t));
+    const uint8_t feb30[10] = { 0xEA, 0x07, 2, 30, 0, 0, 0, 0, 0, 0 };
+    CHECK(!cts_parse_current_time(feb30, 10, &t));
+    const uint8_t leap[10] = { 0xEC, 0x07, 2, 29, 0, 0, 0, 2, 0, 0 };  /* 2028-02-29 */
+    CHECK(cts_parse_current_time(leap, 10, &t));
+    const uint8_t hour24[10] = { 0xEA, 0x07, 1, 1, 24, 0, 0, 0, 0, 0 };
+    CHECK(!cts_parse_current_time(hour24, 10, &t));
+}
+
+static void ns_event(uint16_t h, uint8_t evt, uint8_t flags, uint8_t cat, uint32_t uid)
+{
+    uint8_t d[8] = { evt, flags, cat, 1, (uint8_t)uid, (uint8_t)(uid >> 8), (uint8_t)(uid >> 16), (uint8_t)(uid >> 24) };
+    phone_on_notification(h, d, 8);
+}
+
+static void test_phone(void)
+{
+    puts("phone/ancs");
+    fake_ble_reset();
+    memset(&g_ph, 0, sizeof g_ph);
+    phone_cb_t cb = { .on_alert = ph_alert, .on_call_dismissed = ph_dismissed, .on_time = ph_time, .on_link = ph_link };
+    phone_init(&cb);
+    uint32_t now = 1000;
+    phone_task(now);
+    phone_start();
+    CHECK(g_ble.adv_starts == 1 && phone_state() == PHONE_ADVERTISING);
+
+    phone_on_connected(0x40);
+    CHECK(g_ble.security_requests == 1 && phone_state() == PHONE_SECURING && g_ph.connected);
+    phone_on_encrypted(true);
+    CHECK(g_ble.last == FB_DISC_SVC && ble_uuid_eq(&g_ble.uuid, &BLE_UUID_ANCS_SERVICE));
+
+    /* ANCS service 0x30..0x3F */
+    phone_on_service_found(&BLE_UUID_ANCS_SERVICE, 0x30, 0x3F);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_DISC_CHARS && g_ble.start == 0x30 && g_ble.end == 0x3F);
+    phone_on_char_found(&BLE_UUID_ANCS_NOTIF_SOURCE, 0x32, 0x10);
+    phone_on_char_found(&BLE_UUID_ANCS_CONTROL_POINT, 0x35, 0x08);
+    phone_on_char_found(&BLE_UUID_ANCS_DATA_SOURCE, 0x37, 0x10);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_DISC_DESC);
+    const ble_uuid_t cccd = BLE_UUID16(BLE_UUID16_CCCD);
+    phone_on_descriptor_found(&cccd, 0x33);
+    phone_on_descriptor_found(&cccd, 0x38);
+    phone_on_gatt_complete(0);
+    /* Data Source subscribed first, then Notification Source. */
+    CHECK(g_ble.last == FB_WRITE && g_ble.handle == 0x38 && g_ble.data[0] == 1 && g_ble.data[1] == 0);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_WRITE && g_ble.handle == 0x33);
+    phone_on_gatt_complete(0);
+    CHECK(phone_ancs_ready());
+    CHECK(g_ble.last == FB_DISC_SVC && ble_uuid_is16(&g_ble.uuid, BLE_UUID16_CTS_SERVICE));
+
+    /* CTS 0x50..0x55, Current Time 0x52 (read + notify), CCCD 0x53 */
+    const ble_uuid_t cts_svc = BLE_UUID16(BLE_UUID16_CTS_SERVICE);
+    const ble_uuid_t ct = BLE_UUID16(BLE_UUID16_CURRENT_TIME);
+    phone_on_service_found(&cts_svc, 0x50, 0x55);
+    phone_on_gatt_complete(0);
+    phone_on_char_found(&ct, 0x52, 0x12);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_DISC_DESC);
+    phone_on_descriptor_found(&cccd, 0x53);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_READ && g_ble.handle == 0x52);
+    const uint8_t tv[10] = { 0xEA, 0x07, 12, 5, 7, 45, 0, 6, 0, 0 };
+    phone_on_read_value(tv, 10);
+    CHECK(g_ph.times == 1 && g_ph.t.hour == 7 && g_ph.t.minute == 45);
+    phone_on_gatt_complete(0);
+    CHECK(g_ble.last == FB_WRITE && g_ble.handle == 0x53);
+    phone_on_gatt_complete(0);
+    CHECK(phone_state() == PHONE_READY && g_ph.ancs_ready);
+
+    /* Time change notification. */
+    const uint8_t tv2[10] = { 0xEA, 0x07, 12, 5, 8, 0, 0, 6, 0, CTS_ADJ_DST };
+    phone_on_notification(0x52, tv2, 10);
+    CHECK(g_ph.times == 2 && g_ph.t.hour == 8);
+
+    /* Pre-existing notifications are ignored. */
+    unsigned ops = g_ble.ops;
+    ns_event(0x32, ANCS_EVT_ADDED, ANCS_FLAG_PRE_EXISTING, ANCS_CAT_SOCIAL, 3);
+    phone_task(now += 50);
+    CHECK(g_ble.ops == ops);
+
+    /* Incoming call uid 7 -> Get Attributes (Title, max 64). */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_INCOMING_CALL, 7);
+    phone_task(now += 50);
+    const uint8_t want_call[8] = { 0x00, 7, 0, 0, 0, ANCS_ATTR_TITLE, 64, 0 };
+    CHECK(g_ble.last == FB_WRITE && g_ble.handle == 0x35 && g_ble.len == 8 && memcmp(g_ble.data, want_call, 8) == 0);
+    phone_on_gatt_complete(0);
+    /* Reply split over two notifications, split inside the attribute header and data. */
+    const uint8_t ds1[] = { 0x00, 7, 0, 0, 0, ANCS_ATTR_TITLE, 3 };
+    const uint8_t ds2[] = { 0, 'B', 'o', 'b' };
+    phone_on_notification(0x37, ds1, sizeof ds1);
+    CHECK(g_ph.alerts == 0);
+    phone_on_notification(0x37, ds2, sizeof ds2);
+    CHECK(g_ph.alerts == 1 && g_ph.kind == ANCS_ALERT_INCOMING_CALL && strcmp(g_ph.name, "Bob") == 0);
+
+    /* Decline the call: Perform Notification Action, negative. */
+    CHECK(phone_decline_call());
+    const uint8_t want_decline[6] = { 0x02, 7, 0, 0, 0, ANCS_ACTION_NEGATIVE };
+    CHECK(g_ble.len == 6 && memcmp(g_ble.data, want_decline, 6) == 0);
+    phone_on_gatt_complete(0);
+    ns_event(0x32, ANCS_EVT_REMOVED, 0, ANCS_CAT_INCOMING_CALL, 7);
+    CHECK(g_ph.dismissed == 1);
+    CHECK(!phone_decline_call()); /* no call now */
+
+    /* Text from Messages uid 9: AppIdentifier + Title. */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_SOCIAL, 9);
+    phone_task(now += 50);
+    const uint8_t want_text[9] = { 0x00, 9, 0, 0, 0, ANCS_ATTR_APP_ID, ANCS_ATTR_TITLE, 64, 0 };
+    CHECK(g_ble.len == 9 && memcmp(g_ble.data, want_text, 9) == 0);
+    phone_on_gatt_complete(0);
+    uint8_t ds[64];
+    uint16_t n = 0;
+    ds[n++] = 0; ds[n++] = 9; ds[n++] = 0; ds[n++] = 0; ds[n++] = 0;
+    ds[n++] = ANCS_ATTR_APP_ID; ds[n++] = 19; ds[n++] = 0;
+    memcpy(&ds[n], "com.apple.MobileSMS", 19); n += 19;
+    ds[n++] = ANCS_ATTR_TITLE; ds[n++] = 5; ds[n++] = 0;
+    memcpy(&ds[n], "Alice", 5); n += 5;
+    for (uint16_t i = 0; i < n; i++) {
+        phone_on_notification(0x37, &ds[i], 1); /* worst case: one byte per notification */
+    }
+    CHECK(g_ph.alerts == 2 && g_ph.kind == ANCS_ALERT_TEXT && strcmp(g_ph.name, "Alice") == 0);
+
+    /* Social notification from another app: no alert. */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_SOCIAL, 10);
+    phone_task(now += 50);
+    phone_on_gatt_complete(0);
+    n = 0;
+    ds[n++] = 0; ds[n++] = 10; ds[n++] = 0; ds[n++] = 0; ds[n++] = 0;
+    ds[n++] = ANCS_ATTR_APP_ID; ds[n++] = 5; ds[n++] = 0;
+    memcpy(&ds[n], "com.x", 5); n += 5;
+    ds[n++] = ANCS_ATTR_TITLE; ds[n++] = 1; ds[n++] = 0; ds[n++] = 'Z';
+    phone_on_notification(0x37, ds, n);
+    CHECK(g_ph.alerts == 2);
+
+    /* Control Point error (notification already gone): request dropped, next one proceeds. */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_MISSED_CALL, 11);
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_MISSED_CALL, 12);
+    phone_task(now += 50);
+    phone_on_gatt_complete(0xA2);
+    phone_task(now += 50);
+    CHECK(g_ble.data[1] == 12);
+    phone_on_gatt_complete(0);
+    const uint8_t ds_m[] = { 0x00, 12, 0, 0, 0, ANCS_ATTR_TITLE, 3, 0, 'M', 'o', 'm' };
+    phone_on_notification(0x37, ds_m, sizeof ds_m);
+    CHECK(g_ph.alerts == 3 && g_ph.kind == ANCS_ALERT_MISSED_CALL && strcmp(g_ph.name, "Mom") == 0);
+
+    /* No reply: request times out and the queue moves on. */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_MISSED_CALL, 20);
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_MISSED_CALL, 21);
+    phone_task(now += 50);
+    phone_on_gatt_complete(0);
+    phone_task(now += ANCS_REPLY_TIMEOUT_MS + 1);
+    phone_task(now += 50);
+    CHECK(g_ble.data[1] == 21);
+    phone_on_gatt_complete(0);
+
+    /* GATT procedure never completes -> disconnect. */
+    ns_event(0x32, ANCS_EVT_ADDED, 0, ANCS_CAT_MISSED_CALL, 30);
+    phone_task(now += ANCS_REPLY_TIMEOUT_MS + 1); /* clears the outstanding reply wait */
+    phone_task(now += 50);                        /* sends request for uid 30 */
+    phone_task(now += PHONE_GATT_TIMEOUT_MS + 1);
+    CHECK(g_ble.disconnects == 1);
+
+    /* Disconnect -> advertising again, link down. */
+    phone_on_disconnected(0x08);
+    CHECK(!g_ph.connected && !phone_ancs_ready() && phone_state() == PHONE_ADVERTISING && g_ble.adv_starts == 2);
+
+    /* Reconnect where the phone has no ANCS (not bonded yet) and the stack refuses a procedure. */
+    phone_on_connected(0x41);
+    phone_on_encrypted(true);
+    phone_on_gatt_complete(0);  /* ANCS service not found */
+    CHECK(ble_uuid_is16(&g_ble.uuid, BLE_UUID16_CTS_SERVICE));
+    g_ble.accept = false;
+    phone_on_service_found(&cts_svc, 0x50, 0x55);
+    phone_on_gatt_complete(0);  /* chars discovery refused -> READY without CTS */
+    CHECK(phone_state() == PHONE_READY && !phone_ancs_ready());
+    g_ble.accept = true;
+
+    /* Security never completes -> disconnect after 30 s. */
+    phone_on_disconnected(0x13);
+    phone_on_connected(0x42);
+    unsigned d0 = g_ble.disconnects;
+    phone_task(now += 30001);
+    CHECK(g_ble.disconnects == d0 + 1);
+}
+
 int main(void)
 {
     test_crc32();
@@ -544,6 +767,8 @@ int main(void)
     test_warnings();
     test_can_msgs();
     test_mcp2518fd();
+    test_cts();
+    test_phone();
     printf("\n%d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

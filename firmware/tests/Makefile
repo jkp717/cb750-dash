@@ -7,7 +7,8 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wno-sign-conversion -O1
 LDLIBS = -lm
 
 APP = ../app
-SRCS = test_main.c fake_port.c \
+SRCS = test_main.c fake_port.c fake_ble.c \
+       $(APP)/ble/ble_uuid.c $(APP)/ble/ancs.c $(APP)/ble/cts.c $(APP)/ble/phone.c \
        $(APP)/util/crc32.c \
        $(APP)/drivers/fram.c \
        $(APP)/drivers/spiflash.c \

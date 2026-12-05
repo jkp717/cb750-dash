@@ -29,13 +29,19 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `storage/settings` | User settings with defaults and range checks. |
 | `storage/odometer` | Odometer, trips A/B, maintenance reference points (integer metres). |
 | `logic/warnings` | Indicator and warning bits (oil lamp vs. oil pressure warning, battery, oil temp). |
+| `ble/ancs` | Apple Notification Center Service client: Notification Source events, Get Notification Attributes requests, streaming Data Source parser, decline call. Forwards incoming/missed calls and texts from Messages. |
+| `ble/cts` | Current Time Service value parsing/validation. |
+| `ble/phone` | iPhone link state machine: security, ANCS + CTS discovery, subscriptions (Data Source before Notification Source), time read, GATT timeouts, re-advertising. |
+| `ble/ble_port.h` | GATT-client operations the ST glue must provide (implemented in the CubeIDE project). |
 | `can/can_msgs` | CAN IDs, rates, frame pack/unpack, phone-alert segmentation (`docs/can_protocol.md`). Shared with the gauge. |
 
 ## Not done yet
 
 - Firmware-update frames (0x140-0x142) detailed design.
 - `port_stm32.c` and the main task loop (needs the generated project).
-- BLE: ANCS + CTS clients.
+- BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
+  calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
+  and sets the RTC from CTS.
 - Bootloader / OTA.
 
 ## Placeholders to confirm
