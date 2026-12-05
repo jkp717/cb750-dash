@@ -13,6 +13,7 @@ Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HAND
 - [ ] Install STM32CubeIDE (current) and the **STM32CubeWB** firmware package (Help → Manage embedded software packages).
 - [ ] Install **STM32CubeProgrammer** (needed for FUS + BLE stack on CPU2).
 - [ ] Have a TC2030-IDC cable + ST-LINK for later (not needed to generate code).
+- [ ] Run the host tests once: `make -C firmware/tests` (add `SAN=` on MinGW/MSYS2). They must pass before the app code goes into the project.
 
 ## 1. Create the project
 
@@ -119,7 +120,7 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 ## 9. Other peripherals
 
 - [ ] **RTC**: activate clock source + calendar. (Time is set from the phone; no backup supply.)
-- [ ] **CRC**: activate (used for FRAM record CRCs). Default polynomial (CRC-32), input/output inversion as in the code (to be decided; leave default).
+- [ ] **CRC**: leave OFF. FRAM record CRCs use the portable software CRC-32 in `app/util/crc32.c`, so the host tests and the board give the same result.
 - [ ] **IWDG**: leave OFF for bring-up; enabled later.
 - [ ] **HSEM, IPCC, RNG, RF**: activate as the BLE example does (required by the wireless stack).
 - [ ] Leave LPUART1, I2C1, TIM1, LPTIM, COMP, TSC unused.
@@ -147,5 +148,6 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 
 - [ ] Generate code, build once (blank app must compile).
 - [ ] Commit the `.ioc`, `Core/`, `Drivers/`, `STM32_WPAN/`, `Middlewares/`, `Utilities/`, linker script, and
-  `.project`/`.cproject`. Do not commit `Debug/`, `Release/`, `.settings/` user files.
+  `.project`/`.cproject`. Do not commit `Debug/`, `Release/`, `BRINGUP/` or `.settings/` user files.
+- [ ] Optional now, needed before the first board: add the `BRINGUP` build configuration (`firmware/bringup/README.md`).
 - [ ] Push to GitHub.

@@ -1,6 +1,7 @@
 # CubeIDE build output
 Debug/
 Release/
+BRINGUP/
 *.o
 *.d
 *.su
