@@ -44,6 +44,15 @@ second CubeMX window and compare its RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settin
 
 ## 2. Clocks and power (module specifics)
 
+The Clock Configuration tab greys out any clock source or mux whose peripheral is off. Switch these on first in
+**Pinout & Configuration**:
+- [ ] System Core → **RCC**: High Speed Clock (HSE) = **Crystal/Ceramic Resonator**; Low Speed Clock (LSE) =
+  **Crystal/Ceramic Resonator**.
+- [ ] Timers → **RTC**: tick **Activate Clock Source** and **Activate Calendar** (see section 9). Until this is on,
+  the RTC Clock Mux is greyed out.
+- [ ] If the RF wakeup or SMPS clock muxes are grey, come back to them after STM32_WPAN and RF are on (section 10).
+
+Then, on the Clock Configuration tab:
 - [ ] **HSE 32 MHz crystal** (in the module). Not bypass. **Do not touch HSE tuning** (HSETUNE is loaded by hardware; DS14096).
 - [ ] **LSE 32.768 kHz crystal** (in the module). Not bypass.
 - [ ] SYSCLK = PLL from HSE → **64 MHz**. HCLK1/APB1/APB2 = 64 MHz. HCLK2 (CPU2) = 32 MHz. HCLK4/HCLKS = 32 MHz.
