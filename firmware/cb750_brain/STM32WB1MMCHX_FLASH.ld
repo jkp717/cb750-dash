@@ -44,7 +44,9 @@ _Min_Stack_Size = 0x400;   /* required amount of stack */
 /* Specify the memory areas */
 MEMORY
 {
-FLASH (rx)                 : ORIGIN = 0x08000000, LENGTH = 110K
+/* CPU1 flash ends where the CPU2 BLE stack starts: stm32wb1x_BLE_Stack_full_fw.bin installs at
+ * 0x08022800 (CubeWB V1.25.0 release notes). Re-check this after any wireless stack update. */
+FLASH (rx)                 : ORIGIN = 0x08000000, LENGTH = 0x22800  /* 138 KB */
 RAM (xrw)                 : ORIGIN = 0x20000008, LENGTH = 0x2FF8
 RAM_SHARED (xrw)           : ORIGIN = 0x20030000, LENGTH = 10K
 }
