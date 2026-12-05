@@ -65,6 +65,7 @@ void Error_Handler(void);
 #define CAN_CS_GPIO_Port GPIOA
 #define TURN_L_N_Pin GPIO_PIN_8
 #define TURN_L_N_GPIO_Port GPIOA
+#define TURN_L_N_EXTI_IRQn EXTI9_5_IRQn
 #define RPM_Pin GPIO_PIN_1
 #define RPM_GPIO_Port GPIOA
 #define SPI_MISO_Pin GPIO_PIN_6
@@ -75,6 +76,7 @@ void Error_Handler(void);
 #define HIBEAM_N_GPIO_Port GPIOB
 #define TURN_R_N_Pin GPIO_PIN_7
 #define TURN_R_N_GPIO_Port GPIOB
+#define TURN_R_N_EXTI_IRQn EXTI9_5_IRQn
 #define FLASH_CS_Pin GPIO_PIN_5
 #define FLASH_CS_GPIO_Port GPIOB
 #define UART_TX_Pin GPIO_PIN_6
@@ -85,6 +87,7 @@ void Error_Handler(void);
 #define SPI_MOSI_GPIO_Port GPIOA
 #define CAN_INT_Pin GPIO_PIN_12
 #define CAN_INT_GPIO_Port GPIOA
+#define CAN_INT_EXTI_IRQn EXTI15_10_IRQn
 #define OIL_LOW_Pin GPIO_PIN_11
 #define OIL_LOW_GPIO_Port GPIOA
 #define FRAM_CS_Pin GPIO_PIN_4
