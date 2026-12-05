@@ -10,21 +10,35 @@ Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HAND
 
 ## 0. Before starting
 
-- [ ] Install STM32CubeIDE (current) and the **STM32CubeWB** firmware package (Help → Manage embedded software packages).
+- [ ] Install STM32CubeIDE (current), **STM32CubeMX** (standalone; CubeIDE 2.x no longer includes it) and, in CubeMX,
+  the **STM32CubeWB** firmware package (Help → Manage embedded software packages → STM32WB → newest version).
 - [ ] Install **STM32CubeProgrammer** (needed for FUS + BLE stack on CPU2).
 - [ ] Have a TC2030-IDC cable + ST-LINK for later (not needed to generate code).
 - [ ] Run the host tests once: `make -C firmware/tests` (add `SAN=` on MinGW/MSYS2). They must pass before the app code goes into the project.
 
 ## 1. Create the project
 
-- [ ] Recommended: start from the CubeWB example for the WB15 so the BLE/sequencer plumbing is already correct:
-  `Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer` (or `BLE_HeartRate`).
-  File → New → STM32 Project from an Existing STM32CubeMX Configuration File (.ioc) → pick the example's `.ioc`.
-- [ ] Then change the target part to **STM32WB1MMCHx** (module), or, if CubeMX won't migrate, create a new project for
-  STM32WB1MMCHx and copy the example's WPAN/sequencer settings by hand.
-- [ ] Project name `cb750_brain`, location `firmware/`. Toolchain STM32CubeIDE. Language C.
+Newer CubeIDE versions (2.x) no longer have the chip setup built in, so the project is created in **standalone
+STM32CubeMX** and then opened in CubeIDE. (On an older CubeIDE with the setup built in, the same settings apply.)
+
+- [ ] In CubeMX: **File → New Project** → MCU/MPU Selector → search **STM32WB1MMCHx** (the module, not the bare
+  WB15 chip) → Start Project.
+  Start from the bare module rather than from a Nucleo example: CubeMX won't move an example onto a different
+  part cleanly, and our pinout is different anyway. Enabling STM32_WPAN (section 10) generates the BLE and
+  sequencer code for us.
+- [ ] Keep `Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer` from the CubeWB package open **for reference
+  only**: open its `.ioc` in a second CubeMX window to compare the RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settings
+  if something doesn't match.
+- [ ] Project Manager → Project: name `cb750_brain`, location this repo's `firmware/` folder,
+  **Toolchain / IDE = STM32CubeIDE**. Firmware package: the CubeWB version you installed (write it down).
 - [ ] Project Manager → Code Generator: **"Generate peripheral initialization as a pair of .c/.h files per peripheral"** ON;
   "Keep user code when re-generating" ON.
+- [ ] Do sections 2–10, then **Generate Code**.
+- [ ] Open it in CubeIDE: **File → Open Projects from File System…** (or File → Import → General → Existing Projects
+  into Workspace) → pick `firmware/cb750_brain`. Use a workspace folder **outside** the repo so CubeIDE's
+  `.metadata` doesn't end up in it.
+- [ ] Later changes to pins or peripherals: edit `cb750_brain.ioc` in CubeMX and regenerate; code between
+  `USER CODE BEGIN/END` markers is kept.
 
 ## 2. Clocks and power (module specifics)
 
@@ -127,12 +141,12 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 
 ## 10. STM32_WPAN middleware (BLE)
 
-- [ ] Enable STM32_WPAN → BLE. Keep the example's sequencer setup (`UTIL_SEQ`).
-- [ ] BLE application type: start with the example's server (p2pServer) — it gets advertising/bonding working first.
+- [ ] Enable STM32_WPAN → BLE. CubeMX will ask for HSEM, IPCC, RF and RTC (section 9) and adds the sequencer (`UTIL_SEQ`).
+- [ ] BLE application type: **P2P Server** (or the custom template) — it gets advertising/bonding working first.
   ANCS and CTS are GATT **client** code that will be written by hand afterwards.
 - [ ] Device name: `CB750` (or your choice). Bonding ON, Secure Connections ON, IO capability "No input/no output"
   (Just Works) — iOS pairing for ANCS works with this.
-- [ ] Note the flash/RAM the example reserves for CPU2 (`flash` origin/length in the linker script and
+- [ ] Note the flash/RAM the generated project reserves for CPU2 (`flash` origin/length in the linker script and
   `SRAM2` sections) — we'll size the app and bootloader from that.
 
 ## 11. CPU2 wireless stack (one time, STM32CubeProgrammer over SWD)
