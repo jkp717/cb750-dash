@@ -23,7 +23,7 @@ Lower ID = higher priority. Turn-signal mirroring is the most latency-sensitive,
 | 0x130–0x13F | Heartbeats (both ways) |
 | 0x140–0x14F | Firmware update (CAN-FD) |
 | 0x150–0x1FF | Spare for this project |
-| 0x200–0x2FF | **Kept free for the ECU** (rusEFI's default broadcast base is 0x200, configurable; check Speeduino when chosen) |
+| 0x200–0x2FF | **Kept free for the ECU** (rusEFI's default broadcast base is 0x200, configurable) |
 | 0x7DF, 0x7E0–0x7EF | Kept free (OBD diagnostics) |
 
 ## Message list
