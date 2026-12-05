@@ -18,17 +18,15 @@ Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HAND
 
 ## 1. Create the project
 
-Newer CubeIDE versions (2.x) no longer have the chip setup built in, so the project is created in **standalone
-STM32CubeMX** and then opened in CubeIDE. (On an older CubeIDE with the setup built in, the same settings apply.)
+**Do not start from an example project.** Create a new, empty project for the module in standalone
+**STM32CubeMX**, then open it in CubeIDE. CubeIDE 2.x no longer has the chip setup built in; on an older CubeIDE
+the settings below are the same. Why not an example: the WB15 examples are for the Nucleo board, CubeMX won't
+move them onto the module cleanly, and our pins are different anyway. Turning on STM32_WPAN in section 10
+generates the same BLE and sequencer code the example has.
 
-- [ ] In CubeMX: **File → New Project** → MCU/MPU Selector → search **STM32WB1MMCHx** (the module, not the bare
-  WB15 chip) → Start Project.
-  Start from the bare module rather than from a Nucleo example: CubeMX won't move an example onto a different
-  part cleanly, and our pinout is different anyway. Enabling STM32_WPAN (section 10) generates the BLE and
-  sequencer code for us.
-- [ ] Keep `Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer` from the CubeWB package open **for reference
-  only**: open its `.ioc` in a second CubeMX window to compare the RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settings
-  if something doesn't match.
+- [ ] In CubeMX: **File → New Project** → MCU/MPU Selector → search **STM32WB1MMC** → pick the module
+  (shown as STM32WB1MMCHx; the board's part is STM32WB1MMCH6TR, the TR is just tape-and-reel packaging)
+  → Start Project.
 - [ ] Project Manager → Project: name `cb750_brain`, location this repo's `firmware/` folder,
   **Toolchain / IDE = STM32CubeIDE**. Firmware package: the CubeWB version you installed (write it down).
 - [ ] Project Manager → Code Generator: **"Generate peripheral initialization as a pair of .c/.h files per peripheral"** ON;
@@ -40,21 +38,25 @@ STM32CubeMX** and then opened in CubeIDE. (On an older CubeIDE with the setup bu
 - [ ] Later changes to pins or peripherals: edit `cb750_brain.ioc` in CubeMX and regenerate; code between
   `USER CODE BEGIN/END` markers is kept.
 
+Only if a setting is unclear or the BLE won't start: open ST's example
+`Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer/BLE_p2pServer.ioc` (in the CubeWB package folder) in a
+second CubeMX window and compare its RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settings. Look, don't copy the project.
+
 ## 2. Clocks and power (module specifics)
 
 - [ ] **HSE 32 MHz crystal** (in the module). Not bypass. **Do not touch HSE tuning** (HSETUNE is loaded by hardware; DS14096).
 - [ ] **LSE 32.768 kHz crystal** (in the module). Not bypass.
 - [ ] SYSCLK = PLL from HSE → **64 MHz**. HCLK1/APB1/APB2 = 64 MHz. HCLK2 (CPU2) = 32 MHz. HCLK4/HCLKS = 32 MHz.
-  (Or keep whatever the BLE example uses if it differs; just note SYSCLK for the SPI/TIM math below.)
+  (If CubeMX insists on something else for BLE, use that and note SYSCLK for the SPI/TIM math below.)
 - [ ] RTC clock = LSE. RF wakeup clock = LSE. SMPS clock = HSE.
 - [ ] **SMPS: enabled** (module SMPS is fixed at 4 MHz, always on — the only supported configuration). In the
-  example's `app_conf.h`, `CFG_USE_SMPS` = 1.
+  generated `app_conf.h`, check `CFG_USE_SMPS` = 1.
 - [ ] VBAT: no backup supply (tied to 3V3). Leave defaults.
 
 ## 3. Debug / system
 
 - [ ] SYS → Debug: **Serial Wire** (PA13 SWDIO, PA14 SWCLK). SWO is not available on this module.
-- [ ] SYS → Timebase: keep SysTick unless the example changes it.
+- [ ] SYS → Timebase: keep SysTick.
 
 ## 4. Pin configuration
 
@@ -136,7 +138,7 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 - [ ] **RTC**: activate clock source + calendar. (Time is set from the phone; no backup supply.)
 - [ ] **CRC**: leave OFF. FRAM record CRCs use the portable software CRC-32 in `app/util/crc32.c`, so the host tests and the board give the same result.
 - [ ] **IWDG**: leave OFF for bring-up; enabled later.
-- [ ] **HSEM, IPCC, RNG, RF**: activate as the BLE example does (required by the wireless stack).
+- [ ] **HSEM, IPCC, RNG, RF**: activate (required by the wireless stack; CubeMX asks for them when STM32_WPAN is turned on).
 - [ ] Leave LPUART1, I2C1, TIM1, LPTIM, COMP, TSC unused.
 
 ## 10. STM32_WPAN middleware (BLE)
