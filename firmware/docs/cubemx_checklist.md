@@ -120,8 +120,8 @@ Notes:
 - [ ] Sampling time: longest available (e.g. 160.5 or 247.5 cycles) on all channels — sources are 18 k (VIN divider)
   and ~1–2 k behind 100 nF, so speed is not a concern.
 - [ ] DMA: ADC1 → DMA1 channel, peripheral-to-memory, **circular**, half-word to half-word, memory increment ON.
-- [ ] Analog watchdog 1 on IN4 (VIN_SENSE), low threshold to be set in code (brownout save trigger, ~9.5 V);
-  enable the ADC interrupt. (Can also be left off and done in software; it's a cheap early warning.)
+- [ ] Analog watchdog 1 on IN4 (VIN_SENSE): leave configured with its interrupt off. Not used (no brownout save;
+  the odometer is saved every 100 ms while it changes).
 - [ ] Run ADC calibration in code before start (`HAL_ADCEx_Calibration_Start`).
 
 ## 7. USART1 — debug log (TX only on PB6)

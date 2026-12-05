@@ -8,7 +8,7 @@
  *
  * Jobs and rates:
  *    5 ms  switch inputs (debounce)
- *   10 ms  analog (VIN, VDDA, oil temp, AUX), brownout save, CAN service fallback
+ *   10 ms  analog (VIN, VDDA, oil temp, AUX), CAN service fallback
  *   20 ms  speed + RPM, odometer, SPEED_RPM frame (50 Hz)
  *   50 ms  warnings, STATUS frame (20 Hz, and at once when a turn lamp or warning changes)
  *  100 ms  BRAIN_HB
@@ -44,8 +44,6 @@
 #define DEBOUNCE_SAMPLES     4u       /* x 5 ms = 20 ms */
 #define VIN_LPF_SHIFT        6u       /* x 10 ms: ~0.6 s time constant ("~1 s filtered") */
 #define OILT_LPF_SHIFT       5u
-#define BROWNOUT_SAVE_MV     8000u    /* unfiltered VIN below this: save the odometer now */
-#define BROWNOUT_REARM_MV    10000u
 #define RPM_MAX              15000u   /* blanking: edges faster than this are noise */
 #define RPM_MIN              150u     /* slower than this reads as 0 (engine stopped) */
 #define VDDA_FALLBACK_MV     3300u
@@ -79,7 +77,6 @@ static volatile bool s_status_now;  /* a turn lamp changed: send STATUS at once 
 
 static bool s_can_ok;
 static uint32_t s_faults;
-static bool s_brownout_armed;
 
 /* Latest values for the frames and the warning logic. */
 static uint16_t s_speed_dkmh;
@@ -496,16 +493,7 @@ static void job_analog(void)
     }
     s_vdda_mv = vdda;
 
-    uint32_t vin_now = analog_vin_mv(vin_raw, vdda);
-    s_vin_mv = (uint32_t)lpf_update(&s_vin_lpf, (int32_t)vin_now);
-
-    /* Supply dropping (key-off): save the odometer before the 3V3 rail goes. */
-    if (s_brownout_armed && vin_now < BROWNOUT_SAVE_MV) {
-        s_brownout_armed = false;
-        (void)odo_flush();
-    } else if (!s_brownout_armed && vin_now > BROWNOUT_REARM_MV) {
-        s_brownout_armed = true;
-    }
+    s_vin_mv = (uint32_t)lpf_update(&s_vin_lpf, (int32_t)analog_vin_mv(vin_raw, vdda));
 
     int32_t oilt_f = lpf_update(&s_oilt_lpf, (int32_t)oilt_raw);
     s_oil_dc = analog_oil_temp_dc((uint16_t)oilt_f, &s_oilt_status);

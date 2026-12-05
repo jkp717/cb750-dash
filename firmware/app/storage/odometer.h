@@ -3,8 +3,8 @@
  *
  * Distances are integer metres. The sub-metre remainder lives in RAM only (< 1 m lost per key-off).
  * The record is written whenever it changes, at most every ODO_SAVE_PERIOD_MS, so with no
- * always-on supply at most ~0.1 s of travel is lost at key-off. odo_flush() writes at once
- * (call it from the VIN brownout detection).
+ * always-on supply at most ~0.1 s of travel is lost if power is cut while moving (key-off normally
+ * happens stopped, with nothing unsaved). There is no brownout save. odo_flush() writes at once.
  */
 #ifndef APP_ODOMETER_H
 #define APP_ODOMETER_H

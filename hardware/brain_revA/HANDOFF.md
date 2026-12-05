@@ -73,7 +73,7 @@ Lowest slot. Width, length and slot thickness fit (0.6 mm side clearance, 1.15 m
 - The whole board runs from **switched ignition** (J1-1 = +12 V IGN). There is **no always-on supply**: at key-off everything loses power, including the RTC (VBAT is tied to 3V3).
   - Consequence: the clock must re-sync from the phone at every key-on (design-spec option B: show "--:--" until synced).
   - Consequence: odometer/trip must already be in FRAM when power drops. See section 10.
-- Hold-up after key-off is short: roughly C4 (330 µF) + C3/C5/C6 discharging into a sub-100 mA load; the 5 V buck runs until VIN falls below about 5.5 V. Don't count on more than a few tens of milliseconds. Detect the drop early via VIN_SENSE.
+- Hold-up after key-off is short: roughly C4 (330 µF) + C3/C5/C6 discharging into a sub-100 mA load; the 5 V buck runs until VIN falls below about 5.5 V. Don't count on more than a few tens of milliseconds. Nothing relies on it: no brownout save (see section 10).
 - Rails: VIN_RP (after the ideal diode, ≈ battery) → 5 V (LMR36006, 600 mA) → 3.3 V (AP2112K, 600 mA). 5 V feeds the CAN transceiver, the neutral/oil-switch wetting pull-ups and (through F2, 100 mA PTC) the speed sensor (SENS_5V on J1-12).
 - Power LED D2 is on whenever 3.3 V is up (not firmware controlled).
 - Cranking: the battery can dip to about 8–9 V. The buck keeps 5 V down to about 6 V input, so the MCU should ride through; firmware should still treat VIN < ~10 V as "cranking/low" and suppress voltage warnings.
@@ -217,7 +217,7 @@ The bring-up firmware and the full step-by-step checklist are in `firmware/bring
   - Store odometer and trips as integer counts (e.g. wheel pulses or metres), not floats.
   - Write on every distance increment (e.g. every 0.01 mi) — FRAM has effectively unlimited endurance — so key-off loses nothing even without a brownout warning.
   - Use two copies with a sequence number + CRC, alternating, so a write interrupted by power loss can't corrupt both.
-  - Also save on VIN_SENSE dropping below ~9–10 V (brownout) as a belt-and-braces.
+  - No brownout save (decided 2026-12-05): key-off normally happens stopped, so the periodic save (every 100 ms while the distance changes) already holds the latest value. Power lost while moving (loose connection) costs at most ~0.1 s of travel.
   - Settings record (tyre circumference, pulses/rev, units, maintenance intervals, clock format, layout choice, thresholds) with version + CRC.
 - **Warnings:** oil pressure, neutral, high beam, turn L/R, battery (low/not charging/overcharge), oil temp cold/hot (user-set hot threshold; confirm a sensible limit for this air-cooled engine).
 - **CAN:** send the message set below; heartbeat both ways; the gauge treats > 0.5 s silence as NO DATA.
