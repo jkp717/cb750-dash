@@ -155,8 +155,10 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 - [ ] Enable STM32_WPAN → BLE. CubeMX will ask for HSEM, IPCC, RF and RTC (section 9) and adds the sequencer (`UTIL_SEQ`).
 - [ ] BLE application type: **P2P Server** (or the custom template) — it gets advertising/bonding working first.
   ANCS and CTS are GATT **client** code that will be written by hand afterwards.
-- [ ] Device name: `CB750` (or your choice). Bonding ON, Secure Connections ON, IO capability "No input/no output"
-  (Just Works) — iOS pairing for ANCS works with this.
+- [ ] Device name: set both **LOCAL_NAME** (advertised name) and **GAP Device Name** to `CB750`.
+- [ ] Bonding ON. Secure Connections: **enabled and mandatory** (every iPhone that runs ANCS supports it; if
+  pairing ever fails, try "enabled but optional"). IO capability "No input/no output" (Just Works), which works
+  for iOS pairing and ANCS.
 - [ ] Note the flash/RAM the generated project reserves for CPU2 (`flash` origin/length in the linker script and
   `SRAM2` sections) — we'll size the app and bootloader from that.
 
