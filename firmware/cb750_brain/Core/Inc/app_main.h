@@ -22,8 +22,10 @@
 void app_main_init(void);
 void app_main_poll(void);
 
-/* For the BLE code (later): set the clock from the phone (CTS) and report the phone state. */
+/* Called by the BLE code (ble_glue.c): set the clock from the phone (CTS), report the phone state,
+ * and send a phone alert to the gauge (type = CAN_ALERT_*, text = caller or sender name, UTF-8). */
 void app_set_time(uint8_t hour, uint8_t minute, uint8_t second);
 void app_set_phone_state(bool connected, bool bonded);
+void app_phone_alert(uint8_t type, const char *text, uint8_t len);
 
 #endif /* APP_MAIN_H */

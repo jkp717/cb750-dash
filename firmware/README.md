@@ -8,7 +8,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | Path | What |
 |---|---|
 | `docs/cubemx_checklist.md` | How to generate the STM32CubeIDE project (done on the desktop). |
-| `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `bringup_hw_stm32.c`. |
+| `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `ble_glue.c`, `bringup_hw_stm32.c`; hooks in the `USER CODE` blocks of `main.c`, `rtc.c` and `STM32_WPAN/App/app_ble.c`. |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
 | `bringup/` | Bring-up firmware for a new board (separate `BRINGUP` build): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
@@ -33,22 +33,24 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `ble/ancs` | Apple Notification Center Service client: Notification Source events, Get Notification Attributes requests, streaming Data Source parser, decline call. Forwards incoming/missed calls and texts from Messages. |
 | `ble/cts` | Current Time Service value parsing/validation. |
 | `ble/phone` | iPhone link state machine: security, ANCS + CTS discovery, subscriptions (Data Source before Notification Source), time read, GATT timeouts, re-advertising. |
-| `ble/ble_port.h` | GATT-client operations the ST glue must provide (implemented in the CubeIDE project). |
+| `ble/ble_port.h` | GATT-client operations the ST glue must provide (implemented in `cb750_brain/Core/Src/ble_glue.c`). |
 | `can/can_msgs` | CAN IDs, rates, frame pack/unpack, phone-alert segmentation (`docs/can_protocol.md`). Shared with the gauge. |
 
 ## Not done yet
 
 - Firmware-update frames (0x140-0x142) detailed design.
-- Test `port_stm32.c`, `app_main.c` and `bringup_hw_stm32.c` (in `cb750_brain/Core/Src`) on a board (written; not yet run).
+- Test `port_stm32.c`, `app_main.c`, `bringup_hw_stm32.c` and `ble_glue.c` (in `cb750_brain/Core/Src`) on a
+  board (written; not yet run). First iPhone test: pairs with a plain Pair prompt, ANCS alerts reach the gauge,
+  the clock is set, a forgotten pairing can pair again.
 - Create the `BRINGUP` build configuration in CubeIDE (`bringup/README.md`).
-- BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
-  calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
-  and sets the RTC from CTS.
-  - Set IO capability to No input/no output and MITM protection to not required (`CFG_IO_CAPABILITY`,
-    `CFG_MITM_PROTECTION`; CubeMX doesn't show them). Override them in a `USER CODE` block so regenerating
-    doesn't undo it.
+- BLE leftovers:
   - Per-board BLE root keys (IR/ER): generate them from the RNG at first boot, keep them in FRAM and pass them
-    to the stack at init. The CubeMX defaults are public and identical on every board.
+    to the stack at init. The CubeMX defaults are public and identical on every board. Low risk meanwhile:
+    privacy is off and LE Secure Connections doesn't derive the link key from ER.
+  - The generated P2P Server service is still registered (harmless, but a phone can see it). Remove it in
+    CubeMX (STM32_WPAN → BLE Applications and Services) when convenient.
+  - `CFG_USE_SMPS` is 0 in the generated `app_conf.h`; `docs/cubemx_checklist.md` says the module's SMPS should be
+    enabled (1). Check the CubeMX SMPS setting against the WB1MMC datasheet.
 - Bootloader / OTA.
   - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
     uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool

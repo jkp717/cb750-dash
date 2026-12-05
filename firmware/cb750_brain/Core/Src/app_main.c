@@ -41,6 +41,8 @@
 #include "logic/warnings.h"
 #include "storage/odometer.h"
 #include "storage/settings.h"
+#include "ble/phone.h"
+#include "ble_glue.h"
 
 /* ---- Tuning ---------------------------------------------------------------------------------- */
 
@@ -164,6 +166,41 @@ static void can_tx(const can_msg_t *m)
     }
     if (mcp_send(m) != APP_OK) {
         s_tx_drops++;
+    }
+}
+
+/* ---- Phone alerts (ble_glue.c -> CAN PHONE_ALERT, segmented) --------------------------------- */
+
+static can_alert_tx_t s_alert;
+static can_msg_t s_alert_msg;
+static bool s_alert_busy, s_alert_have;
+static uint8_t s_alert_id;
+
+/* A new alert replaces one still being sent (the gauge restarts on a new alert_id). */
+void app_phone_alert(uint8_t type, const char *text, uint8_t len)
+{
+    s_alert_id = (uint8_t)((s_alert_id + 1u) & 0x0Fu);
+    can_alert_tx_init(&s_alert, s_alert_id, type, text, len);
+    s_alert_busy = true;
+    s_alert_have = false;
+    port_log("phone alert %u, %u bytes\r\n", (unsigned)type, (unsigned)len);
+}
+
+/* Send as many segments as the controller's TX queue takes; the rest on the next pass. */
+static void alert_pump(void)
+{
+    while (s_alert_busy && s_can_ok) {
+        if (!s_alert_have) {
+            if (!can_alert_tx_next(&s_alert, &s_alert_msg)) {
+                s_alert_busy = false;
+                return;
+            }
+            s_alert_have = true;
+        }
+        if (mcp_send(&s_alert_msg) != APP_OK) {
+            return;
+        }
+        s_alert_have = false;
     }
 }
 
@@ -325,8 +362,12 @@ static void on_gauge_event(const can_gauge_event_t *e)
         break;
     case CAN_EV_DECLINE_CALL:
     case CAN_EV_DISMISS_ALERT:
-        /* TODO (BLE code): pass to the phone module (ANCS negative action / dismiss). */
-        port_log("gauge event %u (phone, not wired yet)\r\n", (unsigned)e->event);
+        if (e->event == CAN_EV_DECLINE_CALL) {
+            if (!phone_decline_call()) {
+                port_log("decline call: no call to decline\r\n");
+            }
+        }
+        /* DISMISS_ALERT only clears the gauge's own display; nothing to tell the phone. */
         break;
     default:
         /* Buttons A/B are handled by the gauge UI. */
@@ -655,6 +696,9 @@ void app_main_poll(void)
     bool send = false;
     if (due(&t_50, 50u, now)) {
         job_warnings(50u, now);
+        if (ble_glue_ready()) {
+            phone_task(now);
+        }
         send = true;
     }
     /* Turn lamp edge: STATUS now, so the bar-end lamps flash in step. */
@@ -690,6 +734,7 @@ void app_main_poll(void)
         job_log(now);
     }
 
+    alert_pump();
     odo_task(now);
     job_led(now);
 }

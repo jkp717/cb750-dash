@@ -203,6 +203,11 @@ void app_set_phone_state(bool connected, bool bonded)
     port_log("BLE: phone %s%s\r\n", connected ? "connected" : "disconnected", bonded ? ", bonded" : "");
 }
 
+void app_phone_alert(uint8_t type, const char *text, uint8_t len)
+{
+    port_log("BLE: phone alert type %u: %.*s\r\n", type, (int)len, text);
+}
+
 #else
 typedef int bringup_hw_not_built_t; /* avoid an empty translation unit */
 #endif /* BRINGUP */

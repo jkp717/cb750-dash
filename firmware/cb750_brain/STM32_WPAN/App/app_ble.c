@@ -37,6 +37,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "ble_glue.h"
 
 /* USER CODE END Includes */
 
@@ -524,6 +525,7 @@ void APP_BLE_Init(void)
   Adv_Request(APP_BLE_FAST_ADV);
 
   /* USER CODE BEGIN APP_BLE_Init_2 */
+  ble_glue_init();   /* phone module + our advertising (replaces the generated P2P advertising) */
 
   /* USER CODE END APP_BLE_Init_2 */
 
@@ -584,6 +586,7 @@ SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)
       HandleNotification.ConnectionHandle = BleApplicationContext.BleApplicationContext_legacy.connectionHandle;
       P2PS_APP_Notification(&HandleNotification);
       /* USER CODE BEGIN EVT_DISCONN_COMPLETE */
+      ble_glue_disconnected(p_disconnection_complete_event->Connection_Handle, p_disconnection_complete_event->Reason);
 
       /* USER CODE END EVT_DISCONN_COMPLETE */
       break; /* HCI_DISCONNECTION_COMPLETE_EVT_CODE */
@@ -688,6 +691,7 @@ SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)
           HandleNotification.ConnectionHandle = BleApplicationContext.BleApplicationContext_legacy.connectionHandle;
           P2PS_APP_Notification(&HandleNotification);
           /* USER CODE BEGIN HCI_EVT_LE_CONN_COMPLETE */
+          ble_glue_connected(p_connection_complete_event->Connection_Handle);
 
           /* USER CODE END HCI_EVT_LE_CONN_COMPLETE */
           break; /* HCI_LE_CONNECTION_COMPLETE_SUBEVT_CODE */
@@ -752,12 +756,30 @@ SVCCTL_UserEvtFlowStatus_t SVCCTL_App_Notification(void *p_Pckt)
         break;
 
         /* USER CODE BEGIN BLUE_EVT */
+        case ACI_GAP_PAIRING_COMPLETE_VSEVT_CODE:
+        {
+          aci_gap_pairing_complete_event_rp0 *p_pair = (aci_gap_pairing_complete_event_rp0 *) p_blecore_evt->data;
+          ble_glue_pairing_complete(p_pair->Connection_Handle, p_pair->Status, p_pair->Reason);
+          break;
+        }
+        case ACI_GAP_BOND_LOST_VSEVT_CODE:
+          ble_glue_bond_lost(((aci_gap_bond_lost_event_rp0 *) p_blecore_evt->data)->Connection_Handle);
+          break;
+        case ACI_GAP_NUMERIC_COMPARISON_VALUE_VSEVT_CODE:
+          ble_glue_numeric_comparison(((aci_gap_numeric_comparison_value_event_rp0 *) p_blecore_evt->data)->Connection_Handle);
+          break;
 
         /* USER CODE END BLUE_EVT */
       }
       break; /* HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE */
 
       /* USER CODE BEGIN EVENT_PCKT */
+    case HCI_ENCRYPTION_CHANGE_EVT_CODE:
+    {
+      hci_encryption_change_event_rp0 *p_enc = (hci_encryption_change_event_rp0 *) p_event_pckt->data;
+      ble_glue_encryption_changed(p_enc->Connection_Handle, p_enc->Status, p_enc->Encryption_Enabled != 0U);
+      break;
+    }
 
       /* USER CODE END EVENT_PCKT */
 
@@ -1028,6 +1050,15 @@ static void Ble_Hci_Gap_Gatt_Init(void)
   BleApplicationContext.BleApplicationContext_legacy.bleSecurityParam.encryptionKeySizeMax = CFG_ENCRYPTION_KEY_SIZE_MAX;
   BleApplicationContext.BleApplicationContext_legacy.bleSecurityParam.bonding_mode = CFG_BONDING_MODE;
   /* USER CODE BEGIN Ble_Hci_Gap_Gatt_Init_1*/
+  /* CB750: no display or keyboard on the brain, so No Input/No Output and no MITM (LE Secure
+   * Connections "Just Works"; iOS shows a plain Pair prompt). CubeMX doesn't offer these settings. */
+  BleApplicationContext.BleApplicationContext_legacy.bleSecurityParam.ioCapability = CFG_IO_CAPABILITY_NO_INPUT_NO_OUTPUT;
+  ret = aci_gap_set_io_capability(CFG_IO_CAPABILITY_NO_INPUT_NO_OUTPUT);
+  if (ret != BLE_STATUS_SUCCESS)
+  {
+    APP_DBG_MSG("  Fail   : aci_gap_set_io_capability (NoIO) command, result: 0x%x\n", ret);
+  }
+  BleApplicationContext.BleApplicationContext_legacy.bleSecurityParam.mitm_mode = CFG_MITM_PROTECTION_NOT_REQUIRED;
 
   /* USER CODE END Ble_Hci_Gap_Gatt_Init_1*/
 
@@ -1217,6 +1248,9 @@ const uint8_t* BleGetBdAddress(void)
 static void Adv_Cancel(void)
 {
   /* USER CODE BEGIN Adv_Cancel_1 */
+  /* Advertising is managed by ble_glue.c (always on while not connected): ignore the generated
+   * advertising timeout. */
+  return;
 
   /* USER CODE END Adv_Cancel_1 */
 
