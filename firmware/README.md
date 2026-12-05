@@ -21,7 +21,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `drivers/fram` | FM25V02A SPI F-RAM (ID check, read, write). |
 | `drivers/mcp2518fd` | MCP2518FD CAN-FD controller: reset/osc/SPI check, ECC + RAM init, 500k/2M bit timing, TXQ + FD TX FIFO + 2 RX FIFOs, filters, XSTBY, error status. Written from the datasheet (not a port of `drv_canfdspi`). |
 | `drivers/spiflash` | W25Q128JV SPI NOR (ID check, read, page program, 4K/64K erase; non-blocking erase). |
-| `inputs/pulse_meter` | Speed and RPM from TIM2 capture timestamps: blanking, averaging, decay, timeout; unit conversions. |
+| `inputs/pulse_meter` | Speed and RPM from TIM2 capture timestamps: blanking, averaging, decay, timeout; unit conversions. Speed config (`speed_meter_cfg`) follows the magnet count: average over one wheel turn, blanking at 400 km/h, stopped below 3 mph. |
 | `inputs/debounce` | Counter debounce for polled inputs (neutral, oil-low, high beam). |
 | `inputs/turn` | Turn lamp state + 1 s "active" hold. |
 | `inputs/analog` | VDDA from VREFINT, VIN, oil temperature (AEM 30-2012), open/short detection, low-pass filter. |
@@ -38,7 +38,8 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 ## Not done yet
 
 - Firmware-update frames (0x140-0x142) detailed design.
-- `port_stm32.c` and the main task loop (needs the generated project).
+- `port_stm32.c` and the main task loop (needs the generated project). The loop sets up the speed meter with
+  `speed_meter_cfg(tyre_circ_mm, speed_ppr)` at boot and calls `pulse_meter_configure` again when either setting changes.
 - BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
   calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
   and sets the RTC from CTS.

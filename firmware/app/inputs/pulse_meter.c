@@ -3,19 +3,43 @@
 
 #include "../port.h"
 
-void pulse_meter_init(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us)
+static uint8_t clamp_avg(uint8_t n)
+{
+    if (n < 1u) {
+        return 1u;
+    }
+    return n > PULSE_METER_MAX_AVG ? (uint8_t)PULSE_METER_MAX_AVG : n;
+}
+
+/* Caller holds the IRQ lock. */
+static void clear_periods(pulse_meter_t *pm)
+{
+    for (unsigned i = 0; i < PULSE_METER_MAX_AVG; i++) {
+        pm->periods[i] = 0;
+    }
+    pm->sum = 0;
+    pm->newest = 0;
+    pm->n_periods = 0;
+    pm->idx = 0;
+}
+
+void pulse_meter_init(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg)
+{
+    uint32_t s = port_irq_save();
+    pm->last_edge_us = 0;
+    pm->have_edge = false;
+    pm->count = 0;
+    port_irq_restore(s);
+    pulse_meter_configure(pm, min_period_us, timeout_us, n_avg);
+}
+
+void pulse_meter_configure(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg)
 {
     uint32_t s = port_irq_save();
     pm->min_period_us = min_period_us;
     pm->timeout_us = timeout_us;
-    pm->last_edge_us = 0;
-    for (unsigned i = 0; i < PULSE_METER_AVG; i++) {
-        pm->periods[i] = 0;
-    }
-    pm->n_periods = 0;
-    pm->idx = 0;
-    pm->have_edge = false;
-    pm->count = 0;
+    pm->n_avg = clamp_avg(n_avg);
+    clear_periods(pm);
     port_irq_restore(s);
 }
 
@@ -35,14 +59,21 @@ void pulse_meter_edge(pulse_meter_t *pm, uint32_t capture_us)
     pm->count++;
     if (dt > pm->timeout_us) {
         /* First edge after a stop: start a new measurement, no valid period yet. */
+        pm->sum = 0;
         pm->n_periods = 0;
+        pm->idx = 0;
         return;
     }
-    pm->periods[pm->idx] = dt;
-    pm->idx = (uint8_t)((pm->idx + 1u) % PULSE_METER_AVG);
-    if (pm->n_periods < PULSE_METER_AVG) {
+    uint8_t i = pm->idx;
+    if (pm->n_periods >= pm->n_avg) {
+        pm->sum -= pm->periods[i]; /* the oldest entry is overwritten */
+    } else {
         pm->n_periods++;
     }
+    pm->periods[i] = dt;
+    pm->sum += dt;
+    pm->newest = dt;
+    pm->idx = (uint8_t)((i + 1u) % pm->n_avg);
 }
 
 uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
@@ -51,11 +82,8 @@ uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
     bool have = pm->have_edge;
     uint32_t last = pm->last_edge_us;
     uint8_t n = pm->n_periods;
-    uint8_t idx = pm->idx;
-    uint32_t p[PULSE_METER_AVG];
-    for (unsigned i = 0; i < PULSE_METER_AVG; i++) {
-        p[i] = pm->periods[i];
-    }
+    uint64_t sum = pm->sum;
+    uint32_t newest = pm->newest;
     port_irq_restore(s);
 
     if (!have || n == 0) {
@@ -66,19 +94,16 @@ uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
         /* Forget the old periods so a 32-bit counter wrap (~71 min) can't revive them. */
         s = port_irq_save();
         if (pm->last_edge_us == last) {
+            pm->sum = 0;
             pm->n_periods = 0;
+            pm->idx = 0;
             pm->have_edge = false; /* next edge starts a fresh measurement */
         }
         port_irq_restore(s);
         return 0;
     }
 
-    uint64_t sum = 0;
-    for (unsigned i = 0; i < n; i++) {
-        sum += p[(idx + PULSE_METER_AVG - 1u - i) % PULSE_METER_AVG];
-    }
     uint32_t avg = (uint32_t)(sum / n);
-    uint32_t newest = p[(idx + PULSE_METER_AVG - 1u) % PULSE_METER_AVG];
 
     /* Slowing down with no new edge yet: the true period is at least 'since'. */
     if (since > newest && since > avg) {
@@ -90,6 +115,18 @@ uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
 uint32_t pulse_meter_count(const pulse_meter_t *pm)
 {
     return pm->count; /* single aligned 32-bit read is atomic on Cortex-M */
+}
+
+speed_meter_cfg_t speed_meter_cfg(uint16_t circumference_mm, uint8_t magnets)
+{
+    uint8_t m = clamp_avg(magnets);
+    /* Pulse spacing along the road = circumference / magnets; period = spacing / speed. */
+    uint64_t num = (uint64_t)circumference_mm * 1000000ull;
+    speed_meter_cfg_t c;
+    c.min_period_us = (uint32_t)(num / ((uint64_t)m * SPEED_BLANK_MM_S));
+    c.timeout_us = (uint32_t)(num / ((uint64_t)m * SPEED_MIN_MM_S));
+    c.n_avg = m;
+    return c;
 }
 
 uint32_t rpm_from_period_us(uint32_t period_us, uint8_t pulses_per_rev)

@@ -98,6 +98,7 @@ enum {
     CAN_SET_OIL_HOT_DC = 5,
     CAN_SET_LOCKOUT_DKMH = 6,
     CAN_SET_ODO_KM = 7,
+    CAN_SET_SPEED_MAGNETS = 8, /* speed sensor magnets per wheel rev, 1..64 */
     CAN_SET_MAINT0_KM = 10, /* 10..13 = maintenance item 0..3 interval */
 };
 /* HB.state */

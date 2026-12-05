@@ -189,7 +189,7 @@ static void test_pulse_meter(void)
 {
     puts("pulse_meter");
     pulse_meter_t pm;
-    pulse_meter_init(&pm, 2000, 1000000); /* RPM: 2 ms blanking, 1 s timeout */
+    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG); /* RPM: 2 ms blanking, 1 s timeout */
     CHECK(pulse_meter_period_us(&pm, 0) == 0);
 
     /* 3000 rpm = 20 ms period, plus ringing edges 300 us after each spark. */
@@ -211,7 +211,7 @@ static void test_pulse_meter(void)
     CHECK(pulse_meter_period_us(&pm, last + 1000001) == 0);
 
     /* Counter wrap. */
-    pulse_meter_init(&pm, 2000, 1000000);
+    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG);
     pulse_meter_edge(&pm, 0xFFFFF000u);
     pulse_meter_edge(&pm, 0xFFFFF000u + 10000u);
     CHECK(pulse_meter_period_us(&pm, 0xFFFFF000u + 12000u) == 10000);
@@ -221,6 +221,48 @@ static void test_pulse_meter(void)
     CHECK(mm_s == 20400);
     CHECK_NEAR(speed_mm_s_to_dmph(mm_s), 456, 1);
     CHECK_NEAR(speed_mm_s_to_dkmh(mm_s), 734, 1);
+
+    /* Speed config from tyre + magnets: blanking at 400 km/h, timeout at 3 mph, average = magnets. */
+    speed_meter_cfg_t c1 = speed_meter_cfg(2040, 1);
+    CHECK_NEAR(c1.min_period_us, 18360, 1);
+    CHECK_NEAR(c1.timeout_us, 1521252, 1);
+    CHECK(c1.n_avg == 1);
+    speed_meter_cfg_t c8 = speed_meter_cfg(2040, 8);
+    CHECK_NEAR(c8.min_period_us, 2295, 1);
+    CHECK_NEAR(c8.timeout_us, 190156, 1);
+    CHECK(c8.n_avg == 8);
+    CHECK(speed_meter_cfg(2040, 0).n_avg == 1);
+    CHECK(speed_meter_cfg(2040, 200).n_avg == PULSE_METER_MAX_AVG);
+
+    /* 8 unevenly spaced magnets at a steady speed: the per-pulse periods differ by up to 4 %, but the
+     * one-turn average is exact at every pulse. 100 ms per turn = 12.5 ms average spacing. */
+    static const uint32_t gaps[8] = { 12000, 13000, 12200, 12800, 12500, 12400, 12600, 12500 };
+    pulse_meter_init(&pm, c8.min_period_us, c8.timeout_us, c8.n_avg);
+    t = 5000;
+    pulse_meter_edge(&pm, t);
+    for (int i = 0; i < 40; i++) {
+        t += gaps[i % 8];
+        pulse_meter_edge(&pm, t);
+        if (i >= 7) {
+            CHECK(pulse_meter_period_us(&pm, t + 100) == 12500);
+        }
+    }
+    CHECK(speed_mm_s_from_period_us(12500, 2040, 8) == 20400);
+    /* Partway through the first turn the average uses what it has. */
+    pulse_meter_init(&pm, c8.min_period_us, c8.timeout_us, c8.n_avg);
+    pulse_meter_edge(&pm, 1000);
+    pulse_meter_edge(&pm, 13000);
+    pulse_meter_edge(&pm, 26000);
+    CHECK(pulse_meter_period_us(&pm, 26100) == 12500);
+
+    /* Reconfiguring (magnet count changed) keeps the edge count for the odometer, restarts the average. */
+    uint32_t n_before = pulse_meter_count(&pm);
+    pulse_meter_configure(&pm, c1.min_period_us, c1.timeout_us, c1.n_avg);
+    CHECK(pulse_meter_count(&pm) == n_before);
+    CHECK(pulse_meter_period_us(&pm, 26100) == 0);
+    pulse_meter_edge(&pm, 126000);
+    CHECK(pulse_meter_period_us(&pm, 126100) == 100000);
+    CHECK(pulse_meter_count(&pm) == n_before + 1u);
 }
 
 static void test_analog(void)
@@ -381,6 +423,11 @@ static void test_can_msgs(void)
     can_pack_setting_set(&m, &ss, 4);
     can_setting_set_t ss2;
     CHECK(can_unpack_setting_set(&m, &ss2, NULL) && ss2.key == CAN_SET_TYRE_CIRC_MM && ss2.value == 1995);
+    ss.key = CAN_SET_SPEED_MAGNETS;
+    ss.value = 8;
+    can_pack_setting_set(&m, &ss, 5);
+    CHECK(m.data[0] == 8);
+    CHECK(can_unpack_setting_set(&m, &ss2, NULL) && ss2.key == CAN_SET_SPEED_MAGNETS && ss2.value == 8);
 
     can_hb_t hb = { .ver = { 0, 1, 2 }, .state = CAN_HB_RUN, .fault_bits = 0x8001, .extra = 77 };
     can_pack_hb(&m, CAN_ID_GAUGE_HB, &hb, 5);

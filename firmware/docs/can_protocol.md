@@ -1,6 +1,6 @@
 # CAN protocol — brain ↔ gauge
 
-Status: **approved 2026-12-04** (rev 1). Implemented in `app/can/can_msgs.{h,c}`; keep the two in step.
+Status: **approved 2026-12-04** (rev 1; rev 1.1 2026-12-05 adds SETTING_SET key 8). Implemented in `app/can/can_msgs.{h,c}`; keep the two in step.
 
 ## Bus
 
@@ -155,7 +155,7 @@ The brain rejects resets while the riding lockout is active.
 ### 0x121 SETTING_SET (G→B, on event)
 | Byte | Field | Notes |
 |---|---|---|
-| 0 | key | 1 units, 2 clock_24h, 3 layout, 4 tyre_circ_mm, 5 oil_hot_dc, 6 lockout_dkmh, 7 odo_set_km, 10–13 maint interval item 0–3 (km) |
+| 0 | key | 1 units, 2 clock_24h, 3 layout, 4 tyre_circ_mm, 5 oil_hot_dc, 6 lockout_dkmh, 7 odo_set_km, 8 speed_magnets (1–64), 10–13 maint interval item 0–3 (km) |
 | 1–4 | value (i32) | |
 | 5–6 | reserved | |
 | 7 | counter | |
@@ -183,3 +183,4 @@ design later. Only allowed with the bike stopped, in neutral.
 2. Classic CAN for everything except the firmware relay (CAN-FD).
 3. Maintenance items/defaults in `app/storage/maint_items.h` (typical values; check the service manual).
 4. ID block 0x100–0x14F; 0x200–0x2FF kept free for the ECU.
+5. (2026-12-05) SETTING_SET key 8 = speed sensor magnets per wheel rev (1–64), so magnets can be added without a firmware change.
