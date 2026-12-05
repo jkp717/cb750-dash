@@ -46,6 +46,10 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
   calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
   and sets the RTC from CTS.
 - Bootloader / OTA.
+  - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
+    uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool
+    from the App Store (clunkier, but nothing to write). SWD always works on the bench, but the brain is sealed in
+    its enclosure on the bike. Decide before designing the BLE update service.
 
 ## Placeholders to confirm
 
