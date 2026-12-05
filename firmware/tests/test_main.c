@@ -868,15 +868,16 @@ static void test_bringup(void)
     g_fram_fail_reads = 1;
     CHECK(bu_check_fram() == BU_FAIL);
 
-    /* Flash: passes, restores data, a blank sector stays blank, a bad cell fails. */
+    /* Flash: passes and leaves the reserved test sector erased; the sector before it is untouched;
+     * a bad cell fails. */
     bu_fresh();
-    g_flash[0xFFF000] = 0x12;
-    g_flash[0xFFFFFF] = 0x34;
+    g_flash[0xFFEFFF] = 0x12;
+    g_flash[0xFFF000] = 0x34;
     CHECK(bu_check_flash() == BU_PASS);
-    CHECK(g_flash[0xFFF000] == 0x12 && g_flash[0xFFFFFF] == 0x34 && g_flash[0xFFF001] == 0xFF);
-    bu_fresh();
-    CHECK(bu_check_flash() == BU_PASS);
-    CHECK(g_flash[0xFFF000] == 0xFF && g_flash[0xFFF800] == 0xFF);
+    CHECK(g_flash[0xFFEFFF] == 0x12);
+    int blank = 1;
+    for (uint32_t i = 0xFFF000u; i <= 0xFFFFFFu; i++) blank &= g_flash[i] == 0xFF;
+    CHECK(blank);
     bu_fresh();
     g_flash_bad_addr = 0xFFF010;
     CHECK(bu_check_flash() == BU_FAIL);
@@ -903,13 +904,35 @@ static void test_bringup(void)
     g_mcp[0x035] = 24;
     CHECK(bu_check_can_bus() == BU_WARN);
 
-    /* Whole run. */
+    /* Whole run: checks 1-8 now, BLE finished by bringup_poll(). */
     bu_fresh();
     bringup_init();
     bringup_run_checks(&rep);
     CHECK(rep.n_fail == 0 && rep.first_fail == 0);
-    for (int c = 1; c <= BU_CHK_COUNT; c++) CHECK(rep.result[c] == BU_PASS);
-    CHECK(g_bu.ble_name && strcmp(g_bu.ble_name, "CB750-TEST") == 0);
+    for (int c = 1; c < BU_CHK_BLE; c++) CHECK(rep.result[c] == BU_PASS);
+    CHECK(rep.result[BU_CHK_BLE] == BU_NOT_RUN);
+    g_bu.ble_state = BU_BLE_STARTING;
+    bringup_poll(&rep, 20000);                      /* asks at once: still starting */
+    CHECK(rep.result[BU_CHK_BLE] == BU_NOT_RUN && g_bu.ble_polls == 1);
+    bringup_poll(&rep, 20050);                      /* not asked again before 100 ms */
+    CHECK(g_bu.ble_polls == 1);
+    g_bu.ble_state = BU_BLE_ADVERTISING;
+    bringup_poll(&rep, 20100);
+    CHECK(rep.result[BU_CHK_BLE] == BU_PASS && rep.n_fail == 0 && g_bu.led);
+
+    /* BLE never starts: FAIL after the timeout. Stack error: FAIL at once. */
+    bu_fresh();
+    bringup_run_checks(&rep);
+    g_bu.ble_state = BU_BLE_STARTING;
+    for (uint32_t t = 0; t < BU_BLE_TIMEOUT_MS; t += 100u) bringup_poll(&rep, 30000u + t);
+    CHECK(rep.result[BU_CHK_BLE] == BU_NOT_RUN);
+    bringup_poll(&rep, 30000u + BU_BLE_TIMEOUT_MS);
+    CHECK(rep.result[BU_CHK_BLE] == BU_FAIL && rep.first_fail == BU_CHK_BLE);
+    bu_fresh();
+    bringup_run_checks(&rep);
+    g_bu.ble_state = BU_BLE_FAILED;
+    bringup_poll(&rep, 40000);
+    CHECK(rep.result[BU_CHK_BLE] == BU_FAIL);
 
     bu_fresh();
     g_bu.lse_millihz = 32800000u;                   /* ~977 ppm off */
@@ -921,14 +944,15 @@ static void test_bringup(void)
 
     /* Live monitor: LED follows the report, speed edges are measured, received frames are drained. */
     bu_report_clear(&rep);
+    g_bu.ble_state = BU_BLE_ADVERTISING;
     bringup_init();
     for (uint32_t i = 0; i < 6; i++) bringup_on_capture(1, 1000u + i * 10000u);
     g_bu.now_us = 1000u + 5u * 10000u + 100u;
-    bringup_poll(&rep, 10000);
+    bringup_poll(&rep, 50000);   /* BLE resolves (advertising), summary, LED on */
     CHECK(g_bu.led);
-    bringup_poll(&rep, 10300);   /* prints one monitor line */
-    bringup_poll(&rep, 11000);   /* sends the 1 Hz frame; loopback puts it in FIFO2 */
-    bringup_poll(&rep, 11001);   /* prints and drains it */
+    bringup_poll(&rep, 50300);   /* prints one monitor line */
+    bringup_poll(&rep, 51000);   /* sends the 1 Hz frame; loopback puts it in FIFO2 */
+    bringup_poll(&rep, 51001);   /* prints and drains it */
     CHECK((g_mcp[0x06C] & 0x01) == 0);
 }
 

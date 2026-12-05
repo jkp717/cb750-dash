@@ -1,4 +1,8 @@
 /* bringup.c - see bringup.h and CHECKLIST.md. */
+
+/* Only built in the BRINGUP configuration (and the host tests, which define BRINGUP too). The bringup/
+ * folder is linked into every CubeIDE build configuration; this keeps it out of the normal firmware. */
+#ifdef BRINGUP
 #include "bringup.h"
 
 #include <stdio.h>
@@ -12,7 +16,7 @@
 #include "../app/inputs/pulse_meter.h"
 #include "../app/port.h"
 
-#define BLE_NAME "CB750-TEST"
+#define BLE_NAME "CB750"   /* the normal app_ble.c advertising name */
 
 static const char *const k_names[BU_CHK_COUNT + 1] = {
     "", "Clocks", "VDDA 3V3", "VIN", "FRAM", "Flash", "CAN ctrl", "CAN INT", "CAN bus", "BLE",
@@ -186,16 +190,32 @@ bu_result_t bu_check_fram(void)
     return r;
 }
 
-static bool flash_is(uint32_t addr, size_t len, const uint8_t *expect, uint8_t fill)
+/* The flash check works one 256-byte page at a time so it fits in the app's small RAM. The test
+ * sector is reserved (flash_map.h): nothing is saved first, and it is left erased afterwards. */
+#define BU_FLASH_SEED 0x3Cu
+
+static uint8_t s_page[256];
+
+static void flash_pattern_page(uint32_t off)
 {
-    uint8_t rd[256];
-    for (size_t off = 0; off < len; off += sizeof rd) {
-        size_t n = (len - off) < sizeof rd ? (len - off) : sizeof rd;
-        if (spiflash_read(addr + (uint32_t)off, rd, n) != APP_OK) {
+    for (uint32_t i = 0; i < sizeof s_page; i++) {
+        s_page[i] = pattern(off + i, BU_FLASH_SEED);
+    }
+}
+
+/* Sector reads back as all 0xFF (blank) or as the test pattern. */
+static bool flash_sector_is(uint32_t addr, bool patterned)
+{
+    uint8_t rd[sizeof s_page];
+    for (uint32_t off = 0; off < SPIFLASH_SECTOR_BYTES; off += sizeof rd) {
+        if (spiflash_read(addr + off, rd, sizeof rd) != APP_OK) {
             return false;
         }
-        for (size_t i = 0; i < n; i++) {
-            if (rd[i] != (expect ? expect[off + i] : fill)) {
+        if (patterned) {
+            flash_pattern_page(off);
+        }
+        for (size_t i = 0; i < sizeof rd; i++) {
+            if (rd[i] != (patterned ? s_page[i] : 0xFFu)) {
                 return false;
             }
         }
@@ -206,45 +226,34 @@ static bool flash_is(uint32_t addr, size_t len, const uint8_t *expect, uint8_t f
 static bool flash_erase_sector(uint32_t addr)
 {
     return spiflash_sector_erase_start(addr) == APP_OK && spiflash_wait_ready(1000) == APP_OK &&
-           flash_is(addr, SPIFLASH_SECTOR_BYTES, NULL, 0xFF);
+           flash_sector_is(addr, false);
 }
 
 bu_result_t bu_check_flash(void)
 {
-    static uint8_t save[SPIFLASH_SECTOR_BYTES];
-    static uint8_t pat[SPIFLASH_SECTOR_BYTES];
     if (spiflash_init() != APP_OK) {
         port_log("    flash JEDEC ID wrong or no response\r\n");
         return BU_FAIL;
-    }
-    if (spiflash_read(BU_FLASH_SCRATCH, save, sizeof save) != APP_OK) {
-        return BU_FAIL;
-    }
-    bool blank = true;
-    for (size_t i = 0; i < sizeof save; i++) {
-        if (save[i] != 0xFF) {
-            blank = false;
-            break;
-        }
-    }
-    for (uint32_t i = 0; i < sizeof pat; i++) {
-        pat[i] = pattern(i, 0x3C);
     }
 
     bu_result_t r = BU_PASS;
     if (!flash_erase_sector(BU_FLASH_SCRATCH)) {
         port_log("    flash erase failed\r\n");
         r = BU_FAIL;
-    } else if (spiflash_write(BU_FLASH_SCRATCH, pat, sizeof pat) != APP_OK ||
-               !flash_is(BU_FLASH_SCRATCH, sizeof pat, pat, 0)) {
-        port_log("    flash program/read-back failed\r\n");
-        r = BU_FAIL;
+    } else {
+        bool ok = true;
+        for (uint32_t off = 0; off < SPIFLASH_SECTOR_BYTES && ok; off += sizeof s_page) {
+            flash_pattern_page(off);
+            ok = spiflash_write(BU_FLASH_SCRATCH + off, s_page, sizeof s_page) == APP_OK;
+        }
+        if (!ok || !flash_sector_is(BU_FLASH_SCRATCH, true)) {
+            port_log("    flash program/read-back failed\r\n");
+            r = BU_FAIL;
+        }
     }
-    /* Put back what was there (a blank sector just stays erased). */
-    if (!flash_erase_sector(BU_FLASH_SCRATCH) ||
-        (!blank && (spiflash_write(BU_FLASH_SCRATCH, save, sizeof save) != APP_OK ||
-                    !flash_is(BU_FLASH_SCRATCH, sizeof save, save, 0)))) {
-        port_log("    flash restore failed\r\n");
+    /* Leave the test sector erased. */
+    if (!flash_erase_sector(BU_FLASH_SCRATCH)) {
+        port_log("    flash final erase failed\r\n");
         r = BU_FAIL;
     }
     return r;
@@ -382,11 +391,13 @@ void bringup_run_checks(bu_report_t *rep)
     bu_hw_led(false);
     report_line(rep, BU_CHK_CAN_BUS, bu_check_can_bus(), "test frame 0x150 acknowledged");
 
-    /* 9 BLE */
-    bu_hw_led(true);
-    report_line(rep, BU_CHK_BLE, bu_hw_ble_start(BLE_NAME) ? BU_PASS : BU_FAIL,
-                "advertising as " BLE_NAME " (check with nRF Connect)");
+    /* 9 BLE: the stack starts once the main loop runs; bringup_poll() finishes this check. */
+    bu_hw_led(false);
+    port_log("  [....] %-9s waiting for the stack to start advertising\r\n", k_names[BU_CHK_BLE]);
+}
 
+static void print_summary(const bu_report_t *rep)
+{
     if (rep->n_fail == 0) {
         port_log("RESULT: PASS (%u warning%s). LED on.\r\n", rep->n_warn, rep->n_warn == 1 ? "" : "s");
     } else {
@@ -396,11 +407,47 @@ void bringup_run_checks(bu_report_t *rep)
     port_log("Live monitor: N/OIL/HI/L/R/INT = 1 when active. SPD/RPM: input frequency and edge count.\r\n");
 }
 
-void bringup_poll(const bu_report_t *rep, uint32_t now_ms)
+/* Finish the BLE check. Returns true once it has a result. */
+static bool ble_check_done(bu_report_t *rep, uint32_t now_ms)
+{
+    if (rep->result[BU_CHK_BLE] != BU_NOT_RUN) {
+        return true;
+    }
+    if (!rep->ble_started) {
+        rep->ble_started = true;
+        rep->ble_t0 = now_ms;
+        rep->ble_t_check = now_ms - BU_BLE_POLL_MS;   /* ask straight away */
+    }
+    uint32_t t_start = rep->ble_t0;
+    bu_hw_led(bu_led_state(NULL, now_ms - t_start));   /* 1 Hz blink: still running */
+    if ((uint32_t)(now_ms - rep->ble_t_check) < BU_BLE_POLL_MS) {
+        return false;
+    }
+    rep->ble_t_check = now_ms;
+
+    bu_ble_state_t s = bu_hw_ble_state();
+    if (s == BU_BLE_ADVERTISING) {
+        report_line(rep, BU_CHK_BLE, BU_PASS, "advertising (look for " BLE_NAME " in nRF Connect)");
+    } else if (s == BU_BLE_FAILED) {
+        report_line(rep, BU_CHK_BLE, BU_FAIL, "the stack reported an error (see the log above)");
+    } else if ((uint32_t)(now_ms - t_start) >= BU_BLE_TIMEOUT_MS) {
+        report_line(rep, BU_CHK_BLE, BU_FAIL, "not advertising after 5 s (CPU2 stack not running?)");
+    } else {
+        return false;
+    }
+    print_summary(rep);
+    return true;
+}
+
+void bringup_poll(bu_report_t *rep, uint32_t now_ms)
 {
     static bool started;
     static uint32_t t_done, t_line, t_tx, t_stat;
     static uint8_t ctr;
+
+    if (!ble_check_done(rep, now_ms)) {
+        return;
+    }
     if (!started) {
         started = true;
         t_done = t_line = t_tx = t_stat = now_ms;
@@ -461,12 +508,6 @@ void bringup_poll(const bu_report_t *rep, uint32_t now_ms)
     }
 }
 
-void bringup_main(void)
-{
-    static bu_report_t rep;
-    bringup_init();
-    bringup_run_checks(&rep);
-    for (;;) {
-        bringup_poll(&rep, port_millis());
-    }
-}
+#else
+typedef int bringup_not_built_t; /* avoid an empty translation unit */
+#endif /* BRINGUP */

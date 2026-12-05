@@ -8,7 +8,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | Path | What |
 |---|---|
 | `docs/cubemx_checklist.md` | How to generate the STM32CubeIDE project (done on the desktop). |
-| `cb750_brain/` | CubeIDE project (generated; not created yet). |
+| `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `bringup_hw_stm32.c`. |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
 | `bringup/` | Bring-up firmware for a new board (separate `BRINGUP` build): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
@@ -39,9 +39,8 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 ## Not done yet
 
 - Firmware-update frames (0x140-0x142) detailed design.
-- `bringup_hw_stm32.c` (board hooks for the bring-up build) and the `BRINGUP` build configuration.
-- Test `port_stm32.c` and `app_main.c` (in `cb750_brain/Core/Src`) on a board (written; not yet built or run).
-- Make the bring-up flash check fit in RAM (the app gets only 12 KB; the check uses two 4 KB buffers).
+- Test `port_stm32.c`, `app_main.c` and `bringup_hw_stm32.c` (in `cb750_brain/Core/Src`) on a board (written; not yet run).
+- Create the `BRINGUP` build configuration in CubeIDE (`bringup/README.md`).
 - BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
   calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
   and sets the RTC from CTS.

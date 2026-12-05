@@ -1,7 +1,9 @@
 # CubeIDE build output
 Debug/
 Release/
-BRINGUP/
+# CubeIDE output of the BRINGUP build configuration (anchored: on Windows an unanchored
+# BRINGUP/ also matches firmware/bringup/, case-insensitively)
+/firmware/cb750_brain/BRINGUP/
 *.o
 *.d
 *.su

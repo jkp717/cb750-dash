@@ -44,7 +44,17 @@ uint8_t bu_hw_pins(void);
 /* TIM2 counter (1 us). The TIM2 capture ISR calls bringup_on_capture(). */
 uint32_t bu_hw_now_us(void);
 
-/* Start the BLE stack and advertise connectable under 'name'. true if the stack accepted it. */
-bool bu_hw_ble_start(const char *name);
+/* BLE stack state. The normal STM32_WPAN start-up (MX_APPE_Init + the sequencer) starts advertising
+ * on its own; this only reports how far it got. Called from the main loop, every BU_BLE_POLL_MS. */
+typedef enum {
+    BU_BLE_STARTING = 0,  /* stack not up yet */
+    BU_BLE_ADVERTISING,   /* advertising (or already connected) */
+    BU_BLE_FAILED,        /* the stack answered with an error */
+} bu_ble_state_t;
+bu_ble_state_t bu_hw_ble_state(void);
+
+/* Board glue (Core/Src/bringup_hw_stm32.c), called from main.c in the BRINGUP build. */
+void bringup_board_start(void);   /* USER CODE BEGIN 2, before MX_APPE_Init() */
+void bringup_board_poll(void);    /* USER CODE BEGIN 3, after MX_APPE_Process() */
 
 #endif /* BRINGUP_HW_H */

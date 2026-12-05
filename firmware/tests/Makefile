@@ -3,7 +3,7 @@
 #   make -C tests SAN=       on MinGW/MSYS2, which has no AddressSanitizer
 CC ?= gcc
 SAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer
-CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wno-sign-conversion -O1 -g $(SAN)
+CFLAGS = -DBRINGUP -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wno-sign-conversion -O1 -g $(SAN)
 LDLIBS = -lm
 
 APP = ../app

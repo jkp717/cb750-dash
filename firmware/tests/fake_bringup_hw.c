@@ -20,7 +20,7 @@ void fake_bu_reset(void)
     g_bu.adc.oilt = 4095;     /* sensor unplugged */
     g_bu.adc.aux = 0;
     g_bu.pins = BU_PIN_HIBEAM_N | BU_PIN_TURN_L_N | BU_PIN_TURN_R_N | BU_PIN_CAN_INT_N;
-    g_bu.ble_ok = true;
+    g_bu.ble_state = BU_BLE_ADVERTISING;
 }
 
 void bu_hw_led(bool on)
@@ -53,8 +53,8 @@ uint8_t bu_hw_pins(void)
 
 uint32_t bu_hw_now_us(void) { return g_bu.now_us; }
 
-bool bu_hw_ble_start(const char *name)
+bu_ble_state_t bu_hw_ble_state(void)
 {
-    g_bu.ble_name = name;
-    return g_bu.ble_ok;
+    g_bu.ble_polls++;
+    return g_bu.ble_state;
 }

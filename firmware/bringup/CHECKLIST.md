@@ -47,16 +47,20 @@ Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9
 
 - [ ] Wire the USB-serial adapter: its RX to **TP5** and its GND to TP4. Terminal at **115200 8N1**.
 - [ ] Build the `BRINGUP` configuration (see `README.md` in this folder) and flash it over SWD.
-- [ ] Reset. The report prints once, then the live monitor starts.
+- [ ] Reset. Checks 1-8 print at once; check 9 (BLE) and the RESULT line follow within a few seconds, then the live monitor starts.
 
 Example report:
 
 ```
+cb750 brain bring-up v1, built Dec  5 2026 10:00:00
+
 ==== cb750 brain bring-up v1 ====
   [PASS] Clocks    HSE ok, LSE ok 32768.004 Hz (+0 ppm)
   [PASS] VDDA 3V3  3301 mV (limits 3200-3400)
   [PASS] VIN       11968 mV (limits 9000-16000) - compare with a meter at J1
   ...
+  [....] BLE       waiting for the stack to start advertising
+  [PASS] BLE       advertising (look for CB750 in nRF Connect)
 RESULT: PASS (1 warning). LED on.
 ```
 
@@ -68,11 +72,11 @@ What each check means, with its LED blink code (the LED blinks this many times i
 | 2 | VDDA 3V3 | 3.20–3.40 V, measured inside the MCU | AP2112K, TP3 with a meter |
 | 3 | VIN | 9–16 V. **Also check it against your meter at J1-1: within ±0.2 V.** | 100 k / 22 k divider and its 100 nF cap, PA9 |
 | 4 | FRAM | ID correct; write, read back and restore at 0x7F00–0x7FFF | FM25V02A FRAM, PB4 chip select, SPI1 lines (PA5/PA6/PA7) |
-| 5 | Flash | JEDEC ID correct; erase, program, read back and restore of the last 4 KB sector | W25Q128, PB5 chip select |
+| 5 | Flash | JEDEC ID correct; erase, program and read back the last 4 KB sector (reserved for this test, left erased) | W25Q128, PB5 chip select |
 | 6 | CAN ctrl | MCP2518FD reset, 40 MHz oscillator ready, SPI register test, RAM init, internal loopback frame | 40 MHz crystal, PA4 chip select, U5 supply. The log line says which stage failed. |
 | 7 | CAN INT | nINT (PA12) goes low when the loopback frame arrives | PA12 trace and its 10 k pull-up |
 | 8 | CAN bus | Test frame 0x150 is acknowledged (transmit error count stays 0). **WARN (not FAIL) when nothing else is on the bus.** | Transceiver, J2-3/4, termination, see step 8 |
-| 9 | BLE | The wireless stack starts and advertises as **CB750-TEST** | CPU2 stack installed (step 3), RF parts near U4 |
+| 9 | BLE | The wireless stack starts and advertises (as **CB750**, the normal name) within 5 s of the other checks finishing. The LED blinks at 1 Hz while it waits. | CPU2 stack installed (step 3), RF parts near U4 |
 
 - [ ] All checks PASS. CAN bus may show WARN if no adapter is connected yet.
 - [ ] VIN in the report is within ±0.2 V of the meter reading at J1-1. Repeat at 13.5 V and 14.5 V.
@@ -173,7 +177,7 @@ The brain is one terminated end of the bus, so the adapter (or the gauge) must p
 
 ## 10. BLE
 
-- [ ] nRF Connect (or another BLE scanner) lists **CB750-TEST**.
+- [ ] nRF Connect (or another BLE scanner) lists **CB750**.
 - [ ] The signal reads around −50 to −70 dBm at 1 m.
 - [ ] Repeat with the board inside the enclosure.
 

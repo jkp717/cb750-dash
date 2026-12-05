@@ -15,47 +15,48 @@ The step-by-step procedure and expected readings are in **[CHECKLIST.md](CHECKLI
 | File | What |
 |---|---|
 | `bringup.c/.h` | The checks, the report, the LED codes and the live monitor. Portable: uses `app/port.h`, the app drivers and `bringup_hw.h`. |
-| `bringup_hw.h` | Extra board hooks the bring-up needs: LED, clock status and LSE measurement, ADC pass, raw pin levels, TIM2 counter, BLE start. |
+| `bringup_hw.h` | Extra board hooks the bring-up needs: LED, clock status and LSE measurement, ADC pass, raw pin levels, TIM2 counter, BLE stack state, and the `main.c` glue. |
 | `CHECKLIST.md` | Bring-up procedure and board record. |
 
 The portable part is covered by the host tests (`make -C ../tests`). They use emulated FRAM, flash and CAN
 loopback, plus a fake `bringup_hw`.
 
-## Setting it up in CubeIDE (once the project exists)
+## How it is built
 
-Still to do once the project in `../cb750_brain/` exists:
-- `bringup_hw_stm32.c`, which implements `bringup_hw.h`.
-- The board's `port_stm32.c`.
+One preprocessor symbol, `BRINGUP`, switches the whole project:
 
-Then:
+| File | Normal build | `BRINGUP` build |
+|---|---|---|
+| `../cb750_brain/Core/Src/app_main.c` | the application | empty |
+| `../cb750_brain/Core/Src/bringup_hw_stm32.c` | empty | `bringup_hw.h` on the HAL, the `main.c` glue, the TIM2 capture callback |
+| `bringup.c` | empty | the checks and the monitor |
+| `main.c` | `app_main_init()` / `app_main_poll()` | `bringup_board_start()` / `bringup_board_poll()` |
 
-1. **Project → Build Configurations → Manage → New:** name it `BRINGUP` and copy settings from `Debug`.
-2. In `BRINGUP` only:
-   - Add the preprocessor symbol `BRINGUP`.
-   - Add `bringup/` as a linked source folder and as an include path.
-   - Include `bringup_hw_stm32.c`.
-3. In `Debug` and `Release`, exclude `bringup/` and `bringup_hw_stm32.c` from the build.
-4. `main.c`, in `USER CODE BEGIN 2` (after all `MX_*_Init()` calls and the BLE init):
-   ```c
-   #ifdef BRINGUP
-     bringup_main();   /* never returns */
-   #endif
-   ```
-5. TIM2 capture callback:
-   ```c
-   #ifdef BRINGUP
-     bringup_on_capture(htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1 ? 1 : 2, captured_value);
-   #endif
-   ```
+`bringup/` is already linked into the CubeIDE project (like `app/`), and the `main.c` hooks are in place.
 
-The SPI, FRAM, flash and CAN code is the same code the normal firmware uses, so a PASS here also checks those
-drivers on the real hardware.
+Order at start-up: checks 1-8 run in `bringup_board_start()` before `MX_APPE_Init()`. The BLE stack only starts
+once the main loop runs the ST sequencer, so check 9 is finished by `bringup_board_poll()`: it waits up to 5 s for
+advertising, then prints the RESULT line and starts the live monitor.
+
+### Create the BRINGUP build configuration (once, in CubeIDE)
+
+1. **Project → Build Configurations → Manage… → New…**: name `BRINGUP`, copy settings from `Debug`.
+2. **Project → Properties → C/C++ Build → Settings**, configuration `BRINGUP`: **MCU GCC Compiler →
+   Preprocessor → Define symbols (-D)** → add `BRINGUP`.
+3. Select `BRINGUP` (hammer drop-down) and build. Flash the `.elf` from `BRINGUP/` over SWD.
+
+The `BRINGUP/` output folder is ignored by git.
 
 ## Safe on a used board
 
-The FRAM check uses 0x7F00–0x7FFF, which is free in `app/storage/fram_map.h`. The flash check uses the last 4 KB
-sector. Both save the original contents and put them back afterwards, so settings, the odometer and any stored
-images survive.
+The FRAM check uses 0x7F00–0x7FFF, which is free in `app/storage/fram_map.h`, and puts the original bytes back.
+The flash check uses the last 4 KB sector, which `app/storage/flash_map.h` reserves for this test, and leaves it
+erased. Settings, the odometer and any stored images survive.
 
 The CAN bus test frame uses ID 0x150, in the project's spare ID block. The loopback test runs inside the
 controller and never reaches the bus.
+
+## RAM
+
+The app gets 12 KB of RAM (the rest belongs to the BLE stack), so the checks use small buffers: 3 × 256 B for
+FRAM and 2 × 256 B for flash.

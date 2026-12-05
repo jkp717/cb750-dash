@@ -2,10 +2,13 @@
  * bringup.h - first power-on test for the brain board (BRINGUP build configuration).
  *
  * Part 1, bringup_run_checks(): automatic checks, each PASS / WARN / FAIL, printed over the UART log.
- * Part 2, bringup_poll(): live input monitor printed 4 times a second, CAN frames received are
- *         printed, a CAN test frame goes out once a second, and the status LED shows the result.
+ *         The BLE check is left pending: the stack only starts once the main loop runs.
+ * Part 2, bringup_poll(): finishes the BLE check and prints the summary, then a live input monitor
+ *         printed 4 times a second, CAN frames received are printed, a CAN test frame goes out once a
+ *         second, and the status LED shows the result.
  *
- * Board main() for the BRINGUP build: init HAL/clocks/peripherals, then call bringup_main().
+ * Board glue for the BRINGUP build (Core/Src/bringup_hw_stm32.c): bringup_board_start() before
+ * MX_APPE_Init(), bringup_board_poll() in the main loop after MX_APPE_Process().
  * Procedure and expected readings: bringup/CHECKLIST.md.
  */
 #ifndef BRINGUP_H
@@ -16,6 +19,7 @@
 #include <stdint.h>
 
 #include "bringup_hw.h"
+#include "../app/storage/flash_map.h"
 
 #define BU_FW_TAG "cb750 brain bring-up v1"
 
@@ -39,6 +43,8 @@ typedef struct {
     bu_result_t result[BU_CHK_COUNT + 1]; /* index by bu_check_t; [0] unused */
     uint8_t n_fail, n_warn;
     uint8_t first_fail;                   /* bu_check_t, 0 if none */
+    bool ble_started;                     /* BLE check timing (bringup_poll) */
+    uint32_t ble_t0, ble_t_check;
 } bu_report_t;
 
 /* Limits. */
@@ -49,10 +55,15 @@ typedef struct {
 #define BU_LSE_NOM_MILLIHZ 32768000u
 #define BU_LSE_TOL_PPM     500u   /* crystal +-20 ppm plus load-cap and measurement error */
 
-/* Scratch areas. The original contents are saved and put back. */
+/* Scratch areas. FRAM: the original contents are saved and put back. Flash: the sector is reserved
+ * for this test (flash_map.h), so it is just left erased afterwards. */
 #define BU_FRAM_SCRATCH  0x7F00u  /* last 256 B of FRAM (free in fram_map.h) */
 #define BU_FRAM_SCRATCH_LEN 256u
-#define BU_FLASH_SCRATCH 0xFFF000u /* last 4 KB sector */
+#define BU_FLASH_SCRATCH FLASH_TEST_SECTOR
+
+/* BLE: the stack must be advertising within this long after the first bringup_poll(). */
+#define BU_BLE_TIMEOUT_MS 5000u
+#define BU_BLE_POLL_MS    100u
 
 /* CAN IDs used by the test. 0x13E passes the brain's RX filter (loopback); 0x150 is in the spare block. */
 #define BU_CAN_LOOP_ID 0x13Eu
@@ -61,14 +72,12 @@ typedef struct {
 /* Set up internal state. Call before the TIM2 capture interrupts are enabled. */
 void bringup_init(void);
 
-/* Run all checks once, print each result and a summary. Blocking (a few seconds at most). */
+/* Run checks 1-8 once and print each result. Blocking (a few seconds at most). BLE stays BU_NOT_RUN. */
 void bringup_run_checks(bu_report_t *rep);
 
-/* Live monitor; call continuously with the ms tick after bringup_run_checks(). */
-void bringup_poll(const bu_report_t *rep, uint32_t now_ms);
-
-/* init + checks + poll forever. For the board's main(). */
-void bringup_main(void);
+/* Call continuously from the main loop with the ms tick after bringup_run_checks(). Finishes the BLE
+ * check (prints the summary when it is done), then runs the live monitor. */
+void bringup_poll(bu_report_t *rep, uint32_t now_ms);
 
 /* TIM2 capture ISR hook. ch 1 = speed (PA0), 2 = RPM (PA1); capture_us = CCR value. */
 void bringup_on_capture(uint8_t ch, uint32_t capture_us);

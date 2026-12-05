@@ -17,6 +17,9 @@
  *    2 s   MAINT (one item per frame, round robin)
  *    5 s   debug summary on the UART
  */
+/* The normal application. Not built in the BRINGUP configuration (bringup_hw_stm32.c runs instead). */
+#ifndef BRINGUP
+
 #include "app_main.h"
 
 #include <string.h>
@@ -738,3 +741,5 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         s_can_irq = true;
     }
 }
+
+#endif /* !BRINGUP */

@@ -14,8 +14,8 @@ typedef struct {
     uint8_t pins;
     bool int_wired;        /* nINT follows the emulated RX FIFO (false = broken PA12 trace) */
     uint32_t now_us;
-    bool ble_ok;
-    const char *ble_name;
+    bu_ble_state_t ble_state;
+    unsigned ble_polls;
 } fake_bu_t;
 
 extern fake_bu_t g_bu;

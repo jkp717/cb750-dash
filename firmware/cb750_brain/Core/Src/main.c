@@ -32,6 +32,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "app_main.h"
+#ifdef BRINGUP
+#include "../../../bringup/bringup_hw.h"
+#endif
 
 /* USER CODE END Includes */
 
@@ -114,7 +117,11 @@ int main(void)
   MX_RNG_Init();
   MX_RF_Init();
   /* USER CODE BEGIN 2 */
+#ifdef BRINGUP
+  bringup_board_start();   /* bring-up test build: checks 1-8 now, BLE + live monitor in the loop */
+#else
   app_main_init();
+#endif
 
   /* USER CODE END 2 */
 
@@ -129,7 +136,11 @@ int main(void)
     MX_APPE_Process();
 
     /* USER CODE BEGIN 3 */
+#ifdef BRINGUP
+    bringup_board_poll();
+#else
     app_main_poll();
+#endif
   }
   /* USER CODE END 3 */
 }
