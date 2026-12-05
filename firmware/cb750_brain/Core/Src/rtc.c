@@ -56,6 +56,18 @@ void MX_RTC_Init(void)
   }
 
   /* USER CODE BEGIN Check_RTC_BKUP */
+  /* The STM32_WPAN timer-server settings (app_conf.h, CFG_RTCCLK_DIVIDER_CONF 0) set the synchronous
+   * prescaler to 0x7FFF, so the calendar would tick once every 16 s. The dash shows the time, so give
+   * it a true 1 Hz: asynchronous /16 (unchanged, the timer server depends on it), synchronous /2048. */
+#if (CFG_RTCCLK_DIV != 16)
+#error "RTC prescaler override assumes CFG_RTCCLK_DIV == 16"
+#endif
+  hrtc.Init.AsynchPrediv = CFG_RTCCLK_DIV - 1u;
+  hrtc.Init.SynchPrediv = (LSE_VALUE / CFG_RTCCLK_DIV) - 1u;
+  if (HAL_RTC_Init(&hrtc) != HAL_OK)
+  {
+    Error_Handler();
+  }
 
   /* USER CODE END Check_RTC_BKUP */
 
