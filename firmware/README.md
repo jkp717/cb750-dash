@@ -40,7 +40,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 
 - Firmware-update frames (0x140-0x142) detailed design.
 - `bringup_hw_stm32.c` (board hooks for the bring-up build) and the `BRINGUP` build configuration.
-- Test `port_stm32.c` and `app_main.c` (in `cb750_brain/Core/Src`) on a board: written, built in CubeIDE, not run yet.
+- Test `port_stm32.c` and `app_main.c` (in `cb750_brain/Core/Src`) on a board (written; not yet built or run).
 - Make the bring-up flash check fit in RAM (the app gets only 12 KB; the check uses two 4 KB buffers).
 - BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
   calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
