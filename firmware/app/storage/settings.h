@@ -47,6 +47,9 @@ app_status_t settings_load(settings_t *s);
 /* Validate ranges and save. Out-of-range fields are replaced with defaults first. */
 app_status_t settings_save(settings_t *s);
 
+/* Sequence number of the stored record (changes on every save). Sent in the CAN SETTINGS frame. */
+uint32_t settings_seq(void);
+
 /* Replace out-of-range fields with defaults. Returns true if anything changed. */
 bool settings_sanitize(settings_t *s);
 

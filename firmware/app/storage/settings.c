@@ -109,3 +109,8 @@ app_status_t settings_save(settings_t *s)
     settings_sanitize(s);
     return rec_store_save(&s_store, s);
 }
+
+uint32_t settings_seq(void)
+{
+    return s_store.seq;
+}

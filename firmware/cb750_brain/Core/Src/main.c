@@ -31,6 +31,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "app_main.h"
 
 /* USER CODE END Includes */
 
@@ -113,6 +114,7 @@ int main(void)
   MX_RNG_Init();
   MX_RF_Init();
   /* USER CODE BEGIN 2 */
+  app_main_init();
 
   /* USER CODE END 2 */
 
@@ -127,6 +129,7 @@ int main(void)
     MX_APPE_Process();
 
     /* USER CODE BEGIN 3 */
+    app_main_poll();
   }
   /* USER CODE END 3 */
 }
