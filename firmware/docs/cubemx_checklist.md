@@ -182,6 +182,14 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 - [ ] Use the **install address from the release notes table for that exact binary** (it differs per stack/version).
 - [ ] Record the stack name, version and install address in this repo (README) — it sets the app's flash budget.
 
+**Chosen (CubeWB V1.25.0 release notes, checked 2026-12-05):** `stm32wb1x_BLE_Stack_full_fw.bin` at
+**0x08022800**. The light stack is peripheral + GATT *server* only (no GATT client, so no ANCS/CTS). FUS:
+`stm32wb1x_FUS_fw.bin` at 0x08040000 if "Read FUS infos" shows an old version (steps 4-5 of the release notes).
+The table addresses assume a fresh part (SFSA = 0x8C); on a part that already has a stack, follow the release
+notes' adjustment rule. The linker script stops CPU1 flash at 0x08022800 (138 KB).
+After installing, read the option bytes: **SFSA must be 0x45** (0x08000000 + 0x45 × 2 KB = 0x08022800).
+If it differs, update `FLASH LENGTH` in `cb750_brain/STM32WB1MMCHX_FLASH.ld`.
+
 ## 12. Generate and commit
 
 - [ ] Generate code, build once (blank app must compile).

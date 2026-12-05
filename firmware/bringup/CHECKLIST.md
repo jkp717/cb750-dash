@@ -40,7 +40,8 @@ Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9
 
 - [ ] Connect the ST-LINK to J3. In STM32CubeProgrammer, connect under reset. The target should read about 3.3 V
   and the device should be detected as STM32WB1x.
-- [ ] Install FUS and the BLE stack on CPU2 (`docs/cubemx_checklist.md` section 11). The BLE check (step 4, check 9)
+- [ ] Install FUS (if old) and `stm32wb1x_BLE_Stack_full_fw.bin` at **0x08022800** on CPU2 (`docs/cubemx_checklist.md`
+  section 11). Then read the option bytes: **SFSA = 0x45**. The BLE check (step 4, check 9)
   fails without it.
 
 ## 4. Flash the bring-up firmware and read the report
