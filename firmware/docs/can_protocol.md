@@ -4,7 +4,7 @@ Status: **approved 2026-12-04** (rev 1). Implemented in `app/can/can_msgs.{h,c}`
 
 ## Bus
 
-- 500 kbps arbitration (matches the future rusEFI/Speeduino ECU).
+- 500 kbps arbitration (matches most aftermarket ECUs, i.e. rusEFI, Speeduino ECU, etc...).
 - **Periodic and event frames: classic CAN 2.0, 11-bit IDs, ≤ 8 bytes.** Works with any USB-CAN tool and with the ECU.
 - **Firmware relay only: CAN-FD, 64-byte frames, BRS 2 Mbps data phase** (gauge STM32U599 FDCAN supports it). If a tool can't
   do FD it simply won't see those frames.
