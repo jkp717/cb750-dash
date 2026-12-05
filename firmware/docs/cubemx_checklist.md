@@ -156,9 +156,20 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 - [ ] BLE application type: **P2P Server** (or the custom template) — it gets advertising/bonding working first.
   ANCS and CTS are GATT **client** code that will be written by hand afterwards.
 - [ ] Device name: set both **LOCAL_NAME** (advertised name) and **GAP Device Name** to `CB750`.
-- [ ] Bonding ON. Secure Connections: **enabled and mandatory** (every iPhone that runs ANCS supports it; if
-  pairing ever fails, try "enabled but optional"). IO capability "No input/no output" (Just Works), which works
-  for iOS pairing and ANCS.
+- [ ] Pairing parameters:
+
+  | Parameter | Set to | Why |
+  |---|---|---|
+  | `CFG_BONDING_MODE` | **1** (bonding on) | The iPhone must stay paired for ANCS. |
+  | `CFG_ENCRYPTION_KEY_SIZE_MAX` / `_MIN` | leave **16 / 8** | iPhones always use 16. |
+  | `CFG_SC_SUPPORT` | **enabled and mandatory** | Every iPhone that runs ANCS supports it. If pairing ever fails, try "enabled but optional". |
+  | `CFG_BLE_IR`, `CFG_BLE_ER` | leave the defaults | These root keys should be unique per board, but anything set here ends up in the public repo. The firmware will generate them per board at first boot instead (see `firmware/README.md`). |
+  | `CFG_KEYPRESS_NOTIFICATION_SUPPORT` | **0** (off) | The board has no keypad. |
+
+- [ ] IO capability (**No input/no output**, "Just Works") and MITM protection (**not required**) are not in this
+  CubeMX screen. They are `CFG_IO_CAPABILITY` and `CFG_MITM_PROTECTION` in the generated `app_conf.h`, and they get
+  set in code with the BLE glue. Without them the default asks for a yes/no confirmation the board can't give,
+  so pairing will fail until that's done. That's expected for now.
 - [ ] Note the flash/RAM the generated project reserves for CPU2 (`flash` origin/length in the linker script and
   `SRAM2` sections) — we'll size the app and bootloader from that.
 

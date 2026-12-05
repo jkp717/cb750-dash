@@ -45,6 +45,11 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 - BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client
   calls, event routing to `phone_on_*`), and the app code that turns phone alerts into CAN PHONE_ALERT frames
   and sets the RTC from CTS.
+  - Set IO capability to No input/no output and MITM protection to not required (`CFG_IO_CAPABILITY`,
+    `CFG_MITM_PROTECTION`; CubeMX doesn't show them). Override them in a `USER CODE` block so regenerating
+    doesn't undo it.
+  - Per-board BLE root keys (IR/ER): generate them from the RNG at first boot, keep them in FRAM and pass them
+    to the stack at init. The CubeMX defaults are public and identical on every board.
 - Bootloader / OTA.
   - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
     uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool
