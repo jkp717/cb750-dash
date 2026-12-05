@@ -11,6 +11,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `cb750_brain/` | CubeIDE project (generated; not created yet). |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
+| `bringup/` | Bring-up firmware for a new board (separate `BRINGUP` build): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
 | `tests/` | Host unit tests with a fake port (emulated FRAM). `make -C tests` (add `SAN=` on MinGW). |
 
 ## Modules (app/)
@@ -38,6 +39,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 ## Not done yet
 
 - Firmware-update frames (0x140-0x142) detailed design.
+- `bringup_hw_stm32.c` (board hooks for the bring-up build) and the `BRINGUP` build configuration.
 - `port_stm32.c` and the main task loop (needs the generated project). The loop sets up the speed meter with
   `speed_meter_cfg(tyre_circ_mm, speed_ppr)` at boot and calls `pulse_meter_configure` again when either setting changes.
 - BLE glue: `ble_port.h` on top of STM32_WPAN (advertising with ANCS solicitation, security, GATT client

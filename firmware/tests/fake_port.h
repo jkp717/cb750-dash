@@ -13,6 +13,11 @@ void fake_port_reset(void);
 
 extern uint8_t g_mcp[4096];
 extern uint32_t g_mcp_writes;
+extern bool g_mcp_loopback;
 void fake_mcp_reset(void);
+
+extern uint8_t g_flash[16u * 1024u * 1024u];
+extern long g_flash_bad_addr;
+void fake_flash_reset(void);
 
 #endif

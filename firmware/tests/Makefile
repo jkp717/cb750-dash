@@ -1,4 +1,4 @@
-# Host unit tests for app/. Needs gcc (or clang: make CC=clang).
+# Host unit tests for app/ and bringup/.Needs gcc (or clang: make CC=clang).
 #   make -C tests            build and run (Linux/macOS/WSL, with sanitizers)
 #   make -C tests SAN=       on MinGW/MSYS2, which has no AddressSanitizer
 CC ?= gcc
@@ -7,7 +7,8 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wno-sign-conversion -O1
 LDLIBS = -lm
 
 APP = ../app
-SRCS = test_main.c fake_port.c fake_ble.c \
+SRCS = test_main.c fake_port.c fake_ble.c fake_bringup_hw.c \
+       ../bringup/bringup.c \
        $(APP)/ble/ble_uuid.c $(APP)/ble/ancs.c $(APP)/ble/cts.c $(APP)/ble/phone.c \
        $(APP)/util/crc32.c \
        $(APP)/drivers/fram.c \
@@ -21,7 +22,7 @@ SRCS = test_main.c fake_port.c fake_ble.c \
 run: test_app
 	./test_app
 
-test_app: $(SRCS) $(wildcard $(APP)/*/*.h) $(APP)/port.h fake_port.h
+test_app: $(SRCS) $(wildcard $(APP)/*/*.h) $(wildcard ../bringup/*.h) $(wildcard *.h) $(APP)/port.h
 	$(CC) $(CFLAGS) -o $@ $(SRCS) $(LDLIBS)
 
 clean:

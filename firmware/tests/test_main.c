@@ -19,7 +19,10 @@
 #include "../app/storage/rec_store.h"
 #include "../app/storage/settings.h"
 #include "../app/util/crc32.h"
+#include "../app/drivers/spiflash.h"
+#include "../bringup/bringup.h"
 #include "fake_ble.h"
+#include "fake_bringup_hw.h"
 #include "fake_port.h"
 
 static int g_fail;
@@ -801,6 +804,134 @@ static void test_phone(void)
     CHECK(g_ble.disconnects == d0 + 1);
 }
 
+/* ---- bring-up ------------------------------------------------------------------------------- */
+
+static void bu_fresh(void)
+{
+    fake_port_reset();
+    fake_mcp_reset();
+    fake_flash_reset();
+    fake_bu_reset();
+    g_mcp_loopback = true;
+    g_bu.int_wired = true;
+    g_mcp[0x054] = 0x01;     /* TXQ not full */
+    set32(0x058, 0x010);     /* TXQ UA */
+    set32(0x070, 0x100);     /* FIFO2 UA */
+}
+
+static void test_bringup(void)
+{
+    puts("bringup");
+
+    /* Limits. */
+    CHECK(bu_eval_range(3300, BU_VDDA_MIN_MV, BU_VDDA_MAX_MV) == BU_PASS);
+    CHECK(bu_eval_range(3199, BU_VDDA_MIN_MV, BU_VDDA_MAX_MV) == BU_FAIL);
+    CHECK(bu_eval_range(16001, BU_VIN_MIN_MV, BU_VIN_MAX_MV) == BU_FAIL);
+    CHECK(bu_lse_ok(32768000u) && bu_lse_ok(32768000u + 16384u) && bu_lse_ok(32768000u - 16384u));
+    CHECK(!bu_lse_ok(32768000u + 16385u) && !bu_lse_ok(0));
+
+    /* LED: 1 Hz while running, on when passed, N blinks + 1.5 s gap on failure. */
+    CHECK(bu_led_state(NULL, 0) && !bu_led_state(NULL, 600));
+    bu_report_t rep;
+    bu_report_clear(&rep);
+    bu_report_set(&rep, BU_CHK_CAN_BUS, BU_WARN);
+    CHECK(rep.n_warn == 1 && rep.n_fail == 0 && bu_led_state(&rep, 1234));
+    bu_report_set(&rep, BU_CHK_FRAM, BU_FAIL);
+    bu_report_set(&rep, BU_CHK_VIN, BU_FAIL);
+    CHECK(rep.n_fail == 2 && rep.first_fail == BU_CHK_VIN);
+    CHECK(bu_led_state(&rep, 0) && !bu_led_state(&rep, 300) && bu_led_state(&rep, 500));
+    CHECK(bu_led_state(&rep, 1000) && !bu_led_state(&rep, 1250) && !bu_led_state(&rep, 2000));
+    CHECK(bu_led_state(&rep, 3000)); /* cycle = 3 x 500 + 1500 */
+
+    /* Monitor line. */
+    CHECK(bu_centihz(10000) == 10000 && bu_centihz(30000) == 3333 && bu_centihz(0) == 0);
+    bu_live_t v = { .vdda_mv = 3301, .vin_mv = 12604, .aux_mv = 0, .oilt_raw = 4095,
+                    .pins = BU_PIN_NEUTRAL | BU_PIN_TURN_L_N | BU_PIN_TURN_R_N | BU_PIN_CAN_INT_N,
+                    .spd_period_us = 10000, .spd_count = 5 };
+    char line[200];
+    int n = bu_format_live(line, sizeof line, &v);
+    CHECK(n > 0 && (size_t)n < sizeof line);
+    CHECK(strstr(line, "VIN 12.60V") && strstr(line, "VDDA 3.30V") && strstr(line, "OILT OPEN"));
+    CHECK(strstr(line, "N1 OIL0 HI1 L0 R0 INT0") != NULL);
+    CHECK(strstr(line, "SPD 100.00Hz #5") && strstr(line, "RPM 0.00Hz #0"));
+    v.oilt_raw = 2470; /* about 1520 ohm */
+    bu_format_live(line, sizeof line, &v);
+    CHECK(strstr(line, "OILT 15") != NULL && strstr(line, "R ") != NULL);
+
+    /* FRAM: passes and leaves the scratch area as it was. */
+    bu_fresh();
+    for (int i = 0; i < 256; i++) g_fram[0x7F00 + i] = (uint8_t)(i ^ 0x33);
+    CHECK(bu_check_fram() == BU_PASS);
+    int same = 1;
+    for (int i = 0; i < 256; i++) same &= g_fram[0x7F00 + i] == (uint8_t)(i ^ 0x33);
+    CHECK(same);
+    g_fram_fail_reads = 1;
+    CHECK(bu_check_fram() == BU_FAIL);
+
+    /* Flash: passes, restores data, a blank sector stays blank, a bad cell fails. */
+    bu_fresh();
+    g_flash[0xFFF000] = 0x12;
+    g_flash[0xFFFFFF] = 0x34;
+    CHECK(bu_check_flash() == BU_PASS);
+    CHECK(g_flash[0xFFF000] == 0x12 && g_flash[0xFFFFFF] == 0x34 && g_flash[0xFFF001] == 0xFF);
+    bu_fresh();
+    CHECK(bu_check_flash() == BU_PASS);
+    CHECK(g_flash[0xFFF000] == 0xFF && g_flash[0xFFF800] == 0xFF);
+    bu_fresh();
+    g_flash_bad_addr = 0xFFF010;
+    CHECK(bu_check_flash() == BU_FAIL);
+
+    /* CAN controller loopback and the INT line. */
+    bool int_seen = false;
+    bu_fresh();
+    CHECK(bu_check_can_ctrl(&int_seen) == BU_PASS && int_seen);
+    CHECK((g_mcp[0x002] >> 5) == 2);               /* internal loopback mode */
+    bu_fresh();
+    g_bu.int_wired = false;
+    CHECK(bu_check_can_ctrl(&int_seen) == BU_PASS && !int_seen);
+    bu_fresh();
+    g_mcp_loopback = false;                         /* frame never comes back */
+    CHECK(bu_check_can_ctrl(&int_seen) == BU_FAIL);
+    bu_fresh();
+    g_mcp[0xE01] = 0;                               /* oscillator dead */
+    CHECK(bu_check_can_ctrl(&int_seen) == BU_FAIL);
+
+    /* CAN bus: TEC 0 after sending = acknowledged; TEC > 0 = nobody listening (warning). */
+    bu_fresh();
+    CHECK(bu_check_can_bus() == BU_PASS);
+    bu_fresh();
+    g_mcp[0x035] = 24;
+    CHECK(bu_check_can_bus() == BU_WARN);
+
+    /* Whole run. */
+    bu_fresh();
+    bringup_init();
+    bringup_run_checks(&rep);
+    CHECK(rep.n_fail == 0 && rep.first_fail == 0);
+    for (int c = 1; c <= BU_CHK_COUNT; c++) CHECK(rep.result[c] == BU_PASS);
+    CHECK(g_bu.ble_name && strcmp(g_bu.ble_name, "CB750-TEST") == 0);
+
+    bu_fresh();
+    g_bu.lse_millihz = 32800000u;                   /* ~977 ppm off */
+    g_bu.adc.vin = 1000;                            /* ~4.5 V */
+    g_mcp[0x035] = 8;
+    bringup_run_checks(&rep);
+    CHECK(rep.result[BU_CHK_CLOCKS] == BU_FAIL && rep.result[BU_CHK_VIN] == BU_FAIL);
+    CHECK(rep.result[BU_CHK_CAN_BUS] == BU_WARN && rep.first_fail == BU_CHK_CLOCKS && rep.n_fail == 2);
+
+    /* Live monitor: LED follows the report, speed edges are measured, received frames are drained. */
+    bu_report_clear(&rep);
+    bringup_init();
+    for (uint32_t i = 0; i < 6; i++) bringup_on_capture(1, 1000u + i * 10000u);
+    g_bu.now_us = 1000u + 5u * 10000u + 100u;
+    bringup_poll(&rep, 10000);
+    CHECK(g_bu.led);
+    bringup_poll(&rep, 10300);   /* prints one monitor line */
+    bringup_poll(&rep, 11000);   /* sends the 1 Hz frame; loopback puts it in FIFO2 */
+    bringup_poll(&rep, 11001);   /* prints and drains it */
+    CHECK((g_mcp[0x06C] & 0x01) == 0);
+}
+
 int main(void)
 {
     test_crc32();
@@ -816,6 +947,7 @@ int main(void)
     test_mcp2518fd();
     test_cts();
     test_phone();
+    test_bringup();
     printf("\n%d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

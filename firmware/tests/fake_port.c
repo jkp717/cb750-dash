@@ -1,7 +1,7 @@
 /*
  * fake_port.c - host implementation of port.h for unit tests.
  * Emulates the FM25V02A on PORT_CS_FRAM (opcodes WREN/WRITE/READ/RDSR/WRSR/RDID) in RAM.
- * The W25Q128 and MCP2518FD are not emulated (transfers just return 0xFF).
+ * Also a W25Q128 (PORT_CS_FLASH) with 16 MB in RAM, and a flat MCP2518FD register space (see below).
  */
 #include "fake_port.h"
 
@@ -19,6 +19,8 @@ static uint8_t s_op;
 static uint32_t s_pos;     /* bytes clocked since CS low */
 static uint16_t s_addr;
 static int s_wel;
+static int s_fwel;          /* flash write-enable latch */
+static uint32_t s_faddr;
 
 static const uint8_t k_rdid[9] = { 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0xC2, 0x22, 0x08 };
 
@@ -43,6 +45,9 @@ void port_spi_deselect(port_cs_t cs)
     (void)cs;
     if (s_cs == PORT_CS_FRAM && s_op == 0x02 && s_pos > 3) {
         s_wel = 0;
+    }
+    if (s_cs == PORT_CS_FLASH && (s_op == 0x02 || s_op == 0x20 || s_op == 0xD8) && s_pos > 3) {
+        s_fwel = 0;
     }
     s_cs = -1;
 }
@@ -98,6 +103,7 @@ static uint8_t fram_byte(uint8_t in)
  */
 uint8_t g_mcp[4096];
 uint32_t g_mcp_writes; /* count of WRITE instructions */
+bool g_mcp_loopback;   /* TXQ TXREQ copies the frame into FIFO2 (internal loopback); UINC on FIFO2 empties it */
 static uint8_t s_mcp_hdr[2];
 static uint16_t s_mcp_addr;
 
@@ -107,6 +113,7 @@ void fake_mcp_reset(void)
     g_mcp[0xE01] = 0x04;  /* OSC.OSCRDY */
     g_mcp[0x002] = 0x80;  /* OPMOD = config */
     g_mcp_writes = 0;
+    g_mcp_loopback = false;
 }
 
 static uint8_t mcp_byte(uint8_t in)
@@ -129,8 +136,63 @@ static uint8_t mcp_byte(uint8_t in)
             if (s_mcp_addr == 0x003) {
                 g_mcp[0x002] = (uint8_t)((g_mcp[0x002] & 0x1F) | ((in & 0x07) << 5));
             }
+            if (g_mcp_loopback && s_mcp_addr == 0x051 && (in & 0x02)) {
+                uint16_t src = (uint16_t)(0x400u + ((g_mcp[0x058] | (g_mcp[0x059] << 8)) & 0x7FFu));
+                uint16_t dst = (uint16_t)(0x400u + ((g_mcp[0x070] | (g_mcp[0x071] << 8)) & 0x7FFu));
+                memmove(&g_mcp[dst], &g_mcp[src], 16);
+                g_mcp[0x06C] |= 0x01; /* FIFO2 not empty */
+            }
+            if (g_mcp_loopback && s_mcp_addr == 0x069 && (in & 0x01)) {
+                g_mcp[0x06C] &= (uint8_t)~0x01u;
+            }
         }
         s_mcp_addr = (s_mcp_addr + 1) & 0x0FFF;
+    }
+    s_pos++;
+    return out;
+}
+
+/*
+ * W25Q128JV: JEDEC ID, release power-down, WREN, RDSR1 (never busy), READ, PAGE PROGRAM (AND, wraps
+ * in the page), 4K and 64K erase. g_flash_bad_addr >= 0 makes that byte always read 0x00 (a bad cell).
+ */
+uint8_t g_flash[16u * 1024u * 1024u];
+long g_flash_bad_addr = -1;
+
+void fake_flash_reset(void)
+{
+    memset(g_flash, 0xFF, sizeof g_flash);
+    g_flash_bad_addr = -1;
+    s_fwel = 0;
+}
+
+static uint8_t flash_byte(uint8_t in)
+{
+    uint8_t out = 0xFF;
+    if (s_pos == 0) {
+        s_op = in;
+        if (in == 0x06) {
+            s_fwel = 1;
+        }
+    } else if (s_op == 0x9F) {
+        static const uint8_t id[3] = { 0xEF, 0x40, 0x18 };
+        out = (s_pos <= 3) ? id[s_pos - 1] : 0xFF;
+    } else if (s_op == 0x05) {
+        out = (uint8_t)(s_fwel ? 0x02 : 0x00);
+    } else if (s_op == 0x03 || s_op == 0x02 || s_op == 0x20 || s_op == 0xD8) {
+        if (s_pos <= 3) {
+            s_faddr = ((s_faddr << 8) | in) & 0xFFFFFFu;
+            if (s_pos == 3 && s_fwel && (s_op == 0x20 || s_op == 0xD8)) {
+                uint32_t sz = (s_op == 0x20) ? 4096u : 65536u;
+                memset(&g_flash[s_faddr & ~(sz - 1u)], 0xFF, sz);
+            }
+        } else if (s_op == 0x03) {
+            out = ((long)s_faddr == g_flash_bad_addr) ? 0x00 : g_flash[s_faddr];
+            s_faddr = (s_faddr + 1u) & 0xFFFFFFu;
+        } else if (s_op == 0x02 && s_fwel) {
+            g_flash[s_faddr] &= in;
+            s_faddr = (s_faddr & ~0xFFu) | ((s_faddr + 1u) & 0xFFu);
+        }
     }
     s_pos++;
     return out;
@@ -144,7 +206,10 @@ app_status_t port_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
     }
     for (size_t i = 0; i < len; i++) {
         uint8_t in = tx ? tx[i] : 0xFF;
-        uint8_t out = (s_cs == PORT_CS_FRAM) ? fram_byte(in) : (s_cs == PORT_CS_CAN) ? mcp_byte(in) : 0xFF;
+        uint8_t out = (s_cs == PORT_CS_FRAM)  ? fram_byte(in)
+                    : (s_cs == PORT_CS_CAN)   ? mcp_byte(in)
+                    : (s_cs == PORT_CS_FLASH) ? flash_byte(in)
+                                              : 0xFF;
         if (rx) {
             rx[i] = out;
         }

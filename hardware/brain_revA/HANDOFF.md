@@ -203,6 +203,7 @@ Warning thresholds from the design spec (battery): low at startup < 12.2 V (engi
 - An RTOS (FreeRTOS or the CubeWB sequencer) is optional; the BLE examples use the sequencer.
 
 ### Bring-up order (hardware is untested)
+The bring-up firmware and the full step-by-step checklist are in `firmware/bringup/` (`CHECKLIST.md`).
 1. Power rails with a current-limited supply (TP1/TP2/TP3).
 2. SWD connect, blink STATUS_LED (PB0), UART log on PB6 (TP5).
 3. Each input with a signal generator / switches: neutral, oil, high beam, turns, speed (PA0), RPM (PA1), oil temp and VIN ADC.
