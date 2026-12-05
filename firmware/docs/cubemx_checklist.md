@@ -1,8 +1,8 @@
 # CubeMX / STM32CubeIDE setup checklist — CB750 brain (STM32WB1MMC)
 
 Do this on the desktop. Result: a CubeIDE project `cb750_brain` inside this repo
-(`cb750_brain_fw/cb750_brain/`), with the `.ioc` committed. Hand-written application code
-lives in `cb750_brain_fw/app/` and is added to the project's source/include paths.
+(`firmware/cb750_brain/`), with the `.ioc` committed. Hand-written application code
+lives in `firmware/app/` and is added to the project's source/include paths.
 
 Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HANDOFF.md section 7.
 
@@ -21,7 +21,7 @@ Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HAND
   File → New → STM32 Project from an Existing STM32CubeMX Configuration File (.ioc) → pick the example's `.ioc`.
 - [ ] Then change the target part to **STM32WB1MMCHx** (module), or, if CubeMX won't migrate, create a new project for
   STM32WB1MMCHx and copy the example's WPAN/sequencer settings by hand.
-- [ ] Project name `cb750_brain`, location `cb750_brain_fw/`. Toolchain STM32CubeIDE. Language C.
+- [ ] Project name `cb750_brain`, location `firmware/`. Toolchain STM32CubeIDE. Language C.
 - [ ] Project Manager → Code Generator: **"Generate peripheral initialization as a pair of .c/.h files per peripheral"** ON;
   "Keep user code when re-generating" ON.
 

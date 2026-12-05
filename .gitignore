@@ -14,14 +14,28 @@ Release/
 .metadata/
 .settings/
 *.launch
-!cb750_brain/*.launch
+!firmware/cb750_brain/*.launch
 
 # Host tests
-tests/test_app
-tests/test_app.exe
+firmware/tests/test_app
+firmware/tests/test_app.exe
 
 # Editors / OS
 .vscode/
 *.swp
 Thumbs.db
 .DS_Store
+
+# KiCad local / generated files
+*.kicad_prl
+*.lck
+~*
+.history/
+*-backups/
+fp-info-cache
+_autosave-*
+hardware/**/gerbers/
+
+# Third-party copyrighted files (public repo): kept local only, see hardware/*/datasheets.md
+hardware/**/datasheets/
+hardware/**/Enclousure_*.zip

@@ -1,0 +1,1385 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "cbbd2d98-a747-5256-9199-98bc34f4ca67")
+	(paper "A3")
+	(title_block
+		(title "CB750K Brain board - Top level")
+		(date "2026-12-01")
+		(rev "A")
+		(company "1982 CB750K cafe racer - custom gauge system")
+		(comment 1 "Generated schematic, rev A draft for review")
+		(comment 2 "Sheet 1")
+	)
+	(lib_symbols)
+	(text "14"
+		(exclude_from_sim no)
+		(at 204.02 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "00b16d91-3afe-544a-8e47-75bf85cfea0e")
+	)
+	(text "GND"
+		(exclude_from_sim no)
+		(at 240.02 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "02b27d1d-4cd0-5633-8e8d-4c02a796f104")
+	)
+	(text "PB7"
+		(exclude_from_sim no)
+		(at 238.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "05b1b181-5c8e-538e-91ec-9f04cdf399e3")
+	)
+	(text "NEUTRAL"
+		(exclude_from_sim no)
+		(at 185.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "05e6e93d-a468-5f87-a1af-dafefd5c3510")
+	)
+	(text "PA14"
+		(exclude_from_sim no)
+		(at 176.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "07304fe2-5034-51af-a880-b0ddf62aa59e")
+	)
+	(text "BATT SENSE"
+		(exclude_from_sim no)
+		(at 210.02 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "07cf4bca-09ed-51d3-838f-e7a63244206a")
+	)
+	(text "RPM-"
+		(exclude_from_sim no)
+		(at 210.02 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "1182f67f-4b31-553e-b319-7d39b8fc3bfb")
+	)
+	(text "It talks to the gauge in the cockpit over CAN-FD (500 kbps nominal) on J2. J2 also carries the fused 12 V feed for the gauge."
+		(exclude_from_sim no)
+		(at 114.42 63.2 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "15c75495-c0e6-50bd-bd4e-d10c0d01adc9")
+	)
+	(text "HIBEAM_N"
+		(exclude_from_sim no)
+		(at 247.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "19f08a98-81ca-5063-a005-fecc8e902937")
+	)
+	(text "GND"
+		(exclude_from_sim no)
+		(at 120.42 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "1b9c7885-d002-5214-9fdc-bdfece350cc7")
+	)
+	(text "PB6"
+		(exclude_from_sim no)
+		(at 238.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "1e492913-9c90-5bc4-90a8-0517883b16c4")
+	)
+	(text "11"
+		(exclude_from_sim no)
+		(at 204.02 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "203b236f-2cdd-5a15-9c8f-48e3c40f32a1")
+	)
+	(text "12"
+		(exclude_from_sim no)
+		(at 204.02 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "20f3a2bf-b43c-56c2-a4ec-bb5a3d986505")
+	)
+	(text "PA12"
+		(exclude_from_sim no)
+		(at 176.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "218164af-b010-5a8a-919e-74ccc3d210c8")
+	)
+	(text "SENSOR 5V"
+		(exclude_from_sim no)
+		(at 210.02 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "273525a9-0a14-5097-94e3-51189d601ab4")
+	)
+	(text "GND"
+		(exclude_from_sim no)
+		(at 150.42 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "2748e571-cd1d-56a8-9905-7b8ddf79ec4b")
+	)
+	(text "The brain sits in the tail cowl or under the tank. It reads the bike inputs and logs to FRAM."
+		(exclude_from_sim no)
+		(at 114.42 60.4 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "2ba507aa-76d5-5840-a853-5a5e05febfe2")
+	)
+	(text "AUX_IO (GPIO/ADC)"
+		(exclude_from_sim no)
+		(at 123.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "36b697a4-8f13-5aba-af3b-389d4b4d9212")
+	)
+	(text "SWCLK"
+		(exclude_from_sim no)
+		(at 185.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "39ce5675-3b79-5de8-b4b3-81d102619e57")
+	)
+	(text "10"
+		(exclude_from_sim no)
+		(at 204.02 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "3af2eda9-1a83-5de1-b0fc-22e5a236f890")
+	)
+	(text "PB5"
+		(exclude_from_sim no)
+		(at 238.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "3b5a95d5-2f44-502f-a0cf-a160d5a24ce9")
+	)
+	(text "FRAM_CS"
+		(exclude_from_sim no)
+		(at 247.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "3e8c2619-9c72-5a39-97d5-149e8be761ec")
+	)
+	(text "TURN L"
+		(exclude_from_sim no)
+		(at 210.02 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "3e8f01c3-87dc-53bb-9ee2-b26f7bef4afd")
+	)
+	(text "VIGN_IN"
+		(exclude_from_sim no)
+		(at 150.42 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "3fb04979-906b-5eca-a8a9-a62dd50df8d0")
+	)
+	(text "PA0"
+		(exclude_from_sim no)
+		(at 114.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "43cdfaed-0d9d-5b26-8cfe-90bac21bd1f3")
+	)
+	(text "PB2"
+		(exclude_from_sim no)
+		(at 238.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "44177129-2976-5f48-8c0a-d5520a722952")
+	)
+	(text "6"
+		(exclude_from_sim no)
+		(at 114.42 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "4907b66a-fb01-5f46-95ac-25b928a60c3f")
+	)
+	(text "RPM_IN_P"
+		(exclude_from_sim no)
+		(at 150.42 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "4bb8f758-4dfd-5f75-8ddb-3370bb1dcb70")
+	)
+	(text "PA9"
+		(exclude_from_sim no)
+		(at 176.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "4cae9588-3f9c-548c-8bec-4f5111c72dbd")
+	)
+	(text "Net names are global: any two labels with the same name are the same net across all sheets. All pins are typed passive."
+		(exclude_from_sim no)
+		(at 114.42 71.6 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "4cea4850-3a28-5c3f-850a-506a7717173e")
+	)
+	(text "Overview"
+		(exclude_from_sim no)
+		(at 114.42 56.2 0)
+		(effects
+			(font
+				(size 2.4 2.4)
+			)
+			(justify left top)
+		)
+		(uuid "51cbef26-3c5e-5d38-b758-767e95217cc7")
+	)
+	(text "SPEED_IN"
+		(exclude_from_sim no)
+		(at 150.42 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "55ccbede-00db-5a1b-9463-563438fd4538")
+	)
+	(text "NEUTRAL_IN"
+		(exclude_from_sim no)
+		(at 150.42 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "57d11d81-f5e9-5c77-b1ca-4be8705e5019")
+	)
+	(text "OILT_SENSE (ADC)"
+		(exclude_from_sim no)
+		(at 123.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "5afa86d8-35d5-5253-9fb8-ae14825ca949")
+	)
+	(text "PB8"
+		(exclude_from_sim no)
+		(at 238.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "611880d4-e92f-5f28-a326-c9f6456a0ad5")
+	)
+	(text "8"
+		(exclude_from_sim no)
+		(at 114.42 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "63787a13-8b3f-574f-8bad-de0c563da72a")
+	)
+	(text "+12V IGN"
+		(exclude_from_sim no)
+		(at 120.42 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "68de60f1-8a49-5960-81d9-20283d668fb3")
+	)
+	(text "Gauge feed: VIGN_IN -> F3 3 A SMD fuse (Littelfuse 0454003.MR) -> J2-1. It bypasses F1 so the bar-end lights don't trip it."
+		(exclude_from_sim no)
+		(at 114.42 68.8 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "6af84561-36e1-5414-9f89-cf7a7920d7eb")
+	)
+	(text "(not used)"
+		(exclude_from_sim no)
+		(at 150.42 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "6cf76071-bf3e-5c0c-b42d-4d0d812193ac")
+	)
+	(text "PA8"
+		(exclude_from_sim no)
+		(at 176.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "6d6e06d8-a142-5e93-9859-76afd19dc010")
+	)
+	(text "PA5"
+		(exclude_from_sim no)
+		(at 114.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "701c907b-5d20-50ee-bb79-5902c525e340")
+	)
+	(text "7"
+		(exclude_from_sim no)
+		(at 114.42 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "71d16704-3661-59b7-a8ee-0fd5cb0a7910")
+	)
+	(text "NC"
+		(exclude_from_sim no)
+		(at 210.02 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "71ddad6b-1539-56eb-91d9-e1ac8a840f56")
+	)
+	(text "FLASH_CS"
+		(exclude_from_sim no)
+		(at 247.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "76924f0e-2a96-5665-b9f3-23e0a91d7cf0")
+	)
+	(text "PA10"
+		(exclude_from_sim no)
+		(at 176.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "7f46ca3f-befe-5cd0-b8d2-033f9cd575ec")
+	)
+	(text "OIL TEMP"
+		(exclude_from_sim no)
+		(at 210.02 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "82dc111b-e2df-5360-a72d-aeaeb2e3c21f")
+	)
+	(text "4"
+		(exclude_from_sim no)
+		(at 114.42 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "84fb6489-465b-5621-9b8b-d7fefedeea61")
+	)
+	(text "J2 gauge pigtail (soldered):  1 GAUGE_12V   2 GND   3 CANH   4 CANL"
+		(exclude_from_sim no)
+		(at 114.42 102.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "851384c1-d880-539a-a0c2-9f914d2d7878")
+	)
+	(text "J1 bike harness pigtail (14 soldered wires; pin numbers = pad numbers)"
+		(exclude_from_sim no)
+		(at 114.42 76.4 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "855a2399-fa5b-5024-96ae-e6464e91bab6")
+	)
+	(text "STATUS_LED (2.7pF)"
+		(exclude_from_sim no)
+		(at 185.42 129.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "8767335d-b26c-5aa7-9aa6-dac710ea14ef")
+	)
+	(text "PB1"
+		(exclude_from_sim no)
+		(at 238.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "87890035-cd32-5d8a-a063-69ba6e2de238")
+	)
+	(text "13"
+		(exclude_from_sim no)
+		(at 204.02 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "888e66f6-77a2-5633-a71e-8171c2c6c1e2")
+	)
+	(text "TURN_R_N"
+		(exclude_from_sim no)
+		(at 247.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "89264bbc-81a1-557c-976d-ebbd5a3ef843")
+	)
+	(text "15"
+		(exclude_from_sim no)
+		(at 204.02 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "8a05cc78-4d89-54e5-a1cf-ec7de879d4a7")
+	)
+	(text "2"
+		(exclude_from_sim no)
+		(at 114.42 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "8a7b7339-96ee-560a-b479-0edc27779b5c")
+	)
+	(text "16"
+		(exclude_from_sim no)
+		(at 204.02 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "8c6a59b0-6618-5417-89e2-384aff41b261")
+	)
+	(text "NC"
+		(exclude_from_sim no)
+		(at 120.42 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "903764d5-6214-521a-8e81-4210a7c4aa70")
+	)
+	(text "PA2"
+		(exclude_from_sim no)
+		(at 114.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "90cfbb66-0a8e-50c6-b39f-f3bbed372aeb")
+	)
+	(text "OIL PRESS SW"
+		(exclude_from_sim no)
+		(at 210.02 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "92816fca-d9ad-505c-978e-6873624e747d")
+	)
+	(text "1"
+		(exclude_from_sim no)
+		(at 114.42 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "94384414-e511-5cff-9b34-1954c51ed9d8")
+	)
+	(text "PA7"
+		(exclude_from_sim no)
+		(at 114.42 129.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "94a35f80-756b-5073-b137-63bdd6fc6bd3")
+	)
+	(text "Power path: VIGN_IN -> F1 PTC -> D1 TVS -> LM74700 + Q1 ideal diode (VIN_RP) -> pi filter -> LMR36006 5 V -> AP2112K 3.3 V."
+		(exclude_from_sim no)
+		(at 114.42 66 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "9607c22f-8b36-530f-b660-39b3fc46216b")
+	)
+	(text "PA4"
+		(exclude_from_sim no)
+		(at 114.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "99b19520-e2d9-5a28-9b0b-1d2b1002fd30")
+	)
+	(text "VIN_SENSE (ADC)"
+		(exclude_from_sim no)
+		(at 185.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "9b44b327-f3e0-5454-995a-0e3ab1a93ba2")
+	)
+	(text "SPEED"
+		(exclude_from_sim no)
+		(at 120.42 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "9dffdc6f-a0c8-5181-a9e3-9ec7f38fd964")
+	)
+	(text "TURN_L_N"
+		(exclude_from_sim no)
+		(at 185.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a2c7e727-2cad-593e-9ae6-fea61859ce03")
+	)
+	(text "PB0"
+		(exclude_from_sim no)
+		(at 176.42 129.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a2ff0536-d7c0-545a-b872-b2574d8fbb13")
+	)
+	(text "3"
+		(exclude_from_sim no)
+		(at 114.42 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a35b3ffd-674a-5349-ac06-c6fc686ae1d9")
+	)
+	(text "NEUTRAL SW"
+		(exclude_from_sim no)
+		(at 120.42 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a411684a-ec81-5f33-b30e-c3803ee3f298")
+	)
+	(text "SWDIO"
+		(exclude_from_sim no)
+		(at 185.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a44d6004-fa03-53ce-b27e-20b228335d0e")
+	)
+	(text "TURN R"
+		(exclude_from_sim no)
+		(at 120.42 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "a96e7267-c035-54fb-be87-9e9d7bbe7319")
+	)
+	(text "PA3"
+		(exclude_from_sim no)
+		(at 114.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "acd06023-3e7b-5f74-8877-2f5e8504ea34")
+	)
+	(text "GND"
+		(exclude_from_sim no)
+		(at 210.02 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "b2a7d91f-4a3f-5042-804e-39a6a9608d8e")
+	)
+	(text "CAN_INT"
+		(exclude_from_sim no)
+		(at 185.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "b3910155-b967-5218-9db4-5e9beb6af1ea")
+	)
+	(text "5"
+		(exclude_from_sim no)
+		(at 114.42 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "b55023de-9027-569a-8713-5ca85ce56623")
+	)
+	(text "TURNL_IN"
+		(exclude_from_sim no)
+		(at 240.02 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "b6375bdb-d7cc-5741-9382-cc39fab224a2")
+	)
+	(text "OIL_LOW"
+		(exclude_from_sim no)
+		(at 185.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "bd137336-520d-5a36-8126-81f932525556")
+	)
+	(text "SPI1_MISO"
+		(exclude_from_sim no)
+		(at 123.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "be05f9f0-e169-5219-8c4f-56512c6d8612")
+	)
+	(text "RPM_IN_N"
+		(exclude_from_sim no)
+		(at 240.02 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "bf58253a-509d-5848-8000-cba3d68a5c41")
+	)
+	(text "NC (sensitive pin)"
+		(exclude_from_sim no)
+		(at 247.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "c2c1fd7e-90c0-5874-aa7a-ad2f8e550290")
+	)
+	(text "SPI1_SCK"
+		(exclude_from_sim no)
+		(at 123.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "c59a6436-7ffe-53d7-975c-9a0e47651898")
+	)
+	(text "RPM+"
+		(exclude_from_sim no)
+		(at 120.42 85.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "c73c959d-2dcb-5cf4-a597-e6e36eec8405")
+	)
+	(text "PA1"
+		(exclude_from_sim no)
+		(at 114.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "cb8e2d25-046b-57f3-8804-0a35757f9ed1")
+	)
+	(text "AUX_IO (spare)"
+		(exclude_from_sim no)
+		(at 240.02 82.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "cfe1479e-53a1-5fb2-92e2-05f7502b97d9")
+	)
+	(text "(not used)"
+		(exclude_from_sim no)
+		(at 240.02 98.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "d1ebaa62-f290-5dc2-b545-4b1797d6c0a1")
+	)
+	(text "SENS_5V"
+		(exclude_from_sim no)
+		(at 240.02 87.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "ddf0836e-b4e1-5b97-a67d-2e9e0d2d09d9")
+	)
+	(text "MCU pin map (STM32WB1MMC, all 23 GPIO used)"
+		(exclude_from_sim no)
+		(at 114.42 107.325 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "de6d73be-f653-58d3-8346-59c1ab1c7eda")
+	)
+	(text "OILT_IN"
+		(exclude_from_sim no)
+		(at 240.02 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "df4579ff-8e9f-580c-a1c4-c1bf2fcf16a3")
+	)
+	(text "PB4"
+		(exclude_from_sim no)
+		(at 238.42 116.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e1736c1d-0f63-59e7-8393-c5e21198b129")
+	)
+	(text "9"
+		(exclude_from_sim no)
+		(at 204.02 79.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e2073c87-0471-5b6b-a356-f1e089dbf4cb")
+	)
+	(text "NC (sensitive pin)"
+		(exclude_from_sim no)
+		(at 247.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e67fb23d-632f-5a1d-8a86-762208fee34c")
+	)
+	(text "HIBEAM_IN"
+		(exclude_from_sim no)
+		(at 150.42 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e723e86f-b6c8-58df-91b7-331d2e272736")
+	)
+	(text "PA11"
+		(exclude_from_sim no)
+		(at 176.42 118.625 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "eb2c90a1-4489-500a-85ef-e089a09c87ba")
+	)
+	(text "PA13"
+		(exclude_from_sim no)
+		(at 176.42 123.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "ec357d08-b791-5f8f-b765-ce301f73ebac")
+	)
+	(text "UART_TX (USART1)"
+		(exclude_from_sim no)
+		(at 247.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "ec9f5a8a-d0c2-5bdb-9e16-9cd445db4d27")
+	)
+	(text "PA6"
+		(exclude_from_sim no)
+		(at 114.42 126.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "ecd2acf4-d668-5667-98b0-3d9cf7bda8df")
+	)
+	(text "TURNR_IN"
+		(exclude_from_sim no)
+		(at 150.42 95.5 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "eef1a738-7c8b-5c71-bcdf-5e5364e262d1")
+	)
+	(text "HI BEAM"
+		(exclude_from_sim no)
+		(at 120.42 92.9 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f077c3e1-3ab4-55db-9962-b1a142c068a0")
+	)
+	(text "SPI1_MOSI"
+		(exclude_from_sim no)
+		(at 123.42 129.025 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f1ec9bc3-3e6e-5c1d-b95c-ef57bc5066cd")
+	)
+	(text "OILP_IN"
+		(exclude_from_sim no)
+		(at 240.02 90.3 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f3416fba-91cf-5357-9470-94ff2d49318b")
+	)
+	(text "CAN_CS"
+		(exclude_from_sim no)
+		(at 123.42 121.225 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f85d9248-409f-52e5-a022-1794a6525038")
+	)
+	(text "SPEED_N (TIM2_CH1)"
+		(exclude_from_sim no)
+		(at 123.42 110.825 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f89a5f08-de74-5003-abe1-9abfe619610b")
+	)
+	(text "RPM (TIM2_CH2)"
+		(exclude_from_sim no)
+		(at 123.42 113.425 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "f9689a6b-9b6e-59da-a5bd-c83e2bc5401f")
+	)
+	(sheet
+		(at 265.43 154.94)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "09f01d5c-5009-51cd-97ef-4a261d22f813")
+		(property "Sheetname" "Connectors, gauge feed, debug"
+			(at 265.43 154.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "conn.kicad_sch"
+			(at 265.43 197.4346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_brain"
+				(path "/cbbd2d98-a747-5256-9199-98bc34f4ca67"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 181.61 154.94)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "63444e88-77fa-5236-a9d4-e7462f53db8c")
+		(property "Sheetname" "CAN-FD controller & transceiver"
+			(at 181.61 154.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "can.kicad_sch"
+			(at 181.61 197.4346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_brain"
+				(path "/cbbd2d98-a747-5256-9199-98bc34f4ca67"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 100.33 154.94)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "94c41c40-5634-54e0-a475-251ac050d821")
+		(property "Sheetname" "Power input, protection & regulation"
+			(at 100.33 154.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 100.33 197.4346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_brain"
+				(path "/cbbd2d98-a747-5256-9199-98bc34f4ca67"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 223.52 154.94)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "fc794a74-1564-5a9a-9071-ed42dee894fe")
+		(property "Sheetname" "Bike inputs"
+			(at 223.52 154.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "inputs.kicad_sch"
+			(at 223.52 197.4346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_brain"
+				(path "/cbbd2d98-a747-5256-9199-98bc34f4ca67"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 140.97 154.94)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "fce09417-d34b-5ec8-bb7f-21a9b7796cf6")
+		(property "Sheetname" "MCU module & memory"
+			(at 140.97 154.2284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 140.97 197.4346 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_brain"
+				(path "/cbbd2d98-a747-5256-9199-98bc34f4ca67"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

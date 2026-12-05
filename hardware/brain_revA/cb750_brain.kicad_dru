@@ -1,0 +1,18 @@
+(version 1)
+# Ignition coil-negative input (RPM): primary flyback spikes ~200-400 V.
+# IPC-2221 301-500 V: 0.8 mm external (coated), 0.25 mm internal (0.3 used).
+(rule "RPM HV outer"
+  (layer outer)
+  (condition "(A.NetName == 'RPM_IN_P' || A.NetName == 'RPM_R1') && A.NetName != B.NetName")
+  (constraint clearance (min 0.8mm)))
+(rule "RPM HV inner"
+  (layer inner)
+  (condition "(A.NetName == 'RPM_IN_P' || A.NetName == 'RPM_R1') && A.NetName != B.NetName")
+  (constraint clearance (min 0.3mm)))
+# JLCPCB 4-layer limits not covered by the board-setup minimums.
+(rule "JLC pad hole to hole"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad'")
+  (constraint hole_to_hole (min 0.45mm)))
+(rule "JLC PTH hole to copper"
+  (condition "A.Pad_Type == 'Through-hole'")
+  (constraint hole_clearance (min 0.28mm)))
