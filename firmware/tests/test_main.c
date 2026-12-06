@@ -550,6 +550,20 @@ static void test_spiflash_busy(void)
     g_flash_busy = false;
     CHECK(spiflash_page_program_start(0, d, 4) == APP_OK);
     CHECK(g_flash[0] == 1 && g_flash[3] == 4);
+
+    /* Retry: busy until the deadline, then timeout; cleared state restarts the clock. */
+    spiflash_retry_t r = { 0 };
+    g_flash_busy = true;
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 1000, 500) == APP_ERR_BUSY);
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 1500, 500) == APP_ERR_BUSY);
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 1501, 500) == APP_ERR_TIMEOUT);
+    CHECK(!r.waiting);
+    CHECK(g_flash[0] == 1); /* nothing erased while busy */
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 2000, 500) == APP_ERR_BUSY);
+    g_flash_busy = false;
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 2100, 500) == APP_OK);
+    CHECK(!r.waiting && g_flash[0] == 0xFF);
+    CHECK(spiflash_retry(&r, APP_ERR_ARG, 2200, 500) == APP_ERR_ARG);
 }
 
 static void test_mcp2518fd(void)

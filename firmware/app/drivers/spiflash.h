@@ -16,6 +16,11 @@
 #define SPIFLASH_SECTOR_BYTES 4096u
 #define SPIFLASH_BLOCK_BYTES  65536u
 
+/* Suggested retry deadlines for a start call that finds the chip busy (datasheet max + margin). */
+#define SPIFLASH_PP_TIMEOUT_MS   5u      /* page program, tPP max 3 ms */
+#define SPIFLASH_SE_TIMEOUT_MS   500u    /* 4 KB erase, tSE max 400 ms */
+#define SPIFLASH_BE_TIMEOUT_MS   2500u   /* 64 KB erase, tBE2 max 2 s */
+
 /* Wake from power-down and check JEDEC ID EF 40 18. */
 app_status_t spiflash_init(void);
 
@@ -30,6 +35,20 @@ app_status_t spiflash_block_erase_start(uint32_t addr);
 
 /* true while an erase/program is in progress (or if the status read fails). */
 bool spiflash_busy(void);
+
+/*
+ * Non-blocking retry for the *_start() calls. Call once per task tick with the start call's result:
+ *   spiflash_retry_t r = {0};                  // per pending operation
+ *   st = spiflash_retry(&r, spiflash_sector_erase_start(a), now, SPIFLASH_SE_TIMEOUT_MS);
+ * Returns APP_OK (started), APP_ERR_BUSY (try again next tick), APP_ERR_TIMEOUT (gave up after
+ * timeout_ms), or the start call's other error. r is cleared on anything but APP_ERR_BUSY.
+ */
+typedef struct {
+    uint32_t start_ms;
+    bool waiting;
+} spiflash_retry_t;
+
+app_status_t spiflash_retry(spiflash_retry_t *r, app_status_t st, uint32_t now_ms, uint32_t timeout_ms);
 
 /* Blocking helpers. */
 app_status_t spiflash_wait_ready(uint32_t timeout_ms);

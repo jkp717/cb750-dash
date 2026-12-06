@@ -12,7 +12,6 @@
 
 #define SR1_BUSY 0x01u
 
-#define PP_TIMEOUT_MS 5u     /* tPP max 3 ms */
 
 static app_status_t cmd_only(uint8_t op)
 {
@@ -142,6 +141,22 @@ app_status_t spiflash_block_erase_start(uint32_t addr)
     return erase_start(OP_BE_64K, addr, SPIFLASH_BLOCK_BYTES);
 }
 
+app_status_t spiflash_retry(spiflash_retry_t *r, app_status_t st, uint32_t now_ms, uint32_t timeout_ms)
+{
+    if (st != APP_ERR_BUSY) {
+        r->waiting = false;
+        return st;
+    }
+    if (!r->waiting) {
+        r->waiting = true;
+        r->start_ms = now_ms;
+    } else if ((uint32_t)(now_ms - r->start_ms) > timeout_ms) {
+        r->waiting = false;
+        return APP_ERR_TIMEOUT;
+    }
+    return APP_ERR_BUSY;
+}
+
 app_status_t spiflash_write(uint32_t addr, const void *buf, size_t len)
 {
     if (buf == NULL || addr >= SPIFLASH_SIZE_BYTES || len > SPIFLASH_SIZE_BYTES - addr) {
@@ -155,7 +170,7 @@ app_status_t spiflash_write(uint32_t addr, const void *buf, size_t len)
         }
         app_status_t st = spiflash_page_program_start(addr, p, chunk);
         if (st == APP_OK) {
-            st = spiflash_wait_ready(PP_TIMEOUT_MS);
+            st = spiflash_wait_ready(SPIFLASH_PP_TIMEOUT_MS);
         }
         if (st != APP_OK) {
             return st;
