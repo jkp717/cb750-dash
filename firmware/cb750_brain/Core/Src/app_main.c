@@ -39,6 +39,7 @@
 #include "inputs/pulse_meter.h"
 #include "inputs/turn.h"
 #include "logic/warnings.h"
+#include "storage/fault_log.h"
 #include "storage/odometer.h"
 #include "storage/settings.h"
 #include "ble/phone.h"
@@ -129,6 +130,29 @@ static bool due(uint32_t *last, uint32_t period_ms, uint32_t now)
 static uint32_t now_us(void)
 {
     return htim2.Instance->CNT;
+}
+
+/** @brief Why the MCU last reset (RCC_CSR flags; PINRST is set on every reset, so it's checked last). */
+static reset_cause_t reset_cause(void)
+{
+    reset_cause_t r = RESET_UNKNOWN;
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)) {
+        r = RESET_IWDG;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_WWDGRST)) {
+        r = RESET_WWDG;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_LPWRRST)) {
+        r = RESET_LOWPOWER;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_BORRST)) {
+        r = RESET_POWER;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST)) {
+        r = RESET_SOFTWARE;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_OBLRST)) {
+        r = RESET_OPTBYTE;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PINRST)) {
+        r = RESET_PIN;
+    }
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+    return r;
 }
 
 static bool pin_high(GPIO_TypeDef *port, uint16_t pin)
@@ -653,6 +677,9 @@ void app_main_init(void)
     if (odo_init(pulse_meter_count(&s_spd)) != APP_OK || !odo_ok()) {
         s_faults |= FAULT_ODO;
     }
+    reset_cause_t rc = reset_cause();
+    fault_log_init(!(s_faults & FAULT_FRAM), rc, s_faults, odo_get()->odo_m / 1000u);
+    port_log("boot %u, reset cause %u\r\n", (unsigned)fault_log_boot_count(), (unsigned)rc);
 
     /* Inputs. The EXTI lines are already live, so set up the turn state with interrupts off. */
     uint32_t irq = port_irq_save();
@@ -729,6 +756,7 @@ void app_main_poll(void)
         send_engine_clock();
         send_odo_trip();
         send_settings();
+        fault_log_update(s_faults, odo_get()->odo_m / 1000u);
     }
     if (due(&t_2000, CAN_PERIOD_MAINT_MS, now)) {
         send_maint(s_maint_next);

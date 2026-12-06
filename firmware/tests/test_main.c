@@ -14,6 +14,7 @@
 #include "../app/inputs/pulse_meter.h"
 #include "../app/inputs/turn.h"
 #include "../app/logic/warnings.h"
+#include "../app/storage/fault_log.h"
 #include "../app/storage/fram_map.h"
 #include "../app/storage/odometer.h"
 #include "../app/storage/rec_store.h"
@@ -202,6 +203,65 @@ static void test_odometer(void)
     CHECK(odo_init(0) == APP_OK);
     odo_set_total_m(40001000u);
     CHECK(odo_maint_remaining_m(0, 5000) == 4000);
+}
+
+static void test_fault_log(void)
+{
+    puts("fault_log");
+    fake_port_reset();
+    fault_entry_t e;
+
+    /* Blank FRAM (all 0x00 and all 0xFF): no valid entries, first boot is 1. */
+    memset(&g_fram[FRAM_FAULTLOG], 0xFF, FRAM_FAULTLOG_BYTES);
+    fault_log_init(true, RESET_POWER, 0, 100);
+    CHECK(fault_log_boot_count() == 1);
+    CHECK(fault_log_get(0, &e) && e.reset == RESET_POWER && e.boot == 1 && e.odo_km == 100);
+    CHECK(!fault_log_get(1, &e));
+    memset(&g_fram[FRAM_FAULTLOG], 0x00, FRAM_FAULTLOG_BYTES);
+    fault_log_init(true, RESET_POWER, 0, 100);
+    CHECK(fault_log_boot_count() == 1);
+
+    /* A fault bit logs once per power cycle; a second new bit logs again with both set. */
+    fault_log_update(0x10, 101);
+    CHECK(fault_log_get(0, &e) && e.reset == RESET_NONE && e.faults == 0x10 && e.odo_km == 101);
+    fault_log_update(0x10, 102);
+    fault_log_update(0, 102);
+    fault_log_update(0x10, 103);   /* clears and sets again: not logged twice */
+    CHECK(fault_log_get(0, &e) && e.odo_km == 101);
+    fault_log_update(0x12, 104);
+    CHECK(fault_log_get(0, &e) && e.faults == 0x12);
+    CHECK(fault_log_get(1, &e) && e.faults == 0x10);
+
+    /* 20 more boots: ring wraps, boot count and order kept. */
+    for (unsigned i = 0; i < 20; i++) {
+        fault_log_init(true, RESET_PIN, 0, 200 + i);
+    }
+    CHECK(fault_log_boot_count() == 21);
+    CHECK(fault_log_get(0, &e) && e.boot == 21 && e.odo_km == 219);
+    CHECK(fault_log_get(15, &e) && e.boot == 6);
+    CHECK(!fault_log_get(16, &e));
+
+    /* Torn write: the newest entry is damaged, the previous one becomes newest. */
+    uint16_t newest_slot = 0;
+    for (uint16_t s = 0; s < FAULT_LOG_ENTRIES; s++) {
+        memcpy(&e, &g_fram[FRAM_FAULTLOG + s * FAULT_LOG_ENTRY_BYTES], sizeof e);
+        if (e.boot == 21) {
+            newest_slot = s;
+        }
+    }
+    g_fram[FRAM_FAULTLOG + newest_slot * FAULT_LOG_ENTRY_BYTES + 5] ^= 0xFFu;
+    fault_log_init(true, RESET_IWDG, 0x01, 300);
+    CHECK(fault_log_boot_count() == 21);   /* boot 20 was the newest valid entry */
+    CHECK(fault_log_get(0, &e) && e.reset == RESET_IWDG && e.faults == 0x01);
+    CHECK(fault_log_get(1, &e) && e.boot == 20);
+
+    /* FRAM fault: disabled, nothing written. */
+    uint8_t before[FRAM_FAULTLOG_BYTES];
+    memcpy(before, &g_fram[FRAM_FAULTLOG], sizeof before);
+    fault_log_init(false, RESET_POWER, 0x01, 400);
+    fault_log_update(0x03, 400);
+    CHECK(memcmp(before, &g_fram[FRAM_FAULTLOG], sizeof before) == 0);
+    CHECK(!fault_log_get(0, &e));
 }
 
 static void test_pulse_meter(void)
@@ -1033,6 +1093,7 @@ int main(void)
     test_rec_store();
     test_settings();
     test_odometer();
+    test_fault_log();
     test_pulse_meter();
     test_analog();
     test_debounce_turn();

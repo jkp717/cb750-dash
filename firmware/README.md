@@ -29,6 +29,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `storage/rec_store` | Power-fail-safe FRAM record: two copies, sequence number, CRC. |
 | `storage/settings` | User settings with defaults and range checks. |
 | `storage/odometer` | Odometer, trips A/B, maintenance reference points (integer metres). |
+| `storage/fault_log` | 16-entry FRAM ring log: one entry per boot (reset cause, boot count) and per newly set fault bit. |
 | `logic/warnings` | Indicator and warning bits (oil lamp vs. oil pressure warning, battery, oil temp). |
 | `ble/ancs` | Apple Notification Center Service client: Notification Source events, Get Notification Attributes requests, streaming Data Source parser, decline call. Forwards incoming/missed calls and texts from Messages. |
 | `ble/cts` | Current Time Service value parsing/validation. |

@@ -16,6 +16,7 @@ SRCS = test_main.c fake_port.c fake_ble.c fake_bringup_hw.c \
        $(APP)/drivers/mcp2518fd.c \
        $(APP)/inputs/pulse_meter.c $(APP)/inputs/debounce.c $(APP)/inputs/analog.c $(APP)/inputs/turn.c \
        $(APP)/storage/rec_store.c $(APP)/storage/settings.c $(APP)/storage/odometer.c \
+       $(APP)/storage/fault_log.c \
        $(APP)/logic/warnings.c \
        $(APP)/can/can_msgs.c
 
