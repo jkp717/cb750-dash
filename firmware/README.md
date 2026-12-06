@@ -51,6 +51,8 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
     CubeMX (STM32_WPAN → BLE Applications and Services) when convenient.
   - `CFG_USE_SMPS` is 0 in the generated `app_conf.h`; `docs/cubemx_checklist.md` says the module's SMPS should be
     enabled (1). Check the CubeMX SMPS setting against the WB1MMC datasheet.
+- MCP2518FD ECC interrupt: check in DS20006027B whether ECCIF also needs SECIE/DEDIE (ECCCON bits 1-2).
+  `mcp_init` sets only ECCEN; if the enables are needed, write 0x07 (TODO in `mcp2518fd.c`).
 - Bootloader / OTA.
   - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
     uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool

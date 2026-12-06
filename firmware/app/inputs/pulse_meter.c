@@ -86,7 +86,7 @@ uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
     uint32_t newest = pm->newest;
     port_irq_restore(s);
 
-    if (!have || n == 0) {
+    if (!have) {
         return 0;
     }
     uint32_t since = now_us - last;
@@ -101,6 +101,9 @@ uint32_t pulse_meter_period_us(pulse_meter_t *pm, uint32_t now_us)
         }
         port_irq_restore(s);
         return 0;
+    }
+    if (n == 0) {
+        return 0; /* only one edge so far */
     }
 
     uint32_t avg = (uint32_t)(sum / n);

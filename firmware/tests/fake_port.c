@@ -153,16 +153,18 @@ static uint8_t mcp_byte(uint8_t in)
 }
 
 /*
- * W25Q128JV: JEDEC ID, release power-down, WREN, RDSR1 (never busy), READ, PAGE PROGRAM (AND, wraps
+ * W25Q128JV: JEDEC ID, release power-down, WREN, RDSR1 (busy while g_flash_busy), READ, PAGE PROGRAM (AND, wraps
  * in the page), 4K and 64K erase. g_flash_bad_addr >= 0 makes that byte always read 0x00 (a bad cell).
  */
 uint8_t g_flash[16u * 1024u * 1024u];
 long g_flash_bad_addr = -1;
+bool g_flash_busy;
 
 void fake_flash_reset(void)
 {
     memset(g_flash, 0xFF, sizeof g_flash);
     g_flash_bad_addr = -1;
+    g_flash_busy = false;
     s_fwel = 0;
 }
 
@@ -178,7 +180,7 @@ static uint8_t flash_byte(uint8_t in)
         static const uint8_t id[3] = { 0xEF, 0x40, 0x18 };
         out = (s_pos <= 3) ? id[s_pos - 1] : 0xFF;
     } else if (s_op == 0x05) {
-        out = (uint8_t)(s_fwel ? 0x02 : 0x00);
+        out = (uint8_t)((s_fwel ? 0x02 : 0x00) | (g_flash_busy ? 0x01 : 0x00));
     } else if (s_op == 0x03 || s_op == 0x02 || s_op == 0x20 || s_op == 0xD8) {
         if (s_pos <= 3) {
             s_faddr = ((s_faddr << 8) | in) & 0xFFFFFFu;

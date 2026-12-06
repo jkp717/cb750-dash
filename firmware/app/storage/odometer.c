@@ -150,5 +150,11 @@ int32_t odo_maint_remaining_m(unsigned item, uint32_t interval_m)
 void odo_set_total_m(uint32_t odo_m)
 {
     s_data.odo_m = odo_m;
+    if (!(s_data.flags & ODO_FLAG_TOTAL_SET)) {
+        for (unsigned i = 0; i < MAINT_ITEMS; i++) {
+            s_data.maint_ref_m[i] = odo_m;
+        }
+        s_data.flags |= ODO_FLAG_TOTAL_SET;
+    }
     s_dirty = true;
 }

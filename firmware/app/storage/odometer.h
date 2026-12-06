@@ -12,7 +12,7 @@
 #include "../port.h"
 #include "settings.h"
 
-#define ODO_VERSION 1u
+#define ODO_VERSION 2u  /* 2: added flags */
 #define ODO_SAVE_PERIOD_MS 100u
 #define ODO_TRIPS 2u
 
@@ -20,7 +20,10 @@ typedef struct {
     uint32_t odo_m;
     uint32_t trip_m[ODO_TRIPS];
     uint32_t maint_ref_m[MAINT_ITEMS]; /* odometer reading at the last service of each item */
+    uint32_t flags;                    /* ODO_FLAG_* */
 } odo_data_t;
+
+#define ODO_FLAG_TOTAL_SET 0x01u  /* odometer has been set to the bike's mileage */
 
 /*
  * Load from FRAM. pulse_count = current speed pulse count (pulse_meter_count) so counting
@@ -45,7 +48,8 @@ void odo_trip_reset(unsigned trip);
 void odo_maint_reset(unsigned item);
 /* Metres until the item is due (negative = overdue). interval_m = 0 means disabled -> INT32_MAX. */
 int32_t odo_maint_remaining_m(unsigned item, uint32_t interval_m);
-/* Set the odometer (to match the bike's existing mileage). */
+/* Set the odometer (to match the bike's existing mileage). The first time, all maintenance items
+ * are reset to the new reading so they don't show as overdue. */
 void odo_set_total_m(uint32_t odo_m);
 
 #endif /* APP_ODOMETER_H */

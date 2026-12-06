@@ -1,7 +1,8 @@
 /*
  * spiflash.h - W25Q128JV 16 MB SPI NOR flash on SPI1, CS = PB5. Single-SPI only (WP/HOLD tied high).
  *
- * Erase/program calls start the operation and return immediately; poll spiflash_busy()
+ * Erase/program calls start the operation and return immediately (APP_ERR_BUSY if one is still
+ * running); poll spiflash_busy()
  * from the task loop (sector erase can take up to ~400 ms, so don't block the sequencer).
  * The *_wait helpers block and are meant for bring-up/tests.
  */

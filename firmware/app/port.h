@@ -24,6 +24,7 @@ typedef enum {
     APP_ERR_ARG = -4,
     APP_ERR_CRC = -5,
     APP_ERR_EMPTY = -6,    /* no valid record found */
+    APP_ERR_BUSY = -7,     /* device busy with an earlier operation */
 } app_status_t;
 
 /* Chip selects on SPI1. */

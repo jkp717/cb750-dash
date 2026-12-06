@@ -98,6 +98,9 @@ app_status_t spiflash_page_program_start(uint32_t addr, const void *buf, size_t 
         (addr % SPIFLASH_PAGE_BYTES) + len > SPIFLASH_PAGE_BYTES) {
         return APP_ERR_ARG;
     }
+    if (spiflash_busy()) {
+        return APP_ERR_BUSY; /* the chip would ignore the command */
+    }
     app_status_t st = cmd_only(OP_WREN);
     if (st != APP_OK) {
         return st;
@@ -115,6 +118,9 @@ static app_status_t erase_start(uint8_t op, uint32_t addr, uint32_t align)
 {
     if (addr >= SPIFLASH_SIZE_BYTES || (addr % align) != 0) {
         return APP_ERR_ARG;
+    }
+    if (spiflash_busy()) {
+        return APP_ERR_BUSY; /* the chip would ignore the command */
     }
     app_status_t st = cmd_only(OP_WREN);
     if (st != APP_OK) {
@@ -154,7 +160,7 @@ app_status_t spiflash_write(uint32_t addr, const void *buf, size_t len)
         if (st != APP_OK) {
             return st;
         }
-        addr += chunk;
+        addr += (uint32_t)chunk;
         p += chunk;
         len -= chunk;
     }

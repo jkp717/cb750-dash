@@ -186,6 +186,15 @@ static void test_odometer(void)
     CHECK(odo_flush() == APP_ERR);
     CHECK(odo_init(0) == APP_OK);
     CHECK(odo_get()->odo_m == stored);
+
+    /* First odometer set resets maintenance; later sets don't. */
+    odo_set_total_m(40000000u);
+    CHECK(odo_maint_remaining_m(0, 5000) == 5000 && odo_maint_remaining_m(2, 5000) == 5000);
+    CHECK(odo_get()->flags & ODO_FLAG_TOTAL_SET);
+    CHECK(odo_flush() == APP_OK);
+    CHECK(odo_init(0) == APP_OK);
+    odo_set_total_m(40001000u);
+    CHECK(odo_maint_remaining_m(0, 5000) == 4000);
 }
 
 static void test_pulse_meter(void)
@@ -212,6 +221,15 @@ static void test_pulse_meter(void)
     CHECK(pulse_meter_period_us(&pm, last + 50000) == 50000);
     /* Timeout. */
     CHECK(pulse_meter_period_us(&pm, last + 1000001) == 0);
+
+    /* Single edge then a long gap: cleared at timeout, so a counter wrap can't make a fake period. */
+    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG);
+    pulse_meter_edge(&pm, 1000);
+    CHECK(pulse_meter_period_us(&pm, 500000) == 0);
+    CHECK(pulse_meter_period_us(&pm, 2000000) == 0);
+    CHECK(!pm.have_edge);
+    pulse_meter_edge(&pm, 1000u + 50000u); /* same low 32 bits as ~71 min later */
+    CHECK(pulse_meter_period_us(&pm, 1000u + 60000u) == 0);
 
     /* Counter wrap. */
     pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG);
@@ -498,12 +516,29 @@ static void set32(uint16_t a, uint32_t v)
     g_mcp[a + 3] = (uint8_t)(v >> 24);
 }
 
+static void test_spiflash_busy(void)
+{
+    puts("spiflash busy");
+    fake_port_reset();
+    fake_flash_reset();
+    uint8_t d[4] = { 1, 2, 3, 4 };
+    g_flash_busy = true;
+    CHECK(spiflash_page_program_start(0, d, 4) == APP_ERR_BUSY);
+    CHECK(spiflash_sector_erase_start(0) == APP_ERR_BUSY);
+    CHECK(g_flash[0] == 0xFF);
+    g_flash_busy = false;
+    CHECK(spiflash_page_program_start(0, d, 4) == APP_OK);
+    CHECK(g_flash[0] == 1 && g_flash[3] == 4);
+}
+
 static void test_mcp2518fd(void)
 {
     puts("mcp2518fd");
     CHECK(mcp_len_to_dlc(0) == 0 && mcp_len_to_dlc(8) == 8 && mcp_len_to_dlc(9) == 9);
     CHECK(mcp_len_to_dlc(20) == 11 && mcp_len_to_dlc(64) == 15 && mcp_len_to_dlc(33) == 14);
     CHECK(mcp_dlc_to_len(13) == 32 && mcp_dlc_to_len(15) == 64);
+    mcp_frame_t bad = { .id = 0x141, .fdf = false, .len = 12 };
+    CHECK(mcp_send_fd(&bad) == APP_ERR_ARG); /* classic frame > 8 bytes */
 
     fake_port_reset();
     fake_mcp_reset();
@@ -968,6 +1003,7 @@ int main(void)
     test_debounce_turn();
     test_warnings();
     test_can_msgs();
+    test_spiflash_busy();
     test_mcp2518fd();
     test_cts();
     test_phone();

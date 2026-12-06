@@ -293,7 +293,10 @@ static app_status_t init_common(uint8_t final_mode)
     read8(REG_DEVID, &devid);
     port_log("mcp: DEVID id %u rev %u\r\n", devid >> 4, devid & 0x0Fu);
 
-    /* ECC on, then write the whole RAM once so reads never hit uninitialised ECC words. */
+    /*
+     * ECC on, then write the whole RAM once so reads never hit uninitialised ECC words.
+     * TODO: check DS20006027B - ECCIF may also need SECIE/DEDIE (ECCCON bits 1-2) set; if so, write 0x07.
+     */
     if ((st = mcp_write32(REG_ECCCON, 0x01u)) != APP_OK || (st = ram_init()) != APP_OK) {
         return st;
     }
@@ -412,8 +415,8 @@ app_status_t mcp_send(const can_msg_t *m)
 
 app_status_t mcp_send_fd(const mcp_frame_t *f)
 {
-    if (f == NULL || f->len > 64) {
-        return APP_ERR_ARG;
+    if (f == NULL || f->len > 64 || (!f->fdf && f->len > 8)) {
+        return APP_ERR_ARG; /* classic frames carry at most 8 bytes */
     }
     uint8_t dlc = mcp_len_to_dlc(f->len);
     uint8_t padded = mcp_dlc_to_len(dlc);
