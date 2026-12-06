@@ -1,7 +1,9 @@
 /*
  * pulse_meter.h - period measurement from TIM2 input-capture timestamps (1 us tick, 32-bit).
  *
- * One instance for speed (TIM2_CH1, PA0) and one for RPM (TIM2_CH2, PA1).
+ * One instance for speed (TIM2_CH1, PA0) and one for RPM (TIM2_CH2, PA1). Each instance uses a
+ * caller-owned period buffer sized for its own averaging depth, e.g.
+ *   static volatile uint32_t s_rpm_buf[PULSE_METER_RPM_AVG];
  * The TIM2 capture ISR calls pulse_meter_edge() with the captured counter value.
  * Task code calls pulse_meter_period_us() / pulse_meter_count().
  *
@@ -27,10 +29,11 @@ typedef struct {
     /* config */
     uint32_t min_period_us;
     uint32_t timeout_us;
-    uint8_t n_avg;                /* 1..PULSE_METER_MAX_AVG */
+    volatile uint32_t *periods;   /* caller's buffer, cap entries */
+    uint8_t cap;                  /* buffer size, 1..PULSE_METER_MAX_AVG */
+    uint8_t n_avg;                /* 1..cap */
     /* state, written by ISR */
     volatile uint32_t last_edge_us;
-    volatile uint32_t periods[PULSE_METER_MAX_AVG];
     volatile uint64_t sum;        /* sum of the n_periods valid entries */
     volatile uint32_t newest;     /* most recent period */
     volatile uint8_t n_periods;   /* valid entries in periods[], 0..n_avg */
@@ -39,11 +42,12 @@ typedef struct {
     volatile uint32_t count;      /* accepted edges since init (wraps) */
 } pulse_meter_t;
 
-/* n_avg is clamped to 1..PULSE_METER_MAX_AVG. */
-void pulse_meter_init(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg);
+/* buf holds cap periods (cap clamped to 1..PULSE_METER_MAX_AVG). n_avg is clamped to 1..cap. */
+void pulse_meter_init(pulse_meter_t *pm, volatile uint32_t *buf, uint8_t cap,
+                      uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg);
 
 /* Change the configuration at run time (e.g. after a settings change). The edge count is kept, so
- * the odometer doesn't lose or gain distance; the period average restarts. */
+ * the odometer doesn't lose or gain distance; the period average restarts. n_avg is clamped to 1..cap. */
 void pulse_meter_configure(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg);
 
 /* ISR context. capture_us = TIM2 CCR value. */

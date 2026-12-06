@@ -9,10 +9,11 @@
 #define ODO_MAGIC 0x4F44u /* "OD" */
 
 /*
- * More pulses than this in one update is treated as a glitch and dropped. The 2 ms edge blanking
- * already caps the speed input at 500 pulses/s, so with updates at >= 10 Hz real counts stay < 50.
+ * A jump larger than this is treated as a counter reset and dropped. Speed blanking caps real
+ * input at ~3500 pulses/s (64 magnets at 400 km/h), so this covers a ~3.5 s task stall.
+ * 0x2FFF compiles to a single compare (no extra flash vs. the old limit).
  */
-#define ODO_MAX_PULSES_PER_UPDATE 200u
+#define ODO_MAX_PULSES_PER_UPDATE 0x2FFFu
 
 _Static_assert(sizeof(odo_data_t) <= REC_MAX_PAYLOAD, "odo_data_t too large");
 

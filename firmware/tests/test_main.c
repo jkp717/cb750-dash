@@ -163,7 +163,14 @@ static void test_odometer(void)
     }
     CHECK(odo_get()->odo_m == 2040 + 3020);
 
-    /* Glitch burst ignored. */
+    /* ~1 s task stall at speed: 3500 pulses in one update are kept. 3500 * 2013 / 2 = 3522.75 m. */
+    uint32_t pre = odo_get()->odo_m;
+    count += 3500;
+    odo_update(count, 2013, 2);
+    CHECK(odo_get()->odo_m == pre + 3522 || odo_get()->odo_m == pre + 3523);
+    odo_update(count, 2013, 2);
+
+    /* Glitch burst (counter reset) ignored. */
     uint32_t before = odo_get()->odo_m;
     odo_update(count + 100000, 2013, 2);
     CHECK(odo_get()->odo_m == before);
@@ -201,7 +208,8 @@ static void test_pulse_meter(void)
 {
     puts("pulse_meter");
     pulse_meter_t pm;
-    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG); /* RPM: 2 ms blanking, 1 s timeout */
+    static volatile uint32_t buf[PULSE_METER_MAX_AVG];
+    pulse_meter_init(&pm, buf, (uint8_t)PULSE_METER_MAX_AVG, 2000, 1000000, PULSE_METER_RPM_AVG); /* RPM: 2 ms blanking, 1 s timeout */
     CHECK(pulse_meter_period_us(&pm, 0) == 0);
 
     /* 3000 rpm = 20 ms period, plus ringing edges 300 us after each spark. */
@@ -223,7 +231,7 @@ static void test_pulse_meter(void)
     CHECK(pulse_meter_period_us(&pm, last + 1000001) == 0);
 
     /* Single edge then a long gap: cleared at timeout, so a counter wrap can't make a fake period. */
-    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG);
+    pulse_meter_init(&pm, buf, (uint8_t)PULSE_METER_MAX_AVG, 2000, 1000000, PULSE_METER_RPM_AVG);
     pulse_meter_edge(&pm, 1000);
     CHECK(pulse_meter_period_us(&pm, 500000) == 0);
     CHECK(pulse_meter_period_us(&pm, 2000000) == 0);
@@ -231,8 +239,21 @@ static void test_pulse_meter(void)
     pulse_meter_edge(&pm, 1000u + 50000u); /* same low 32 bits as ~71 min later */
     CHECK(pulse_meter_period_us(&pm, 1000u + 60000u) == 0);
 
+    /* Small buffer: n_avg is clamped to its size, so a larger request can't overrun it. */
+    static volatile uint32_t small[PULSE_METER_RPM_AVG + 1u];
+    small[PULSE_METER_RPM_AVG] = 0xA5A5A5A5u; /* guard word past the 4 used entries */
+    pulse_meter_init(&pm, small, (uint8_t)PULSE_METER_RPM_AVG, 2000, 1000000, 8);
+    CHECK(pm.n_avg == PULSE_METER_RPM_AVG);
+    pulse_meter_configure(&pm, 2000, 1000000, 64);
+    CHECK(pm.n_avg == PULSE_METER_RPM_AVG);
+    for (uint32_t k = 0, tt = 1000; k < 20; k++, tt += 10000u) {
+        pulse_meter_edge(&pm, tt);
+    }
+    CHECK(small[PULSE_METER_RPM_AVG] == 0xA5A5A5A5u);
+    CHECK(pulse_meter_period_us(&pm, 1000u + 19u * 10000u + 100u) == 10000);
+
     /* Counter wrap. */
-    pulse_meter_init(&pm, 2000, 1000000, PULSE_METER_RPM_AVG);
+    pulse_meter_init(&pm, buf, (uint8_t)PULSE_METER_MAX_AVG, 2000, 1000000, PULSE_METER_RPM_AVG);
     pulse_meter_edge(&pm, 0xFFFFF000u);
     pulse_meter_edge(&pm, 0xFFFFF000u + 10000u);
     CHECK(pulse_meter_period_us(&pm, 0xFFFFF000u + 12000u) == 10000);
@@ -258,7 +279,7 @@ static void test_pulse_meter(void)
     /* 8 unevenly spaced magnets at a steady speed: the per-pulse periods differ by up to 4 %, but the
      * one-turn average is exact at every pulse. 100 ms per turn = 12.5 ms average spacing. */
     static const uint32_t gaps[8] = { 12000, 13000, 12200, 12800, 12500, 12400, 12600, 12500 };
-    pulse_meter_init(&pm, c8.min_period_us, c8.timeout_us, c8.n_avg);
+    pulse_meter_init(&pm, buf, (uint8_t)PULSE_METER_MAX_AVG, c8.min_period_us, c8.timeout_us, c8.n_avg);
     t = 5000;
     pulse_meter_edge(&pm, t);
     for (int i = 0; i < 40; i++) {
@@ -270,7 +291,7 @@ static void test_pulse_meter(void)
     }
     CHECK(speed_mm_s_from_period_us(12500, 2040, 8) == 20400);
     /* Partway through the first turn the average uses what it has. */
-    pulse_meter_init(&pm, c8.min_period_us, c8.timeout_us, c8.n_avg);
+    pulse_meter_init(&pm, buf, (uint8_t)PULSE_METER_MAX_AVG, c8.min_period_us, c8.timeout_us, c8.n_avg);
     pulse_meter_edge(&pm, 1000);
     pulse_meter_edge(&pm, 13000);
     pulse_meter_edge(&pm, 26000);

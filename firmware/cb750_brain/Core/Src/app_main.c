@@ -71,6 +71,8 @@ static volatile uint16_t s_adc[ADC_N];   /* refreshed continuously by circular D
 
 static pulse_meter_t s_spd;
 static pulse_meter_t s_rpm;
+static volatile uint32_t s_spd_buf[PULSE_METER_MAX_AVG];   /* averages up to 64 magnets */
+static volatile uint32_t s_rpm_buf[PULSE_METER_RPM_AVG];
 static turn_t s_turn_l, s_turn_r;
 static debounce_t s_neutral, s_oil_low, s_hibeam;
 static lpf_t s_vin_lpf, s_oilt_lpf;
@@ -138,7 +140,8 @@ static void configure_speed_meter(bool first)
 {
     speed_meter_cfg_t c = speed_meter_cfg(s_cfg.tyre_circ_mm, s_cfg.speed_ppr);
     if (first) {
-        pulse_meter_init(&s_spd, c.min_period_us, c.timeout_us, c.n_avg);
+        pulse_meter_init(&s_spd, s_spd_buf, (uint8_t)PULSE_METER_MAX_AVG,
+                         c.min_period_us, c.timeout_us, c.n_avg);
     } else {
         pulse_meter_configure(&s_spd, c.min_period_us, c.timeout_us, c.n_avg);
     }
@@ -149,7 +152,8 @@ static void configure_rpm_meter(void)
     uint32_t ppr = s_cfg.rpm_ppr ? s_cfg.rpm_ppr : 1u;
     uint32_t min_us = 60000000u / (RPM_MAX * ppr);
     uint32_t timeout_us = 60000000u / (RPM_MIN * ppr);
-    pulse_meter_init(&s_rpm, min_us, timeout_us, (uint8_t)PULSE_METER_RPM_AVG);
+    pulse_meter_init(&s_rpm, s_rpm_buf, (uint8_t)PULSE_METER_RPM_AVG,
+                     min_us, timeout_us, (uint8_t)PULSE_METER_RPM_AVG);
 }
 
 static bool gauge_missing(uint32_t now)

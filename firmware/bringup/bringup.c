@@ -23,7 +23,9 @@ static const char *const k_names[BU_CHK_COUNT + 1] = {
 };
 static const char *const k_res[] = { "PASS", "WARN", "FAIL", "----" };
 
+#define BU_PM_AVG 4u
 static pulse_meter_t s_spd, s_rpm;
+static volatile uint32_t s_spd_buf[BU_PM_AVG], s_rpm_buf[BU_PM_AVG];
 
 /* ---- small helpers ------------------------------------------------------------------------ */
 
@@ -323,8 +325,8 @@ bu_result_t bu_check_can_bus(void)
 void bringup_init(void)
 {
     /* Generic limits for a signal generator: 50 us blanking (10 kHz max), 2 s timeout. */
-    pulse_meter_init(&s_spd, 50u, 2000000u, 4u);
-    pulse_meter_init(&s_rpm, 50u, 2000000u, 4u);
+    pulse_meter_init(&s_spd, s_spd_buf, BU_PM_AVG, 50u, 2000000u, BU_PM_AVG);
+    pulse_meter_init(&s_rpm, s_rpm_buf, BU_PM_AVG, 50u, 2000000u, BU_PM_AVG);
 }
 
 void bringup_on_capture(uint8_t ch, uint32_t capture_us)

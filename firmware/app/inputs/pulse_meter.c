@@ -3,18 +3,18 @@
 
 #include "../port.h"
 
-static uint8_t clamp_avg(uint8_t n)
+static uint8_t clamp_avg(uint8_t n, uint8_t max)
 {
     if (n < 1u) {
         return 1u;
     }
-    return n > PULSE_METER_MAX_AVG ? (uint8_t)PULSE_METER_MAX_AVG : n;
+    return n > max ? max : n;
 }
 
 /* Caller holds the IRQ lock. */
 static void clear_periods(pulse_meter_t *pm)
 {
-    for (unsigned i = 0; i < PULSE_METER_MAX_AVG; i++) {
+    for (unsigned i = 0; i < pm->cap; i++) {
         pm->periods[i] = 0;
     }
     pm->sum = 0;
@@ -23,9 +23,12 @@ static void clear_periods(pulse_meter_t *pm)
     pm->idx = 0;
 }
 
-void pulse_meter_init(pulse_meter_t *pm, uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg)
+void pulse_meter_init(pulse_meter_t *pm, volatile uint32_t *buf, uint8_t cap,
+                      uint32_t min_period_us, uint32_t timeout_us, uint8_t n_avg)
 {
     uint32_t s = port_irq_save();
+    pm->periods = buf;
+    pm->cap = clamp_avg(cap, (uint8_t)PULSE_METER_MAX_AVG);
     pm->last_edge_us = 0;
     pm->have_edge = false;
     pm->count = 0;
@@ -38,7 +41,7 @@ void pulse_meter_configure(pulse_meter_t *pm, uint32_t min_period_us, uint32_t t
     uint32_t s = port_irq_save();
     pm->min_period_us = min_period_us;
     pm->timeout_us = timeout_us;
-    pm->n_avg = clamp_avg(n_avg);
+    pm->n_avg = clamp_avg(n_avg, pm->cap);
     clear_periods(pm);
     port_irq_restore(s);
 }
@@ -122,7 +125,7 @@ uint32_t pulse_meter_count(const pulse_meter_t *pm)
 
 speed_meter_cfg_t speed_meter_cfg(uint16_t circumference_mm, uint8_t magnets)
 {
-    uint8_t m = clamp_avg(magnets);
+    uint8_t m = clamp_avg(magnets, (uint8_t)PULSE_METER_MAX_AVG);
     /* Pulse spacing along the road = circumference / magnets; period = spacing / speed. */
     uint64_t num = (uint64_t)circumference_mm * 1000000ull;
     speed_meter_cfg_t c;
