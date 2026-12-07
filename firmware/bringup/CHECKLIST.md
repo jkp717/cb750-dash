@@ -2,7 +2,7 @@
 
 Work through this list in order on each new board. Use one copy of the table at the end per board and fill it in
 as you go.
-Pins and test points are from `hardware/brain_revA/PINOUT.md` (J1/J2 wiring) and `HANDOFF.md` sections 6 and 9:
+Pins and test points are from `hardware/brain_revA/WIRING.md` (J1/J2 wiring) and `HANDOFF.md` sections 6 and 9:
 Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9:
 - J1 = harness pigtail, J2 = gauge pigtail, J3 = SWD (Tag-Connect TC2030).
 - TP1 VIN_RP, TP2 +5V, TP3 +3V3, TP4/TP12 GND, TP5 UART_TX, TP10 CANH, TP11 CANL.

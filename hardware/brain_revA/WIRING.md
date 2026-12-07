@@ -1,4 +1,4 @@
-# Brain Rev A — wiring pinout
+# Brain Rev A — wiring
 
 The two pigtails that leave the brain: **J1** to the bike harness and **J2** to the gauge.
 Pin numbers are the board pad numbers. The KiCad schematic is the source of truth; if this file

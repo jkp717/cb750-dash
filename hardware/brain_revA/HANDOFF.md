@@ -82,7 +82,7 @@ Lowest slot. Width, length and slot thickness fit (0.6 mm side clearance, 1.15 m
 
 ## 6. Connector pinouts
 
-**J1 (bike harness) and J2 (gauge) wiring: see `PINOUT.md`.**
+**J1 (bike harness) and J2 (gauge) wiring: see `WIRING.md`.**
 
 ### J3 — SWD (Tag-Connect TC2030-IDC footprint with legs; no part on the board)
 1 +3V3 (target sense) · 2 SWDIO · 3 NRST · 4 SWCLK · 5 GND · 6 SWO not connected (not bonded out on the WB1MMC).

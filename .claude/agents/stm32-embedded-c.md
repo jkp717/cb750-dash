@@ -31,7 +31,7 @@ firmware/
   tests/                   host tests, fake port
   docs/                    can_protocol.md, cubemx_checklist.md
 hardware/brain_revA/HANDOFF.md   MCU pin map (section 7), input behaviour, design decisions
-hardware/brain_revA/PINOUT.md    J1 harness / J2 gauge wiring
+hardware/brain_revA/WIRING.md    J1 harness / J2 gauge wiring
 ```
 - `app/` is on the Cube project's source/include paths; never includes HAL or `main.h`.
 - One `.c`/`.h` pair per module; helpers `static`; include guards.
