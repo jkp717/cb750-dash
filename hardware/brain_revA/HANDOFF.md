@@ -82,26 +82,7 @@ Lowest slot. Width, length and slot thickness fit (0.6 mm side clearance, 1.15 m
 
 ## 6. Connector pinouts
 
-### J1 — bike harness pigtail (14 wires, 22 AWG; pad numbers; 8 and 16 unused)
-| Pin | Signal | Net | Notes |
-|---|---|---|---|
-| 1 | +12 V ignition | VIGN_IN | Board supply and gauge feed (up to ~3 A) |
-| 2 | GND | GND | |
-| 3 | RPM+ | RPM_IN_P | Ignition coil negative (one coil) |
-| 4 | Speed | SPEED_IN | Hall sensor output (yellow) |
-| 5 | Neutral switch | NEUTRAL_IN | Switch to ground |
-| 6 | High beam | HIBEAM_IN | +12 V when on |
-| 7 | Turn R | TURNR_IN | +12 V when lamp lit |
-| 9 | GND | GND | |
-| 10 | AUX_IO | AUX_IO_IN | Spare analog/digital |
-| 11 | RPM− | RPM_IN_N | Engine ground for the opto LED |
-| 12 | Sensor 5 V | SENS_5V | Speed sensor supply (red), 100 mA PTC |
-| 13 | Oil pressure switch | OILP_IN | Switch grounds at LOW pressure |
-| 14 | Turn L | TURNL_IN | +12 V when lamp lit |
-| 15 | Oil temp | OILT_IN | AEM 30-2012 NTC to ground |
-
-### J2 — gauge pigtail (4 wires, 20 AWG)
-1 GAUGE_12V (fused 3 A) · 2 GND · 3 CANH · 4 CANL (CANH/CANL twisted pair)
+**J1 (bike harness) and J2 (gauge) wiring: see `PINOUT.md`.**
 
 ### J3 — SWD (Tag-Connect TC2030-IDC footprint with legs; no part on the board)
 1 +3V3 (target sense) · 2 SWDIO · 3 NRST · 4 SWCLK · 5 GND · 6 SWO not connected (not bonded out on the WB1MMC).
