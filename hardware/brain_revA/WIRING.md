@@ -33,3 +33,32 @@ How each signal is read by the firmware (levels, pull-ups, sensor curves): `HAND
 | 2 | GND | GND | Gauge ground | |
 | 3 | CANH | CANH | Gauge CANH | Twist with CANL. |
 | 4 | CANL | CANL | Gauge CANL | The brain terminates its end of the bus; the gauge must terminate the other end. |
+
+## Grounding on the bike
+
+Run each ground as its own wire to **one ground point** (star ground): battery negative, or a stud
+bonded straight to it. Don't join the wires at the brain end. That way current in one ground wire
+can't shift the voltage another one sees.
+
+```
+Brain J1-2  GND ────────┐
+Brain J1-9  GND ────────┤
+Brain J1-11 RPM− ───────┼──► one ground point (battery negative, or a stud next to it)
+Speed sensor black ─────┘
+```
+
+- **J1-2 and J1-9 (GND):** run both. Together they carry the brain's current plus the gauge and
+  bar-end feed (up to ~3 A).
+- **J1-11 (RPM−):** the common point is fine. Better still, if the ignition (igniter or electronic
+  module) has its own ground wire, land RPM− where that grounds, since the coil current returns
+  there. On the board RPM− only connects to the opto LED, not to the brain's ground; don't join it
+  to J1-2/J1-9 at the brain end, or ignition noise gets into the brain's ground.
+- **Speed sensor black wire:** same point as the brain's GND, or J1-2/J1-9 at the brain end (it's a
+  sensor ground, not a noise source).
+- **Connections:** ring terminals on clean bare metal, star washer, a little dielectric grease. Avoid
+  painted surfaces and random frame bolts. Clean the factory ground connections; on a bike this old
+  they're often corroded.
+- **Engine-to-frame ground:** the oil temp sender, neutral switch and oil pressure switch ground
+  through the engine case, not through a wire. A poor engine ground shifts the oil temp reading and
+  can make the neutral and oil lights flicker. Make sure the engine ground strap (or the bolt where
+  the battery's ground cable meets the engine or frame) is clean and tight.
