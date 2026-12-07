@@ -6,7 +6,10 @@ disagrees with it, the schematic wins.
 
 How each signal is read by the firmware (levels, pull-ups, sensor curves): `HANDOFF.md` section 9.
 
-## J1 — bike harness (14 wires, 22 AWG; pads 8 and 16 unused)
+## J1 — bike harness (14 wires, 22 AWG)
+
+Two staggered rows of 7 solder pads: 1–7 on the row nearest the board edge, 9–15 on the far row.
+The footprint skips the numbers 8 and 16; there are no pads with those numbers.
 
 | Pin | Signal | Net | Connect to on the bike | Notes |
 |---|---|---|---|---|
