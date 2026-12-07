@@ -44,14 +44,16 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 - **Budgets:** CPU1 flash 138 KB (0x08000000–0x080227FF; BLE stack `stm32wb1x_BLE_Stack_full_fw.bin`
   at 0x08022800), RAM 12 KB. Report the size line (`text data bss`) after builds.
 - **Host tests:** `make -C firmware/tests SAN=` (MinGW; drop `SAN=` on Linux/macOS for sanitizers).
+  Desktop: WinLibs GCC 16.2 (winget `BrechtSanders.WinLibs.POSIX.UCRT`, user install) in
+  `%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64in`;
+  put it on PATH and use `mingw32-make` instead of `make`.
 
 ## Status (update as things change)
 
 - No board yet. All firmware is written but **not run on hardware**.
 - Debug builds clean with the BLE glue (2026-12-07: 0 errors, 0 warnings; text 87236, data 2409,
   bss 5043).
-- **Next:** run the host tests (recent changes: odometer flags/version 2, pulse-meter buffers,
-  spiflash busy handling, fault log). The desktop has no host gcc/make yet; install MinGW first.
+- Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
 - To do in CubeIDE/CubeMX: create the `BRINGUP` build configuration (`firmware/bringup/README.md`;
   make sure `app/ble` is not excluded); remove the P2P Server service; check `CFG_USE_SMPS`.
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
