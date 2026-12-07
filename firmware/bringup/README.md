@@ -38,14 +38,17 @@ Order at start-up: checks 1-8 run in `bringup_board_start()` before `MX_APPE_Ini
 once the main loop runs the ST sequencer, so check 9 is finished by `bringup_board_poll()`: it waits up to 5 s for
 advertising, then prints the RESULT line and starts the live monitor.
 
-### Create the BRINGUP build configuration (once, in CubeIDE)
+### The BRINGUP_DEBUG build configuration
 
-1. **Project → Build Configurations → Manage… → New…**: name `BRINGUP`, copy settings from `Debug`.
-2. **Project → Properties → C/C++ Build → Settings**, configuration `BRINGUP`: **MCU GCC Compiler →
-   Preprocessor → Define symbols (-D)** → add `BRINGUP`.
-3. Select `BRINGUP` (hammer drop-down) and build. Flash the `.elf` from `BRINGUP/` over SWD.
+The CubeIDE project has a `BRINGUP_DEBUG` configuration (created 2026-12-07, stored in `.cproject`): a copy of
+`Debug` with `BRINGUP` added to **MCU GCC Compiler → Preprocessor → Define symbols (-D)**. Select it in the
+hammer drop-down and build, then flash `BRINGUP_DEBUG/cb750_brain.elf` over SWD. The output folder is ignored
+by git.
 
-The `BRINGUP/` output folder is ignored by git.
+Don't name the configuration `BRINGUP`: its output folder would differ only in case from the linked source
+folder `bringup`, and Eclipse refuses to create it ("A resource exists with a different case").
+
+Headless: `-build cb750_brain/BRINGUP_DEBUG` (see the build command in the top-level `CLAUDE.md`).
 
 ## Safe on a used board
 

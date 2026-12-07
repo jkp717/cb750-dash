@@ -11,7 +11,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 | `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `ble_glue.c`, `bringup_hw_stm32.c`; hooks in the `USER CODE` blocks of `main.c`, `rtc.c` and `STM32_WPAN/App/app_ble.c`. |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
-| `bringup/` | Bring-up firmware for a new board (separate `BRINGUP` build): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
+| `bringup/` | Bring-up firmware for a new board (separate `BRINGUP_DEBUG` build configuration, symbol `BRINGUP`): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
 | `tests/` | Host unit tests with a fake port (emulated FRAM). `make -C tests` (add `SAN=` on MinGW). |
 
 ## Modules (app/)
@@ -43,7 +43,6 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 - Test `port_stm32.c`, `app_main.c`, `bringup_hw_stm32.c` and `ble_glue.c` (in `cb750_brain/Core/Src`) on a
   board (written; not yet run). First iPhone test: pairs with a plain Pair prompt, ANCS alerts reach the gauge,
   the clock is set, a forgotten pairing can pair again.
-- Create the `BRINGUP` build configuration in CubeIDE (`bringup/README.md`).
 - BLE leftovers:
   - Per-board BLE root keys (IR/ER): generate them from the RNG at first boot, keep them in FRAM and pass them
     to the stack at init. The CubeMX defaults are public and identical on every board. Low risk meanwhile:

@@ -28,7 +28,7 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 | `firmware/README.md` | Firmware layout, module list, not-done list, placeholders |
 | `firmware/cb750_brain/` | STM32CubeIDE project (`cb750_brain.ioc`) |
 | `firmware/app/` | Hand-written modules (drivers, inputs, storage, logic, BLE, CAN) |
-| `firmware/bringup/` | Bring-up firmware (`BRINGUP` build) and `CHECKLIST.md` |
+| `firmware/bringup/` | Bring-up firmware (`BRINGUP_DEBUG` configuration, symbol `BRINGUP`) and `CHECKLIST.md` |
 | `firmware/tests/` | Host unit tests with a fake port |
 | `firmware/docs/` | `can_protocol.md`, `cubemx_checklist.md` |
 
@@ -53,8 +53,8 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 - Debug builds clean with the BLE glue (2026-12-07: 0 errors, 0 warnings; text 87236, data 2409,
   bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
-- To do in CubeIDE/CubeMX: create the `BRINGUP` build configuration (`firmware/bringup/README.md`;
-  make sure `app/ble` is not excluded); remove the P2P Server service; check `CFG_USE_SMPS`.
+- `BRINGUP_DEBUG` configuration builds clean (2026-12-07: text 79788, data 2409, bss 5811).
+- To do in CubeIDE/CubeMX: remove the P2P Server service; check `CFG_USE_SMPS`.
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
 - Open decisions: OTA/phone-app approach; harness connector type (sealed Deutsch DTM vs. unsealed
   2.8 mm); AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.
