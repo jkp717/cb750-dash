@@ -58,8 +58,11 @@ Then, on the Clock Configuration tab:
 - [ ] SYSCLK = PLL from HSE → **64 MHz**. HCLK1/APB1/APB2 = 64 MHz. HCLK2 (CPU2) = 32 MHz. HCLK4/HCLKS = 32 MHz.
   (If CubeMX insists on something else for BLE, use that and note SYSCLK for the SPI/TIM math below.)
 - [ ] RTC clock = LSE. RF wakeup clock = LSE. SMPS clock = HSE.
-- [ ] **SMPS: enabled** (module SMPS is fixed at 4 MHz, always on — the only supported configuration). In the
-  generated `app_conf.h`, check `CFG_USE_SMPS` = 1.
+- [x] **SMPS: enabled** (DS14096 §3.1: the module's SMPS components are fixed at 4 MHz, always ON, "the only
+  available configuration"; ST's own B-WB1M-WPAN1 examples leave it at 0, don't copy them). Set in
+  STM32_WPAN → Configuration → Generic parameters → **CFG_USE_SMPS = Enabled**; the generated `app_conf.h`
+  then has `CFG_USE_SMPS` = 1 (done 2026-12-07). The generated `Init_Smps()` sets 1.4 V, which caps RF output at
+  +3.7 dBm (we use −0.15 dBm).
 - [ ] VBAT: no backup supply (tied to 3V3). Leave defaults.
 
 ## 3. Debug / system
@@ -154,6 +157,7 @@ There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as 
 
 - [ ] Enable STM32_WPAN → BLE. CubeMX will ask for HSEM, IPCC, RF and RTC (section 9) and adds the sequencer (`UTIL_SEQ`).
 - [ ] BLE application type: **P2P Server** (or the custom template) — it gets advertising/bonding working first.
+  (Removing P2P later: see the BLE leftovers in `firmware/README.md`; disabling it alone deletes `app_ble.c`.)
   ANCS and CTS are GATT **client** code that will be written by hand afterwards.
 - [ ] Device name: set both **LOCAL_NAME** (advertised name) and **GAP Device Name** to `CB750`.
 - [ ] Pairing parameters:

@@ -47,10 +47,12 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
   - Per-board BLE root keys (IR/ER): generate them from the RNG at first boot, keep them in FRAM and pass them
     to the stack at init. The CubeMX defaults are public and identical on every board. Low risk meanwhile:
     privacy is off and LE Secure Connections doesn't derive the link key from ER.
-  - The generated P2P Server service is still registered (harmless, but a phone can see it). Remove it in
-    CubeMX (STM32_WPAN → BLE Applications and Services) when convenient.
-  - `CFG_USE_SMPS` is 0 in the generated `app_conf.h`; `docs/cubemx_checklist.md` says the module's SMPS should be
-    enabled (1). Check the CubeMX SMPS setting against the WB1MMC datasheet.
+  - The generated P2P Server demo service is still registered (harmless: its handlers are empty stubs, but a
+    phone can see it). **Decided 2026-12-07:** keep it until the brain gets a service of its own (e.g. the OTA
+    service), then remove it in CubeMX by switching to **Custom Template** with that service.
+    **Don't** just set Custom P2P Server = Disabled: with no other service CubeMX deletes `app_ble.c` and all
+    its USER CODE. Custom Template with zero services doesn't compile either (empty enum in `custom_stm.h`,
+    and its pairing `case`s duplicate ours in `BLUE_EVT`; move ours out when switching).
 - MCP2518FD ECC interrupt: check in DS20006027B whether ECCIF also needs SECIE/DEDIE (ECCCON bits 1-2).
   `mcp_init` sets only ECCEN; if the enables are needed, write 0x07 (TODO in `mcp2518fd.c`).
 - Bootloader / OTA.

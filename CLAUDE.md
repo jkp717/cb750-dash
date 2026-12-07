@@ -50,11 +50,12 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 ## Status (update as things change)
 
 - No board yet. All firmware is written but **not run on hardware**.
-- Debug builds clean with the BLE glue (2026-12-07: 0 errors, 0 warnings; text 87236, data 2409,
-  bss 5043).
+- Debug builds clean with the BLE glue and SMPS on (2026-12-07: 0 errors, 0 warnings; text 87432,
+  data 2409, bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
-- `Debug_Bringup` configuration builds clean (2026-12-07: text 79788, data 2409, bss 5811).
-- To do in CubeIDE/CubeMX: remove the P2P Server service; check `CFG_USE_SMPS`.
+- `Debug_Bringup` configuration builds clean (2026-12-07: text 79984, data 2409, bss 5811).
+- P2P Server demo service stays until the brain has its own GATT service (see `firmware/README.md`, BLE
+  leftovers: disabling it alone in CubeMX deletes `app_ble.c`).
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
 - Open decisions: OTA/phone-app approach; harness connector type (sealed Deutsch DTM vs. unsealed
   2.8 mm); AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.
