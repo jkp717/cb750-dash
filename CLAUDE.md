@@ -36,9 +36,10 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 
 - **Desktop:** STM32CubeIDE (GCC 14.3), working copy `C:\dev\cb750-dash`. The laptop has no toolchain.
 - **Firmware:** build `cb750_brain` Debug in CubeIDE. Headless (close the GUI workspace first, or use a
-  separate `-data` folder; check the install path):
+  separate `-data` folder). CubeIDE 2.3.0 is installed in `F:\ST\STM32CubeIDE_1.10.1\STM32CubeIDE\` (the
+  folder name is wrong, the version is 2.3.0):
   ```
-  stm32cubeidec.exe --launcher.suppressErrors -nosplash -application org.eclipse.cdt.managedbuilder.core.headlessbuild -data C:\dev\cubeide-ws -import C:\dev\cb750-dash\firmware\cb750_brain -build cb750_brain/Debug
+  F:\ST\STM32CubeIDE_1.10.1\STM32CubeIDE\stm32cubeidec.exe --launcher.suppressErrors -nosplash -application org.eclipse.cdt.managedbuilder.core.headlessbuild -data C:\dev\cubeide-ws -import C:\dev\cb750-dash\firmware\cb750_brain -build cb750_brain/Debug
   ```
 - **Budgets:** CPU1 flash 138 KB (0x08000000–0x080227FF; BLE stack `stm32wb1x_BLE_Stack_full_fw.bin`
   at 0x08022800), RAM 12 KB. Report the size line (`text data bss`) after builds.
@@ -47,9 +48,10 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 ## Status (update as things change)
 
 - No board yet. All firmware is written but **not run on hardware**.
-- **Next:** build Debug with the BLE glue (`ble_glue.c`, `app_ble.c` USER CODE) and fix errors;
-  run the host tests (recent changes: odometer flags/version 2, pulse-meter buffers, spiflash busy
-  handling, fault log — not compiled yet).
+- Debug builds clean with the BLE glue (2026-12-07: 0 errors, 0 warnings; text 87236, data 2409,
+  bss 5043).
+- **Next:** run the host tests (recent changes: odometer flags/version 2, pulse-meter buffers,
+  spiflash busy handling, fault log). The desktop has no host gcc/make yet; install MinGW first.
 - To do in CubeIDE/CubeMX: create the `BRINGUP` build configuration (`firmware/bringup/README.md`;
   make sure `app/ble` is not excluded); remove the P2P Server service; check `CFG_USE_SMPS`.
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
