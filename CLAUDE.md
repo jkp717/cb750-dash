@@ -36,10 +36,9 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 
 - **Desktop:** STM32CubeIDE (GCC 14.3), working copy `C:\dev\cb750-dash`. The laptop has no toolchain.
 - **Firmware:** build `cb750_brain` Debug in CubeIDE. Headless (close the GUI workspace first, or use a
-  separate `-data` folder). CubeIDE 2.3.0 is installed in `F:\ST\STM32CubeIDE_1.10.1\STM32CubeIDE\` (the
-  folder name is wrong, the version is 2.3.0):
+  separate `-data` folder). CubeIDE 2.3.0 is installed in `F:\ST\STM32CubeIDE\STM32CubeIDE_2.3.0\STM32CubeIDE\`:
   ```
-  F:\ST\STM32CubeIDE_1.10.1\STM32CubeIDE\stm32cubeidec.exe --launcher.suppressErrors -nosplash -application org.eclipse.cdt.managedbuilder.core.headlessbuild -data C:\dev\cubeide-ws -import C:\dev\cb750-dash\firmware\cb750_brain -build cb750_brain/Debug
+  F:\ST\STM32CubeIDE\STM32CubeIDE_2.3.0\STM32CubeIDE\stm32cubeidec.exe --launcher.suppressErrors -nosplash -application org.eclipse.cdt.managedbuilder.core.headlessbuild -data C:\dev\cubeide-ws -import C:\dev\cb750-dash\firmware\cb750_brain -build cb750_brain/Debug
   ```
 - **Budgets:** CPU1 flash 138 KB (0x08000000–0x080227FF; BLE stack `stm32wb1x_BLE_Stack_full_fw.bin`
   at 0x08022800), RAM 12 KB. Report the size line (`text data bss`) after builds.
