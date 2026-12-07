@@ -47,7 +47,7 @@ Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9
 ## 4. Flash the bring-up firmware and read the report
 
 - [ ] Wire the USB-serial adapter: its RX to **TP5** and its GND to TP4. Terminal at **115200 8N1**.
-- [ ] Build the `BRINGUP_DEBUG` configuration (see `README.md` in this folder) and flash it over SWD.
+- [ ] Build the `Debug_Bringup` configuration (see `README.md` in this folder) and flash it over SWD.
 - [ ] Reset. Checks 1-8 print at once; check 9 (BLE) and the RESULT line follow within a few seconds, then the live monitor starts.
 
 Example report:

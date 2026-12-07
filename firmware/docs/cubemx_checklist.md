@@ -194,6 +194,6 @@ If it differs, update `FLASH LENGTH` in `cb750_brain/STM32WB1MMCHX_FLASH.ld`.
 
 - [ ] Generate code, build once (blank app must compile).
 - [ ] Commit the `.ioc`, `Core/`, `Drivers/`, `STM32_WPAN/`, `Middlewares/`, `Utilities/`, linker script, and
-  `.project`/`.cproject`. Do not commit `Debug/`, `Release/`, `BRINGUP_DEBUG/` or `.settings/` user files.
-- [x] `BRINGUP_DEBUG` build configuration (`firmware/bringup/README.md`), added 2026-12-07.
+  `.project`/`.cproject`. Do not commit `Debug/`, `Release/`, `Debug_Bringup/` or `.settings/` user files.
+- [x] `Debug_Bringup` build configuration (`firmware/bringup/README.md`), added 2026-12-07.
 - [ ] Push to GitHub.
