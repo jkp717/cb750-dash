@@ -624,6 +624,18 @@ static void test_spiflash_busy(void)
     CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 2100, 500) == APP_OK);
     CHECK(!r.waiting && g_flash[0] == 0xFF);
     CHECK(spiflash_retry(&r, APP_ERR_ARG, 2200, 500) == APP_ERR_ARG);
+
+    /* SPI failure on the status read: reported as the SPI error, not as busy, and passed straight
+     * through by the retry helper. spiflash_busy() still treats it as busy. */
+    g_flash[0] = 0xFF;
+    g_flash_fail_xfers = 1;
+    CHECK(spiflash_page_program_start(0, d, 4) == APP_ERR);
+    CHECK(g_flash[0] == 0xFF);
+    g_flash_fail_xfers = 1;
+    CHECK(spiflash_retry(&r, spiflash_sector_erase_start(0), 3000, 500) == APP_ERR && !r.waiting);
+    g_flash_fail_xfers = 1;
+    CHECK(spiflash_busy());
+    CHECK(!spiflash_busy());
 }
 
 static void test_mcp2518fd(void)

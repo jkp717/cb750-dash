@@ -19,6 +19,7 @@ void fake_mcp_reset(void);
 extern uint8_t g_flash[16u * 1024u * 1024u];
 extern long g_flash_bad_addr;
 extern bool g_flash_busy;
+extern int g_flash_fail_xfers;
 void fake_flash_reset(void);
 
 #endif

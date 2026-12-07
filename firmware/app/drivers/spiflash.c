@@ -12,7 +12,6 @@
 
 #define SR1_BUSY 0x01u
 
-
 static app_status_t cmd_only(uint8_t op)
 {
     port_spi_select(PORT_CS_FLASH);
@@ -70,14 +69,33 @@ app_status_t spiflash_read(uint32_t addr, void *buf, size_t len)
     return st;
 }
 
-bool spiflash_busy(void)
+static app_status_t read_sr1(uint8_t *sr)
 {
     uint8_t tx[2] = { OP_RDSR1, 0xFF };
-    uint8_t rx[2];
+    uint8_t rx[2] = { 0, 0 };
     port_spi_select(PORT_CS_FLASH);
     app_status_t st = port_spi_xfer(tx, rx, 2);
     port_spi_deselect(PORT_CS_FLASH);
-    return (st != APP_OK) || (rx[1] & SR1_BUSY);
+    *sr = rx[1];
+    return st;
+}
+
+/* For the start calls: APP_OK if idle, APP_ERR_BUSY if busy, or the SPI error if the read failed. */
+static app_status_t check_idle(void)
+{
+    uint8_t sr;
+    app_status_t st = read_sr1(&sr);
+    if (st != APP_OK) {
+        return st;
+    }
+    return (sr & SR1_BUSY) ? APP_ERR_BUSY : APP_OK;
+}
+
+bool spiflash_busy(void)
+{
+    uint8_t sr;
+    /* A failed read counts as busy, so wait loops time out instead of carrying on. */
+    return read_sr1(&sr) != APP_OK || (sr & SR1_BUSY) != 0u;
 }
 
 app_status_t spiflash_wait_ready(uint32_t timeout_ms)
@@ -97,10 +115,11 @@ app_status_t spiflash_page_program_start(uint32_t addr, const void *buf, size_t 
         (addr % SPIFLASH_PAGE_BYTES) + len > SPIFLASH_PAGE_BYTES) {
         return APP_ERR_ARG;
     }
-    if (spiflash_busy()) {
-        return APP_ERR_BUSY; /* the chip would ignore the command */
+    app_status_t st = check_idle(); /* a busy chip would ignore the command */
+    if (st != APP_OK) {
+        return st;
     }
-    app_status_t st = cmd_only(OP_WREN);
+    st = cmd_only(OP_WREN);
     if (st != APP_OK) {
         return st;
     }
@@ -118,10 +137,11 @@ static app_status_t erase_start(uint8_t op, uint32_t addr, uint32_t align)
     if (addr >= SPIFLASH_SIZE_BYTES || (addr % align) != 0) {
         return APP_ERR_ARG;
     }
-    if (spiflash_busy()) {
-        return APP_ERR_BUSY; /* the chip would ignore the command */
+    app_status_t st = check_idle(); /* a busy chip would ignore the command */
+    if (st != APP_OK) {
+        return st;
     }
-    app_status_t st = cmd_only(OP_WREN);
+    st = cmd_only(OP_WREN);
     if (st != APP_OK) {
         return st;
     }

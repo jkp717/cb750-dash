@@ -155,16 +155,19 @@ static uint8_t mcp_byte(uint8_t in)
 /*
  * W25Q128JV: JEDEC ID, release power-down, WREN, RDSR1 (busy while g_flash_busy), READ, PAGE PROGRAM (AND, wraps
  * in the page), 4K and 64K erase. g_flash_bad_addr >= 0 makes that byte always read 0x00 (a bad cell).
+ * g_flash_fail_xfers > 0 makes the next N flash transfers fail.
  */
 uint8_t g_flash[16u * 1024u * 1024u];
 long g_flash_bad_addr = -1;
 bool g_flash_busy;
+int g_flash_fail_xfers;
 
 void fake_flash_reset(void)
 {
     memset(g_flash, 0xFF, sizeof g_flash);
     g_flash_bad_addr = -1;
     g_flash_busy = false;
+    g_flash_fail_xfers = 0;
     s_fwel = 0;
 }
 
@@ -204,6 +207,10 @@ app_status_t port_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
 {
     if (s_cs == PORT_CS_FRAM && g_fram_fail_reads > 0) {
         g_fram_fail_reads--;
+        return APP_ERR;
+    }
+    if (s_cs == PORT_CS_FLASH && g_flash_fail_xfers > 0) {
+        g_flash_fail_xfers--;
         return APP_ERR;
     }
     for (size_t i = 0; i < len; i++) {
