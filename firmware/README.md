@@ -53,8 +53,6 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
     **Don't** just set Custom P2P Server = Disabled: with no other service CubeMX deletes `app_ble.c` and all
     its USER CODE. Custom Template with zero services doesn't compile either (empty enum in `custom_stm.h`,
     and its pairing `case`s duplicate ours in `BLUE_EVT`; move ours out when switching).
-- MCP2518FD ECC interrupt: check in DS20006027B whether ECCIF also needs SECIE/DEDIE (ECCCON bits 1-2).
-  `mcp_init` sets only ECCEN; if the enables are needed, write 0x07 (TODO in `mcp2518fd.c`).
 - Bootloader / OTA.
   - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
     uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool

@@ -32,6 +32,11 @@
 #define REG_ECCSTAT  0xE10u
 #define REG_DEVID    0xE14u
 
+/* ECCCON (DS20006027B Register 3-4) */
+#define ECCCON_ECCEN (1u << 0)
+#define ECCCON_SECIE (1u << 1)
+#define ECCCON_DEDIE (1u << 2)
+
 #define RAM_START    0x400u
 #define RAM_SIZE     2048u
 
@@ -295,9 +300,11 @@ static app_status_t init_common(uint8_t final_mode)
 
     /*
      * ECC on, then write the whole RAM once so reads never hit uninitialised ECC words.
-     * TODO: check DS20006027B - ECCIF may also need SECIE/DEDIE (ECCCON bits 1-2) set; if so, write 0x07.
+     * SECIE/DEDIE are needed too: ECCIF combines the enabled ECCSTAT flags
+     * (DS20005678E sections 10.3, 10.5.8 and Figure 10-1), so with ECCEN alone it never sets.
      */
-    if ((st = mcp_write32(REG_ECCCON, 0x01u)) != APP_OK || (st = ram_init()) != APP_OK) {
+    if ((st = mcp_write32(REG_ECCCON, ECCCON_ECCEN | ECCCON_SECIE | ECCCON_DEDIE)) != APP_OK ||
+        (st = ram_init()) != APP_OK) {
         return st;
     }
 
@@ -505,7 +512,7 @@ app_status_t mcp_service(mcp_status_t *s)
         }
     }
     if (v & INT_ECCIF) {
-        write8(REG_ECCSTAT, 0x00u);
+        write8(REG_ECCSTAT, 0x00u); /* SECIF/DEDIF are HS/C; clearing them clears ECCIF (read-only) */
         s->ecc_errors++;
     }
     if (v & INT_SERRIF) {

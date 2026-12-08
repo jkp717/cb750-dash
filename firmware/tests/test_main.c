@@ -662,7 +662,7 @@ static void test_mcp2518fd(void)
     CHECK(g_mcp[0x1D0] == 0x82 && mem32(0x1F0) == 0x120 && mem32(0x1F4) == 0x400007E0u);
     CHECK(g_mcp[0x1D1] == 0x83 && mem32(0x1F8) == 0x142 && mem32(0x1FC) == 0x400007FFu);
     CHECK(g_mcp[0xE04] == 0x40 && g_mcp[0xE05] == 0x00 && g_mcp[0xE07] == 0x03);
-    CHECK(mem32(0xE0C) == 1);                         /* ECC on */
+    CHECK(mem32(0xE0C) == 7);                         /* ECC on, SEC + DED interrupts */
     CHECK(mem32(0x01C) == 0xB9020000u);               /* IE: IVM CERR SERR RXOV ECC RX */
 
     /* Oscillator never ready -> timeout. */
