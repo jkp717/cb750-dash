@@ -75,6 +75,25 @@ sensor), RPM readout, speed. Other pages per HANDOFF section 10.
 **Hardware consequences (to carry into the schematic)**
 - 5 V rail sized for the LEDs: 51 RGB LEDs at full white is ~1.8 A; firmware caps brightness and dims from the
   ambient light sensor, but plan a ~2 A 5 V supply (the brain's LMR36006 is only 0.6 A).
+- **Firmware caps the LED chain at ~1 A at 5 V** (total of all channels), so the gauge's worst-case draw is a known
+  number for the fuse budget below.
+
+## Power budget on the J2 feed (2026-12-08)
+
+The gauge's 12 V comes from the brain over J2 through **F3, 3 A slow-blow** (NANO2, soldered), tapped from ignition
+before the brain's PTC. Plan on ≤ ~2.2 A continuous (~75 % derating).
+
+| Load (at 12 V, ~90 % efficient 5 V supply) | Worst case | Typical |
+|---|---|---|
+| LED chain, capped at 1 A at 5 V | ~0.45 A | ~0.1–0.3 A |
+| Display backlight (120 mA at 12 V via boost) | ~0.15 A | ~0.15 A |
+| MCU, display logic, CAN, sensor | ~0.05 A | ~0.05 A |
+| **Gauge electronics** | **~0.65 A** | **~0.3–0.5 A** |
+| Bar-end lights: **LED** (decided 2026-12-08), 2× BTS7200 | typ. 0.1–0.3 A each running, up to ~0.5 A each turn | |
+
+LED bar-ends fit within F3 = 3 A with margin. Still measure the chosen bar-ends' running and turn current to confirm
+(HANDOFF open item 4). If more is ever needed, the NANO2 comes in 4 A / 5 A drop-in values and the 20 AWG J2 wiring
+is fine at 4 A.
 - LED data from the U599 by SPI or timer + DMA, through the 5 V buffer above.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
 - Ring board outer diameter ≳ 84 mm. Depends on the housing's inner diameter.

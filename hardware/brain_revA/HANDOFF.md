@@ -253,7 +253,8 @@ The Docs design spec was written before the hardware was finished. Where it disa
 1. Choose the inline harness connector (candidate: Molex MX150 16-way, 33472-1601 / 33482-1601). Check stock, confirm 22 AWG.
 2. Update the BOM Sheets artifact (out of date: F3, J3, D3, immobilizer removal, TP6/TP7/C25/C26 deleted, supplier swaps).
 3. Bench-test the Hall speed sensor at 5 V.
-4. Measure bar-end light current; set the F3 rating.
+4. Measure bar-end light current; set the F3 rating. (2026-12-08: bar-ends will be **LED**; budget in
+   `../gauge/README.md` shows 3 A should hold. Confirm by measurement.)
 5. Gauge board: confirm 24-bit LTDC on the U599 LQFP-100, choose the bar-end connector, then schematic and PCB.
 6. Firmware: assign CAN IDs and frame layouts; decide CAN-FD data rate; check the WB15 BLE stack size vs. app/bootloader budget.
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
