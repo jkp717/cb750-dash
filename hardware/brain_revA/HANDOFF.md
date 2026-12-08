@@ -25,7 +25,7 @@
 
 - **Bike:** 1982 Honda CB750K (DOHC) cafe racer. Carburetted now; an EFI conversion (rusEFI or Speeduino) is planned and may later join the CAN bus.
 - **Brain board (this project):** in a Hammond 1455D801 aluminium tube under the tank / tail area. It reads every bike input, does the warning logic, stores odometer and settings in FRAM, talks BLE to the rider's iPhone (ANCS alerts, clock), and stages OTA firmware for both boards.
-- **Gauge board (later):** 3" round gauge in the cockpit. 480×480 round display, warning LEDs, ambient light sensor, 2-button handlebar pod. It only receives CAN data and draws it. It also drives the bar-end lights (2× BTS7200-2EPA), mirroring the turn-signal state the brain sends.
+- **Gauge board (later):** Round gauge in the cockpit, ≤ 3.7" (94 mm) outside diameter. 480×480 round display, warning LEDs, ambient light sensor, 2-button handlebar pod. It only receives CAN data and draws it. It also drives the bar-end lights (2× BTS7200-2EPA), mirroring the turn-signal state the brain sends.
 - **Link:** one 4-wire cable (J2): fused 12 V, GND, CANH, CANL. CAN-FD controller, 500 kbps nominal. The brain is one terminated end of the bus.
 
 ## 3. Key decisions
@@ -45,6 +45,7 @@
 | Supplier swaps (2026-12-04) | BAT54S → onsemi SBAT54SLT1G; F2 → Bel 0ZCK0010AF2G; U12 → Nexperia 74LVC14APW,118 | All drop-in; schematic MPNs updated. |
 | Gauge MCU (later) | STM32U599VJT6 (LQFP-100), built-in FDCAN, LTDC + NeoChrom GPU, TouchGFX | Confirm full 24-bit RGB on LQFP-100 in CubeMX (fallback 18-bit). |
 | Display (later) | DLC DLC-T2.8CHR#1: 2.8" round IPS, 480×480, 1000 nits, 24-bit RGB, ST7701S driver set up over 3-wire SPI, 40-pin 0.5 mm FPC | FPC connector: Hirose FH12-40S-0.5SH(55) (or FH12A top-contact). Backlight 2×4 LEDs, 120 mA at about 12 V, TPS61169 boost from 5 V. |
+| Gauge housing (later) | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge (decided 2026-12-08) | Rectangular/square panels behind a round window were considered and rejected: in this housing they show at most a ~55 mm circle vs ~71 mm for the round panel. Measure the current gauge's inner diameter and usable depth before the mechanical design. |
 
 ---
 
