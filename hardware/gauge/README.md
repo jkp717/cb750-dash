@@ -9,7 +9,8 @@ Not designed yet. This file collects the decisions and open questions as the gau
 |---|---|---|
 | Housing | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge | 2026-12-08 |
 | Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
-| Face LEDs | **RPM LED bar + 6 separate indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
+| Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
+| LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
 
 ## Face LED ring (working plan, 2026-12-08)
 
@@ -28,7 +29,7 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
 - RPM scale (×1000) printed or engraved on the bezel next to the bar.
 - Fed by SPEED_RPM (0x101, 50 Hz); smooth by interpolating between frames if needed.
 
-**Indicator LEDs (6, separate from the RPM bar)**
+**Indicator LEDs (6, physically separate from the RPM bar)**
 - In the bottom gap between the ends of the RPM bar and the chin, 3 per side, divider on the bezel at ±126°:
 
   | Side | ~Angle | LED | Colour |
@@ -40,24 +41,48 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
   | Right | +143° | High beam | Blue |
   | Right | +152° | Oil temperature | Amber |
 
-- **Single-colour LEDs on their own MCU GPIOs**, not on the addressable chain, so a chain fault can't hide a warning.
+- Addressable RGB LEDs, **first in the same chain as the RPM bar** (see "Ring board" below). Colours above are set in
+  firmware.
 - Labels engraved on the bezel.
-- Everything else (battery, phone, clock not synced, gauge/brain faults, maintenance) is shown **on screen**.
+- Every indicator is **also shown on screen**, so a chain fault or a screen fault alone never hides a warning.
+- Everything else (battery, phone, clock not synced, gauge/brain faults, maintenance) is shown **on screen** only.
+
+## Ring board (decided 2026-12-08)
+
+- **C-shaped PCB**, open at 6 o'clock (panel chin and FPC pass through the gap), mounted in front of the main board at
+  about the display's front plane, so the LEDs sit next to the glass. Keeps both boards single-sided (hand reflow).
+  Ring width ~4–6 mm, wider where it hides under the bezel lip.
+- **One addressable chain, 51 LEDs:** the 6 indicators first (nearest the MCU), then the 45 RPM LEDs. A failed RPM LED
+  can't affect the indicators; only a fault in the data line or one of the first six LEDs can, and the screen mirrors
+  every indicator for that case.
+  - Chain order: TBD at layout (e.g. left group then right group, then the RPM bar from one end).
+  - Update time ~51 × 24 bit × 1.25 µs + reset ≈ 2 ms: far faster than the 50 Hz RPM data.
+  - Optional: route the last LED's DOUT back to the main board to detect a broken chain ("LED fault" on screen).
+    Costs one wire; decide at schematic.
+- **Ambient light sensor (VEML7700) on the ring board**, facing forward through a window in the bezel. Drives backlight
+  and LED dimming.
+- **Interconnect:** 5 V, GND, LED data, I²C SDA, I²C SCL, and 3.3 V for the sensor (or a tiny LDO on the ring board
+  instead of the 3.3 V wire) → **5–6 conductors**, soldered pins or wires at both ends (no plug-in connector; vibration).
+- Main board side: 3.3 V → 5 V buffer for the LED data line (e.g. 74AHCT1G125); WS2812-class inputs need ≥ 0.7 × VDD.
+- Idle current: each addressable LED draws ~0.5–1 mA when off → ~50 mA total, fine on ignition power.
+- Daylight check: one colour channel of a 2 mm RGB LED is dimmer than a dedicated single-colour LED. Bench-test the
+  chosen part in sunlight behind the diffuser; if too dim, use a larger addressable package for the 6 indicators
+  (e.g. 3.5 mm) if the ring width allows.
 
 **Screen in this layout:** large calculated gear in the centre (RPM ÷ speed against the gear ratios; the bike has no gear
 sensor), RPM readout, speed. Other pages per HANDOFF section 10.
 
 **Hardware consequences (to carry into the schematic)**
-- 5 V rail sized for the LED bar: 45 RGB LEDs at full white is ~1.5 A; firmware caps brightness and dims from the
+- 5 V rail sized for the LEDs: 51 RGB LEDs at full white is ~1.8 A; firmware caps brightness and dims from the
   ambient light sensor, but plan a ~2 A 5 V supply (the brain's LMR36006 is only 0.6 A).
-- LED data from the U599 by SPI or timer + DMA; level-shift to 5 V if the LEDs need it.
+- LED data from the U599 by SPI or timer + DMA, through the 5 V buffer above.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
-- Board must reach the LED radius: diameter ≳ 84 mm. Depends on the housing's inner diameter.
+- Ring board outer diameter ≳ 84 mm. Depends on the housing's inner diameter.
 
 ## Proposed, not yet decided
 
 - **One board** (round, ~80–84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a
-  connector on the rear; ring LEDs on the front annulus. Two boards only if the front ring proves too narrow.
+  connector on the rear. With the ring board decided, the main board no longer has to reach the LED radius.
 - **Input protection:** the gauge 12 V comes from the brain's F3 tap **before** the brain's ideal diode, so it has fuse
   + TVS (D3) only. Gauge needs its own reverse-polarity protection (LM74700 + FET as on the brain), a small local TVS,
   pi filter and bulk cap; all parts on the raw input rated for ~40 V.
@@ -68,5 +93,6 @@ sensor), RPM readout, speed. Other pages per HANDOFF section 10.
    ring width.
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. Check the two unclear dimensions on the display drawing (FPC 55 mm reference point, 6.75 mm).
-4. LED part choice (2020 vs 1515, 5 V vs 3.3 V data), stock at Mouser.
-5. U599 LQFP-100: confirm 24-bit LTDC in CubeMX (else 18-bit, COLMOD 0x66).
+4. LED part choice (2020 vs 1515; larger package for the indicators?), stock at Mouser.
+5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
+6. U599 LQFP-100: confirm 24-bit LTDC in CubeMX (else 18-bit, COLMOD 0x66).
