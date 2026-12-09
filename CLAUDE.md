@@ -1,7 +1,7 @@
 # CLAUDE.md — cb750-dash
 
 Custom gauge system for a Honda CB750K: a **brain** board (STM32WB1MMC = STM32WB15 module, BLE) under
-the bike reads the bike's signals and sends them over CAN to a **gauge** (not designed yet). The brain
+the bike reads the bike's signals and sends them over CAN to a **gauge** (schematic in progress). The brain
 also talks to an iPhone (ANCS notifications, CTS clock).
 
 ## Rules
@@ -25,8 +25,7 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 |---|---|
 | `hardware/brain_revA/HANDOFF.md` | Design decisions, MCU pin map (section 7), input behaviour (section 9), open items |
 | `hardware/brain_revA/WIRING.md` | J1 bike harness / J2 gauge wiring, grounding |
-| `hardware/gauge/` | Gauge board notes. `README.md`: decisions, LED ring plan, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/`: MCU pin check, schematic generator |
-| `hardware/gauge_revA/` | Gauge board KiCad project (draft; power sheet drawn) |
+| `hardware/gauge_revA/` | Gauge board Rev A: KiCad project (draft; power sheet drawn). `README.md`: decisions, LED ring plan, schematic notes, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/`: MCU pin check, schematic generator |
 | `firmware/README.md` | Firmware layout, module list, not-done list, placeholders |
 | `firmware/cb750_brain/` | STM32CubeIDE project (`cb750_brain.ioc`) |
 | `firmware/app/` | Hand-written modules (drivers, inputs, storage, logic, BLE, CAN) |

@@ -44,7 +44,7 @@
 | Wiring | No board connectors. J1 = 14-wire 22 AWG pigtail soldered to pads (cable-tie slots) to a sealed inline connector. J2 = 4 wires 20 AWG. | Headers are too tall for the enclosure. |
 | Supplier swaps (2026-12-04) | BAT54S → onsemi SBAT54SLT1G; F2 → Bel 0ZCK0010AF2G; U12 → Nexperia 74LVC14APW,118 | All drop-in; schematic MPNs updated. |
 | Gauge MCU (later) | STM32U599VJT6 (LQFP-100), built-in FDCAN, LTDC + NeoChrom GPU, TouchGFX | Confirm full 24-bit RGB on LQFP-100 in CubeMX (fallback 18-bit). |
-| Display (later) | DLC DLC-T2.8CHR#1 (full reference: `hardware/gauge/display_DLC-T2.8CHR1.md`): 2.8" round IPS, 480×480, 1000 nits, 24-bit RGB, ST7701S driver set up over 3-wire SPI, 40-pin 0.5 mm FPC | FPC connector: Hirose FH12-40S-0.5SH(55) (or FH12A top-contact). Backlight 2×4 LEDs, 120 mA at about 12 V, TPS61169 boost from 5 V. |
+| Display (later) | DLC DLC-T2.8CHR#1 (full reference: `hardware/gauge_revA/display_DLC-T2.8CHR1.md`): 2.8" round IPS, 480×480, 1000 nits, 24-bit RGB, ST7701S driver set up over 3-wire SPI, 40-pin 0.5 mm FPC | FPC connector: Hirose FH12-40S-0.5SH(55) (or FH12A top-contact). Backlight 2×4 LEDs, 120 mA at about 12 V, TPS61169 boost from 5 V. |
 | Gauge housing (later) | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge (decided 2026-12-08) | Rectangular/square panels behind a round window were considered and rejected: in this housing they show at most a ~55 mm circle vs ~71 mm for the round panel. Measure the current gauge's inner diameter and usable depth before the mechanical design. |
 
 ---
@@ -254,7 +254,7 @@ The Docs design spec was written before the hardware was finished. Where it disa
 2. Update the BOM Sheets artifact (out of date: F3, J3, D3, immobilizer removal, TP6/TP7/C25/C26 deleted, supplier swaps).
 3. Bench-test the Hall speed sensor at 5 V.
 4. Measure bar-end light current; set the F3 rating. (2026-12-08: bar-ends will be **LED**; budget in
-   `../gauge/README.md` shows 3 A should hold. Confirm by measurement.)
+   `../gauge_revA/README.md` shows 3 A should hold. Confirm by measurement.)
 5. Gauge board: confirm 24-bit LTDC on the U599 LQFP-100, choose the bar-end connector, then schematic and PCB.
 6. Firmware: assign CAN IDs and frame layouts; decide CAN-FD data rate; check the WB15 BLE stack size vs. app/bootloader budget.
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.

@@ -1,6 +1,6 @@
 # Gauge board — working notes
 
-Not designed yet. This file collects the decisions and open questions as the gauge takes shape. Brain-side context:
+Schematic in progress (KiCad project in this folder). This file collects the decisions and open questions as the gauge takes shape. Brain-side context:
 `../brain_revA/HANDOFF.md` (section 3 for the gauge BOM-level choices, section 10 for gauge behaviour the brain supports).
 
 ## Part selection rules (hand hot-air assembly)
@@ -131,7 +131,7 @@ SWD, HSE, LSE and BOOT0 kept free.
 - I²C must be I2C1–I2C4.
 - Checks routing only, not clocks or I/O speed. Confirm in CubeMX once the gauge `.ioc` exists.
 
-## Schematic (KiCad project `../gauge_revA/`, draft)
+## Schematic (KiCad project in this folder, draft)
 
 Sheets: power (drawn 2026-12-09); MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link) to do.
 
@@ -147,7 +147,7 @@ Sheets: power (drawn 2026-12-09); MCU + flash, display + backlight, CAN, IO (bar
 - `+5V_LED` to the ring board through F1 (1.5 A hold PTC), so a ring-board short doesn't drop the main 5 V.
 - `VIN_SENSE` = VIN_RP × 22/122, as on the brain. `PG_5V` = buck power-good (pulled up to 5 V; TP5).
 
-**Before ordering:** check every MPN in `../gauge_revA/cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
+**Before ordering:** check every MPN in `cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
 session had no Mouser access), and the XAL6060-472 ratings.
 
 **Generator:** the draft sheets come from `tools/gen_gauge.py` (each pin gets a stub and a net label; ERC + `checknet.py`

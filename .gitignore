@@ -42,3 +42,6 @@ hardware/**/gerbers/
 # Third-party copyrighted files (public repo): kept local only, see hardware/*/datasheets.md
 hardware/**/datasheets/
 hardware/**/Enclousure_*.zip
+
+# Python
+__pycache__/

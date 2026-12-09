@@ -13,7 +13,7 @@
 		(comment 2 "Sheet 1")
 	)
 	(lib_symbols)
-	(text "Gauge board Rev A (draft). Decisions and open items: ../gauge/README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link)."
+	(text "Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link)."
 		(exclude_from_sim no)
 		(at 40 40 0)
 		(effects

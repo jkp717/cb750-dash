@@ -4,9 +4,9 @@ Style follows the brain board: symbols embedded in each sheet (lib "gauge:"), al
 nets shared between sheets, power symbols for GND/+5V/+3V3. Every pin gets a short wire stub ending in a label or
 power symbol, so the netlist is unambiguous and easy to check; tidy the drawing in KiCad afterwards.
 
-Usage: py -3.13 gen_gauge.py <brain_revA dir> <out dir>
+Usage: py -3.13 gen_gauge.py <brain_revA dir> <out dir>   (writes the intended netlist to %TEMP%/cb750_gauge_intended_nets.json for checknet.py)
 """
-import json, os, re, sys, uuid
+import json, os, re, sys, tempfile, uuid
 sys.path.insert(0, os.path.dirname(__file__))
 import sx
 
@@ -513,7 +513,7 @@ def root_sheet(subs):
 			)
 		)
 	)''')
-    notes = ('Gauge board Rev A (draft). Decisions and open items: ../gauge/README.md. Brain side: ../brain_revA/HANDOFF.md.\\n'
+    notes = ('Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\\n'
              'Net names are global between sheets (global labels); all symbol pins are passive, as on the brain.\\n'
              'Sheets still to draw: MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link).')
     out = f'''(kicad_sch
@@ -582,5 +582,5 @@ if __name__ == '__main__':
         '  (lib (name "custom")(type "KiCad")(uri "${KIPRJMOD}/custom.pretty")(options "")(descr "Gauge board custom footprints"))',
         ')', '']))
     shutil.copy(os.path.join(BRAIN, 'cb750_brain.kicad_dru'), os.path.join(OUT, PROJECT + '.kicad_dru'))
-    json.dump({f'{r}.{p}': n for (r, p), n in allnets.items()}, open(os.path.join(OUT, '..', 'intended_nets.json'), 'w'), indent=1)
+    json.dump({f'{r}.{p}': n for (r, p), n in allnets.items()}, open(os.path.join(tempfile.gettempdir(), 'cb750_gauge_intended_nets.json'), 'w'), indent=1)
     print('wrote', [s.fname for s in subs])
