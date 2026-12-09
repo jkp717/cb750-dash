@@ -71,6 +71,52 @@
 		)
 	)
 	(sheet
+		(at 260 100)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "45dc0b9f-b96e-5d7a-a912-f4143e3a08e2")
+		(property "Sheetname" "IO: bar-ends, buttons, ring board"
+			(at 260 99.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "io.kicad_sch"
+			(at 260 142.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_gauge"
+				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 110 100)
 		(size 34.29 41.91)
 		(exclude_from_sim no)
@@ -204,52 +250,6 @@
 			(project "cb750_gauge"
 				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
 					(page "5")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 260 100)
-		(size 34.29 41.91)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "45dc0b9f-b96e-5d7a-a912-f4143e3a08e2")
-		(property "Sheetname" "IO: bar-ends, buttons, ring board"
-			(at 260 99.2884 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "io.kicad_sch"
-			(at 260 142.495 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "cb750_gauge"
-				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
-					(page "6")
 				)
 			)
 		)
