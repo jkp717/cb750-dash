@@ -26,6 +26,7 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 | Bar-ends | **Running + turn, 3 wires each** (running, turn, GND). One BTS7200-2EPA per side: CH0 running, CH1 turn. | 2026-12-09 |
 | Colour depth | **24-bit LTDC**: available on the U599 LQFP-100 (pin check below) | 2026-12-09 |
 | Graphics flash | **W25Q128JV 16 MB quad-SPI NOR** (same part as the brain) on OCTOSPI1 port 1: PA6 IO3, PA7 IO2, PB0 IO1, PB1 IO0, PB10 CLK, PA4 NCS (moved from PC11 so all six pins sit on one side of the MCU). Holds graphics/fonts, so code stays in internal flash. | 2026-12-09 |
+| Display connector | **Hirose FH12-40S-0.5SH(55)**, bottom contact; FPC through a slot, folded inward to the rear face; panel pin n = connector pin 41 − n (`display_DLC-T2.8CHR1.md`) | 2026-12-09 |
 | MCU variant | **STM32U599VJT6** (internal LDO, no SMPS inductor, 75 usable I/O) | 2026-12-09 |
 | Clocks | **16 MHz HSE crystal** (FDCAN/LTDC accuracy), **no LSE** (time of day comes from the brain); PC14/PC15 spare | 2026-12-09 |
 | MCU pin map | Table under "MCU pin map" below | 2026-12-09 |

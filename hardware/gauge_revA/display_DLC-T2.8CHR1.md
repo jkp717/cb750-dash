@@ -18,7 +18,7 @@ Reference values for the gauge board. Sources are in `display/` (local only, git
 | Interface | 24-bit parallel RGB (R0–7, G0–7, B0–7) + PCLK, HS, VS, DE; ST7701S set up over 3-wire SPI (CS, SCL, SDA); RESET |
 | Logic supply (pin 4 VDD) | Not stated on the drawing. ST7701S: VDD 2.5–3.6 V (typ 2.8 V), VDDI 1.65–3.3 V. The module brings out one VDD pin → plan on **3.3 V**; confirm with DLC. |
 | Backlight | 8 LEDs, 2 parallel strings of 4. **If = 120 mA total, Vf = 12 V.** LEDA pin 2, LEDK pin 1. |
-| Connector | 40-pin FPC, 0.5 mm pitch (e.g. Hirose FH12-40S-0.5SH(55)) |
+| Connector | 40-pin FPC, 0.5 mm pitch → **Hirose FH12-40S-0.5SH(55)** on the gauge (see "FPC connector" below) |
 | RoHS | Yes |
 
 ## Mechanical (mm, general tolerance ±0.2)
@@ -39,11 +39,31 @@ Reference values for the gauge board. Sources are in `display/` (local only, git
 | FPC tail offset | 6.75 ± 0.50 from the left edge of the chin to the left edge of the 20.5 mm tail (front view); the tail is roughly centred under the ~33 mm chin (checked 2026-12-09) |
 
 - **Contact side:** the contacts face the **back** of the panel (drawn on the rear view; the stiffener is on the front).
-  With the display facing forward and the FPC folded back to a connector on the board's rear side, check which
-  FPC connector contact type (bottom/top) this needs once the fold is drawn.
 - Pin 1 is on the left in the front view (pin 40 on the right).
 - The FPC carries a small component near the panel (drawn as a black square on the front view, ~3 mm from the
   glass). Keep the fold clear of it.
+
+
+## FPC connector — Hirose FH12-40S-0.5SH(55) (checked 2026-12-09)
+
+Source: Hirose drawing EDC3-150229-11 (`display/FH12_40S_0.5SH_55_CL05860527755_2d.pdf`, local).
+
+- **Bottom contact** (contact point under the FPC, drawing detail a); 0.3 mm FPC; flip-lock actuator opens 90°;
+  height 2.0 mm; depth 4.6–5.6 mm.
+- 40-pin dimensions: A 19.5 (contact span), B 23.1 (body), F 21.5 / G 25.1 (mounting pads, inner/outer),
+  H 20.5 (FPC width). The panel's FPC matches Hirose's recommended FPC: 0.5 pitch, 20.5 wide, 0.5 edge to first
+  contact, 0.3 thick, contacts 3.5 long (≥ 3.5 min). Contact width 0.30 vs 0.35 recommended: within DLC's tolerance.
+- **Footprint:** KiCad library `Connector_FFC-FPC:Hirose_FH12-40S-0.5SH_1x40-1MP_P0.50mm_Horizontal` (with 3D model).
+  Same pads as Hirose's pattern (40 × 0.3 × 1.3 mm at 0.5; 2 × 1.8 × 2.2 mm mounting pads at ±11.65 mm, 1.5 mm gap).
+  The vendor KiCad zip (`display/LIB_FH12-40S-0.5SH_55_.zip`) has identical geometry; not used.
+- **Fold:** the FPC goes rearward through a slot in the main board, then folds **inward (toward the board centre)**
+  onto the rear face. Two 90° folds about the same axis put the contacts facing the PCB → bottom-contact FH12 is
+  right (an outward fold would need the top-contact FH12A).
+- **Pin order is reversed:** seen from the rear the panel's pin 1 is on the right, while the connector (FPC entering
+  from the slot side) has contact 1 on the left. So **panel pin n = connector pin 41 − n** (panel 1 LEDK → J pin 40,
+  panel 40 RESET → J pin 1). The display sheet wires the connector by this rule. Re-check if the fold direction or
+  connector orientation changes.
+- Mounting pads (MP) to GND.
 
 ## Pinout (40-pin FPC)
 
