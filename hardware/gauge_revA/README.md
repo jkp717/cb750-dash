@@ -159,9 +159,8 @@ HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
 
 ## Schematic (KiCad project in this folder, draft)
 
-Sheets: power, MCU + flash, display + backlight (drawn and laid out 2026-12-09); CAN (`can.kicad_sch`, generated
-2026-12-09, layout not yet tidied); IO (bar-ends, buttons, ring-board link) to do. Until it exists, ERC lists the
-MCU's BAR_*, BTN_ADC and LED_* labels as isolated; that is expected.
+Sheets (all drawn 2026-12-09): power, MCU + flash, display + backlight, CAN (laid out by hand); IO (`io.kicad_sch`,
+generated, layout not yet tidied). ERC: 0 errors, no isolated labels.
 
 **Power sheet** (`power.kicad_sch`):
 - J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
@@ -188,6 +187,19 @@ MCU's BAR_*, BTN_ADC and LED_* labels as isolated; that is expected.
 FDCAN1; R18 10 k holds STBY low (awake) during MCU reset, PA10 high = standby. The gauge is the second bus end:
 split termination R19/R20 60.4 Ω + C42 4.7 nF, NUP2105L ESD (D5), test points on CANH/CANL.
 
+**IO sheet** (`io.kicad_sch`):
+- Bar-ends: U8 (left) / U9 (right) BTS7200-2EPA, CH0 running, CH1 turn, VS = VIN_RP. Per Infineon's table 24 (datasheet
+  Rev 1.11): 4.7 k on IN/DEN/DSEL, 47 Ω in GND, 10 nF per output, 100 nF on VS, IS through 4.7 k / R_SENSE / 4.7 k +
+  1 nF to the ADC. **R_SENSE 330 Ω** instead of 1.2 k so a fault (I_IS(FAULT) up to 10 mA) stays ≤ 3.3 V at the ADC;
+  k_ILIS ≈ 665, so 0.5 A reads 0.25 V. Open-load-in-OFF diagnosis parts (R_PD, R_OL, T1) left out.
+  Wires: J5/J6, 3 × 20 AWG soldered (1 running, 2 turn, 3 GND), footprint `SolderWire_1x03_P4.0mm_D1.2mm`
+  (no strain-relief slots for now).
+- Button pod: J7, 3 wires (A, B, common = GND). Ladder on BTN_ADC: 10 k pull-up, A 22 k, B 10 k, 100 nF →
+  none 3.30 V, A 2.27 V, B 1.65 V, A+B 1.34 V (narrowest gap 0.31 V). PESD5V0S2BT ESD on the pod wires.
+- Ring board link: J8, 7 wires at 2.54 mm (1 +5V_LED, 2 GND, 3 LED data 5 V, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return).
+  U10 74AHCT1G125 lifts LED data to 5 V (33 Ω series); the DOUT return is divided 10 k / 18 k to 3.2 V for PC7.
+  3.3 V goes over the wire (no LDO on the ring board).
+
 **Before ordering:** check every MPN in `cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
 session had no Mouser access), and the XAL6060-472 ratings.
 
@@ -211,7 +223,9 @@ it (re-run both checks afterwards).
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
    assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
-5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
+5. Ring board mounting and spacing to the main board. (3.3 V over the wire and the DOUT return wire: drawn that way
+   on the IO sheet 2026-12-09.)
 6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet), and
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
+   Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT (IO sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).

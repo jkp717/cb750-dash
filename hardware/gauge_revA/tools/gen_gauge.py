@@ -141,6 +141,17 @@ LIB = {
     'SPI_MEM_SOIC8': brain_sym('SPI_MEM_SOIC8'), 'TC2030_SWD': brain_sym('TC2030_SWD'),
     'XTAL_4PIN': brain_sym('XTAL_4PIN'), 'LED': brain_sym('LED'),
     'MCP2542FD': brain_sym('MCP2542FD'), 'NUP2105L': brain_sym('NUP2105L'),
+    # BTS7200-2EPA (PG-TSDSO-14-22, datasheet Rev 1.11 table 2): EP (pad 15) = VS, 7/11 not bonded
+    'BTS7200-2EPA': box_sym('BTS7200-2EPA', 'U', 20.32, 20.32,
+                            left=[('2', 'IN0'), ('6', 'IN1'), ('3', 'DEN'), ('5', 'DSEL'), None, ('4', 'IS'), ('7', 'NC')],
+                            right=[('14', 'OUT0'), ('13', 'OUT0'), ('12', 'OUT0'), ('11', 'NC'), ('10', 'OUT1'),
+                                   ('9', 'OUT1'), ('8', 'OUT1')],
+                            top=[('15', 'VS(EP)')], bottom=[('1', 'GND')]),
+    '74AHCT1G125': box_sym('74AHCT1G125', 'U', 12.7, 7.62, left=[('2', 'A'), ('1', '~{OE}')], right=[('4', 'Y')],
+                           top=[('5', 'VCC')], bottom=[('3', 'GND')]),
+    'ESD2_SOT23': box_sym('ESD2_SOT23', 'D', 10.16, 7.62, left=[('1', 'IO1'), ('2', 'IO2')], bottom=[('3', 'GND')]),
+    'WIRE_PADS_3': box_sym('WIRE_PADS_3', 'J', 7.62, 10.16, right=[('1', '1'), ('2', '2'), ('3', '3')]),
+    'WIRE_PADS_7': box_sym('WIRE_PADS_7', 'J', 7.62, 20.32, right=[(str(i), str(i)) for i in range(1, 8)]),
 }
 
 # STM32U599VJT6 (LQFP-100) pad -> pin name, from ST's STM32_open_pin_data (STM32U599VJTx.xml). PB11 is not bonded.
@@ -218,6 +229,7 @@ class Sheet:
     def __init__(self, fname, title, sheet_no, sheet_uuid):
         self.fname, self.title, self.no, self.uuid = fname, title, sheet_no, sheet_uuid
         self.items, self.used, self.pwr_n = [], set(), 0
+        self.pwr_pts = {}  # points used by power-symbol wires -> net
         self.nets = {}  # (ref, pin) -> net, for self-check
 
     def path(self):
@@ -369,10 +381,18 @@ class Sheet:
             if net in ('GND', '+5V', '+3V3'):
                 vy = 2.54 if net == 'GND' else -2.54
                 if d[1] == 0:
-                    if ends.get((ex, round(ey + vy, 2)), net) != net:  # neighbour's stub below/above: step out first
-                        nx = round(ex + d[0] * 2.54, 2)
+                    # Step outward until the power wire's far end lands neither on a neighbour's stub (other net) nor
+                    # on a point another power wire of a different net already uses (two neighbours stepping out).
+                    nx = ex
+                    while (ends.get((nx, round(ey + vy, 2)), net) != net
+                           or self.pwr_pts.get((nx, round(ey + vy, 2)), net) != net
+                           or self.pwr_pts.get((nx, ey), net) != net):
+                        nx = round(nx + d[0] * 2.54, 2)
+                    if nx != ex:
                         self.wire(ex, ey, nx, ey)
                         ex = nx
+                    self.pwr_pts[(ex, ey)] = net
+                    self.pwr_pts[(ex, round(ey + vy, 2))] = net
                     self.wire(ex, ey, ex, ey + vy)
                     self.power(net, ex, ey + vy)
                 elif (d[1] > 0) == (net == 'GND'):
@@ -452,6 +472,8 @@ FP = dict(
     SC70_5='Package_TO_SOT_SMD:SOT-353_SC-70-5', LPS4018='Inductor_SMD:L_Coilcraft_LPS4018',
     SOD123F='Diode_SMD:D_SOD-123F', R0805='Resistor_SMD:R_0805_2012Metric',
     SOIC8='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', SOT23='Package_TO_SOT_SMD:SOT-23',
+    TSDSO14='Package_SO:Infineon_PG-TSDSO-14-22', SOT235='Package_TO_SOT_SMD:SOT-23-5',
+    W3='custom:SolderWire_1x03_P4.0mm_D1.2mm', W7='custom:SolderWire_1x07_P2.54mm_D0.8mm',
 )
 
 
@@ -754,6 +776,84 @@ def can_sheet():
     return s
 
 
+# ---------------------------------------------------------------------------------------------- IO sheet
+def io_sheet():
+    s = Sheet('io.kicad_sch', 'IO: bar-ends, buttons, ring board', 6, U('sheet', 'io'))
+    G = {'VIN_RP', 'BAR_DSEL', 'BTN_ADC', 'LED_DATA_3V3', 'LED_DOUT_RET', 'I2C_SCL', 'I2C_SDA', '+5V_LED'}
+    for side in 'LR':
+        G |= {f'BAR_{side}_RUN', f'BAR_{side}_TURN', f'BAR_{side}_DEN', f'BAR_{side}_IS'}
+    R, C = 'R', 'C'
+
+    s.text('Bar-ends: one BTS7200-2EPA per side, CH0 = running light, CH1 = turn (LED bar-ends, <= ~0.5 A per channel).\n'
+           'VS = VIN_RP (after the ideal diode, ahead of the buck filter). Values from the datasheet (Rev 1.11) table 24:\n'
+           '4.7k on IN/DEN/DSEL (uC protection; output turns off on loss of ground), 47R in GND, 10nF per output,\n'
+           '100nF on VS. IS: k_ILIS ~665, so 0.5 A -> 0.75 mA. R_SENSE 330R (not 1.2k) keeps the fault current\n'
+           '(I_IS(FAULT) 4.4-10 mA) at <= 3.3 V for the ADC: 0.5 A reads 0.25 V, a fault reads 1.45-3.3 V.\n'
+           'IN pins are on TIM2 CH1-4, so the running lights can be PWM-dimmed. DSEL is shared (one MCU pin).',
+           20, 15)
+    for i, side in enumerate('LR'):
+        u, xb, yb = ('U8', 'U9')[i], 90 + 170 * i, 90
+        p = f'BAR{side}_'
+        s.part('BTS7200-2EPA', u, 'BTS7200-2EPA', xb, yb,
+               {'2': p + 'IN0', '6': p + 'IN1', '3': p + 'DEN', '5': p + 'DSEL', '4': p + 'IS', '7': None,
+                '14': p + 'RUN', '13': p + 'RUN', '12': p + 'RUN', '11': None,
+                '10': p + 'TURN', '9': p + 'TURN', '8': p + 'TURN', '15': 'VIN_RP', '1': p + 'GND'},
+               fp('TSDSO14', 'BTS7200-2EPAXUMA1', f'Bar-end {"left" if side == "L" else "right"}: 2 x 200 mOhm high-side switch'),
+               globs=G)
+        refs = iter(range(21 + 8 * i, 29 + 8 * i))
+        r = lambda: f'R{next(refs)}'
+        crefs = iter(range(43 + 5 * i, 48 + 5 * i))
+        c = lambda: f'C{next(crefs)}'
+        xl = xb - 50
+        for k, (mcu, dev) in enumerate(((f'BAR_{side}_RUN', 'IN0'), (f'BAR_{side}_TURN', 'IN1'),
+                                        (f'BAR_{side}_DEN', 'DEN'), ('BAR_DSEL', 'DSEL'))):
+            s.part(R, r(), '4.7k', xl, yb - 30 + 12 * k, {'1': mcu, '2': p + dev}, fp('R0603', '', f'R{dev}'), globs=G)
+        s.part(R, r(), '47R', xb, yb + 34, {'1': p + 'GND', '2': 'GND'}, fp('R0603', '', 'RGND'))
+        s.part(R, r(), '4.7k', xl, yb + 22, {'1': p + 'IS', '2': p + 'ISS'}, fp('R0603', '', 'RIS_PROT'))
+        s.part(R, r(), '330R 1%', xl - 16, yb + 36, {'1': p + 'ISS', '2': 'GND'}, fp('R0603', '', 'RSENSE'))
+        s.part(R, r(), '4.7k', xl, yb + 50, {'1': p + 'ISS', '2': f'BAR_{side}_IS'}, fp('R0603', '', 'RADC'), globs=G)
+        s.part(C, c(), '1nF', xl + 16, yb + 62, {'1': f'BAR_{side}_IS', '2': 'GND'}, fp('C0603', '', 'CSENSE (RADC x C = 4.7 us)'), globs=G)
+        s.part(C, c(), '100nF 50V X7R', xb + 18, yb - 30, {'1': 'VIN_RP', '2': 'GND'}, fp('C0603', '', 'CVS'), globs=G)
+        s.part(C, c(), '10nF 50V X7R', xb + 40, yb + 22, {'1': p + 'RUN', '2': 'GND'}, fp('C0603', '', 'COUT0'))
+        s.part(C, c(), '10nF 50V X7R', xb + 54, yb + 22, {'1': p + 'TURN', '2': 'GND'}, fp('C0603', '', 'COUT1'))
+        s.part('WIRE_PADS_3', ('J5', 'J6')[i], f'Bar-end {"left" if side == "L" else "right"}', xb + 60, yb - 8,
+               {'1': p + 'RUN', '2': p + 'TURN', '3': 'GND'},
+               fp('W3', '(wire, soldered)', '3 x 20 AWG: 1 running, 2 turn, 3 GND'))
+
+    # Buttons
+    xp, yp = 60, 200
+    s.text('Handlebar pod: 2 buttons to GND, 3 wires (A, B, common). Ladder on one ADC pin (BTN_ADC = PC1):\n'
+           'none 3.30 V; A 2.27 V (22k); B 1.65 V (10k); A+B 1.34 V (6.9k). Narrowest gap 0.31 V with 1% parts.\n'
+           'D6 clamps ESD on the pod wires.', xp - 40, yp - 24)
+    s.part(R, 'R37', '10k 1%', xp, yp, {'1': '+3V3', '2': 'BTN_ADC'}, fp('R0603', '', 'Ladder pull-up'), globs=G)
+    s.part(R, 'R38', '22k 1%', xp + 20, yp + 14, {'1': 'BTN_ADC', '2': 'BTN_A'}, fp('R0603', '', 'Button A'), globs=G)
+    s.part(R, 'R39', '10k 1%', xp + 20, yp + 28, {'1': 'BTN_ADC', '2': 'BTN_B'}, fp('R0603', '', 'Button B'), globs=G)
+    s.part(C, 'C53', '100nF', xp, yp + 22, {'1': 'BTN_ADC', '2': 'GND'}, fp('C0603', '', 'ADC filter / debounce'), globs=G)
+    s.part('ESD2_SOT23', 'D6', 'PESD5V0S2BT', xp + 50, yp + 40, {'1': 'BTN_A', '2': 'BTN_B', '3': 'GND'},
+           fp('SOT23', 'PESD5V0S2BT,215', '2-line bidirectional ESD, 5 V'))
+    s.part('WIRE_PADS_3', 'J7', 'Button pod', xp + 70, yp + 14, {'1': 'BTN_A', '2': 'BTN_B', '3': 'GND'},
+           fp('W3', '(wire, soldered)', '3 wires: 1 button A, 2 button B, 3 common (GND)'))
+
+    # Ring board link
+    xr, yr = 230, 200
+    s.text('Ring board link, 7 soldered wires: 5 V LEDs (+5V_LED, PTC F1 on the power sheet), GND, LED data (5 V),\n'
+           '3.3 V and I2C for the VEML7700, and the last LED DOUT back for chain-break detection.\n'
+           'U10 lifts the 3.3 V LED data to 5 V (WS2812-class inputs need >= 0.7 VDD). The return is divided to 3.2 V.',
+           xr - 50, yr - 24)
+    s.part('74AHCT1G125', 'U10', '74AHCT1G125GV', xr - 30, yr + 6,
+           {'2': 'LED_DATA_3V3', '1': 'GND', '4': 'LED_DATA_BUF', '5': '+5V', '3': 'GND'},
+           fp('SOT235', '74AHCT1G125GV,125', '3.3 V -> 5 V LED data buffer (TTL input levels)'), globs=G)
+    s.part(C, 'C54', '100nF', xr - 50, yr + 22, {'1': '+5V', '2': 'GND'}, fp('C0603', '', 'U10 VCC'))
+    s.part(R, 'R40', '33R', xr, yr + 2, {'1': 'LED_DATA_BUF', '2': 'LED_DATA_5V'}, fp('R0603', '', 'Data line series resistor'))
+    s.part(R, 'R41', '10k', xr, yr + 28, {'1': 'LED_DOUT_5V', '2': 'LED_DOUT_RET'}, fp('R0603', '', 'Return divider top'), globs=G)
+    s.part(R, 'R42', '18k', xr, yr + 42, {'1': 'LED_DOUT_RET', '2': 'GND'}, fp('R0603', '', 'Return divider: 5 V -> 3.2 V'), globs=G)
+    s.part('WIRE_PADS_7', 'J8', 'Ring board', xr + 40, yr + 14,
+           {'1': '+5V_LED', '2': 'GND', '3': 'LED_DATA_5V', '4': '+3V3', '5': 'I2C_SDA', '6': 'I2C_SCL', '7': 'LED_DOUT_5V'},
+           fp('W7', '(wire, soldered)', '1 +5V_LED, 2 GND, 3 LED data, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return'), globs=G)
+    s.part('TP', 'TP11', 'LED_DATA_5V', xr + 10, yr - 8, {'1': 'LED_DATA_5V'}, fp('TP'))
+    return s
+
+
 # ---------------------------------------------------------------------------------------------- root + project
 def root_sheet(subs):
     blocks = []
@@ -869,7 +969,7 @@ def project_file(subs):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    subs = [power_sheet(), mcu_sheet(), display_sheet(), can_sheet()]
+    subs = [power_sheet(), mcu_sheet(), display_sheet(), can_sheet(), io_sheet()]
     allnets = {}
     for s in subs:
         allnets.update(s.write())

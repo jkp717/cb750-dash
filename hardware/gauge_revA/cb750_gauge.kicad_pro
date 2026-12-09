@@ -829,6 +829,10 @@
     [
       "fcecc033-9eba-59f8-9f14-1eabf436c732",
       "CAN transceiver & termination"
+    ],
+    [
+      "45dc0b9f-b96e-5d7a-a912-f4143e3a08e2",
+      "IO: bar-ends, buttons, ring board"
     ]
   ],
   "text_variables": {},
