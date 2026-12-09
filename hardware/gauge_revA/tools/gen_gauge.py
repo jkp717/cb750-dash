@@ -4,13 +4,17 @@ Style follows the brain board: symbols embedded in each sheet (lib "gauge:"), al
 nets shared between sheets, power symbols for GND/+5V/+3V3. Every pin gets a short wire stub ending in a label or
 power symbol, so the netlist is unambiguous and easy to check; tidy the drawing in KiCad afterwards.
 
-Usage: py -3.13 gen_gauge.py <brain_revA dir> <out dir>   (writes the intended netlist to %TEMP%/cb750_gauge_intended_nets.json for checknet.py)
+Files that already exist are never overwritten (they may have been edited in KiCad); only new sheets are written,
+and they reuse any symbol already embedded in an existing sheet. --force overwrites everything (fresh drafts only).
+
+Usage: py -3.13 gen_gauge.py <brain_revA dir> <out dir> [--force]   (writes the intended netlist to %TEMP%/cb750_gauge_intended_nets.json for checknet.py)
 """
 import json, os, re, sys, tempfile, uuid
 sys.path.insert(0, os.path.dirname(__file__))
 import sx
 
-BRAIN, OUT = sys.argv[1], sys.argv[2]
+FORCE = '--force' in sys.argv
+BRAIN, OUT = [a for a in sys.argv[1:] if a != '--force'][:2]
 PROJECT = 'cb750_gauge'
 NS = uuid.UUID('6b1f0c1e-4c6e-4d1e-9a51-0c7a5e0a9b01')
 U = lambda *k: str(uuid.uuid5(NS, '/'.join(map(str, k))))
@@ -132,6 +136,33 @@ LIB = {
     'AP7361C': box_sym('AP7361C', 'U', 12.7, 7.62, left=[('1', 'IN')], right=[('3', 'OUT')], bottom=[('2', 'GND')]),
 }
 PWR = {n: power_sym(n) for n in ('GND', '+5V', '+3V3', 'PWR_FLAG')}
+
+
+def keep_edited_symbols():
+    """A symbol already embedded in one of the project's sheets wins over the generated one: it may have been edited
+    in KiCad (e.g. LMR16030 widened, AP7361C redrawn), and new sheets must reuse that version."""
+    if not os.path.isdir(OUT):
+        return
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith('.kicad_sch'):
+            continue
+        t = open(os.path.join(OUT, f), encoding='utf-8').read().replace('\r\n', '\n')
+        for d, prefix in ((LIB, 'gauge:'), (PWR, 'power:')):
+            for n in d:
+                s = sx.find_symbol_def(t, prefix + n)
+                if s:
+                    d[n] = s
+
+
+keep_edited_symbols()
+
+
+def may_write(path):
+    """Never overwrite a file that already exists (it may have been edited in KiCad) unless --force is given."""
+    if FORCE or not os.path.exists(path):
+        return True
+    print('kept (exists, not overwritten):', os.path.basename(path))
+    return False
 
 
 def lib_pins(lib):
@@ -348,7 +379,8 @@ class Sheet:
 	(embedded_fonts no)
 )
 '''
-        open(os.path.join(OUT, self.fname), 'w', encoding='utf-8', newline='\n').write(out)
+        if may_write(os.path.join(OUT, self.fname)):
+            open(os.path.join(OUT, self.fname), 'w', encoding='utf-8', newline='\n').write(out)
         return self.nets
 
 
@@ -551,7 +583,14 @@ def root_sheet(subs):
 	(embedded_fonts no)
 )
 '''
-    open(os.path.join(OUT, PROJECT + '.kicad_sch'), 'w', encoding='utf-8', newline='\n').write(out)
+    path = os.path.join(OUT, PROJECT + '.kicad_sch')
+    if may_write(path):
+        open(path, 'w', encoding='utf-8', newline='\n').write(out)
+    else:
+        t = open(path, encoding='utf-8').read()
+        for s in subs:
+            if f'"{s.fname}"' not in t:
+                print(f'  root sheet has no box for {s.fname}: add it by hand in KiCad (Place > Sheet)')
 
 
 def project_file(subs):
@@ -563,7 +602,9 @@ def project_file(subs):
     pro['sheets'] = [[ROOT_UUID, PROJECT]] + [[s.uuid, s.title] for s in subs]
     for k in ('pcbnew',):
         pro.get(k, {}).pop('last_paths', None)
-    json.dump(pro, open(os.path.join(OUT, PROJECT + '.kicad_pro'), 'w', encoding='utf-8', newline='\n'), indent=2)
+    path = os.path.join(OUT, PROJECT + '.kicad_pro')
+    if may_write(path):
+        json.dump(pro, open(path, 'w', encoding='utf-8', newline='\n'), indent=2)
 
 
 if __name__ == '__main__':
@@ -576,11 +617,15 @@ if __name__ == '__main__':
     project_file(subs)
     import shutil
     os.makedirs(os.path.join(OUT, 'custom.pretty'), exist_ok=True)
-    shutil.copy(os.path.join(BRAIN, 'custom.pretty', 'SolderWire_1x04_P4.0mm_D1.2mm_TieSlots.kicad_mod'), os.path.join(OUT, 'custom.pretty'))
-    open(os.path.join(OUT, 'fp-lib-table'), 'w', newline=chr(10)).write(chr(10).join([
-        '(fp_lib_table', '  (version 7)',
-        '  (lib (name "custom")(type "KiCad")(uri "${KIPRJMOD}/custom.pretty")(options "")(descr "Gauge board custom footprints"))',
-        ')', '']))
-    shutil.copy(os.path.join(BRAIN, 'cb750_brain.kicad_dru'), os.path.join(OUT, PROJECT + '.kicad_dru'))
+    fp_file = 'SolderWire_1x04_P4.0mm_D1.2mm_TieSlots.kicad_mod'
+    if may_write(os.path.join(OUT, 'custom.pretty', fp_file)):
+        shutil.copy(os.path.join(BRAIN, 'custom.pretty', fp_file), os.path.join(OUT, 'custom.pretty'))
+    if may_write(os.path.join(OUT, 'fp-lib-table')):
+        open(os.path.join(OUT, 'fp-lib-table'), 'w', newline=chr(10)).write(chr(10).join([
+            '(fp_lib_table', '  (version 7)',
+            '  (lib (name "custom")(type "KiCad")(uri "${KIPRJMOD}/custom.pretty")(options "")(descr "Gauge board custom footprints"))',
+            ')', '']))
+    if may_write(os.path.join(OUT, PROJECT + '.kicad_dru')):
+        shutil.copy(os.path.join(BRAIN, 'cb750_brain.kicad_dru'), os.path.join(OUT, PROJECT + '.kicad_dru'))
     json.dump({f'{r}.{p}': n for (r, p), n in allnets.items()}, open(os.path.join(tempfile.gettempdir(), 'cb750_gauge_intended_nets.json'), 'w'), indent=1)
-    print('wrote', [s.fname for s in subs])
+    print('sheets:', [s.fname for s in subs])

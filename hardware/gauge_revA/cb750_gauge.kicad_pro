@@ -666,6 +666,14 @@
     ]
   },
   "pcbnew": {
+    "last_paths": {
+      "idf": "",
+      "netlist": "",
+      "plot": "",
+      "specctra_dsn": "",
+      "step": "",
+      "vrml": ""
+    },
     "page_layout_descr_file": ""
   },
   "schematic": {
@@ -798,6 +806,7 @@
         "uuid": "f1465fa5-5c31-546c-83f0-46b5c557fa59"
       }
     ],
+    "used_designators": "",
     "variants": []
   },
   "sheets": [

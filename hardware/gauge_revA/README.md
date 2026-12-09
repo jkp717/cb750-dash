@@ -152,7 +152,10 @@ session had no Mouser access), and the XAL6060-472 ratings.
 
 **Generator:** the draft sheets come from `tools/gen_gauge.py` (each pin gets a stub and a net label; ERC + `checknet.py`
 compare the netlist with the intended one). Once a sheet has been edited in KiCad, the KiCad file wins: **never
-regenerate an edited sheet.**
+regenerate an edited sheet.** The generator enforces this: it never overwrites an existing file (only `--force`
+does, for fresh drafts), and new sheets reuse any symbol already embedded in an existing sheet, so symbol edits
+made in KiCad carry over. The power sheet layout and the LMR16030 / AP7361C symbols were edited by hand
+(2026-12-09); new sheet boxes go on the root sheet by hand.
 
 ## Open
 
