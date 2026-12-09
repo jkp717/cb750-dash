@@ -1,12 +1,10 @@
 # Gauge display — DLC DLC-T2.8CHR#1 (2.8" round IPS, 480×480)
 
-Reference values for the gauge board. Sources (local only, not committed):
+Reference values for the gauge board. Sources are in `display/` (local only, git-ignored):
 - `DLC-T2.8CHR#1 Outline V1.0.pdf` — DLC mechanical drawing, Rev V1.0, 2025-05-21
 - `DLC-T2.8CHR#1 Initial code.pdf` — DLC init sequence for the ST7701S
-- `ST7701S_SPEC_V1.2.pdf` — Sitronix driver IC spec, V1.2 (2017-10)
-
-Values marked *(read from drawing)* were read off a dimension line whose start point is not fully clear; check
-against the PDF before a tight mechanical design.
+- `ST7701S_SPEC_ V1.2(1).pdf` — Sitronix driver IC spec, V1.2 (2017-10)
+- `DLC-T2.8CHR#1.stp` — DLC 3D model (Pro/E export, 2025-05-21); use for the housing and the KiCad 3D view
 
 ## Summary
 
@@ -31,14 +29,14 @@ against the PDF before a tight mechanical design.
 | Active area diameter | **70.13** (2.00 border each side) |
 | Overall height of the panel incl. the flat "chin" under the circle (FPC bond area) | **78.93 ± 0.20** (chin sticks out ~4.8 mm below the circle) |
 | Module thickness | **3.96 ± 0.15** |
-| FPC length | **55.00 ± 0.50** *(read from drawing: from the bottom of the panel outline to the FPC end)* |
+| FPC length | **55.00 ± 0.50**, from the bottom edge of the chin (panel outline) to the FPC end (checked 2026-12-09) |
 | FPC tail width at contacts | 20.50 ± 0.10 |
 | Contact pitch / span | 0.50 ± 0.05 / 0.5 × 39 = 19.50 ± 0.05 |
 | Contact width / length | 0.30 ± 0.03 / 3.50 ± 0.30 |
 | First contact to FPC edge | 0.50 ± 0.10 |
 | FPC thickness at contacts (with stiffener) | 0.30 ± 0.05 |
 | Stiffener length | 5.0 ± 0.5 |
-| Other FPC dimension | 6.75 ± 0.50 *(read from drawing; lateral dimension near the FPC neck)* |
+| FPC tail offset | 6.75 ± 0.50 from the left edge of the chin to the left edge of the 20.5 mm tail (front view); the tail is roughly centred under the ~33 mm chin (checked 2026-12-09) |
 
 - **Contact side:** the contacts face the **back** of the panel (drawn on the rear view; the stiffener is on the front).
   With the display facing forward and the FPC folded back to a connector on the board's rear side, check which
@@ -61,6 +59,13 @@ against the PDF before a tight mechanical design.
 | 8 | R3 | 18 | G5 | 28 | B7 | 38 | CS |
 | 9 | R4 | 19 | G6 | 29 | GND | 39 | SDA |
 | 10 | R5 | 20 | G7 | 30 | PCLK | 40 | RESET |
+
+## Reset and power-on (ST7701S spec 7.5.5)
+
+- RESX low pulse **≥ 10 µs**; wait **5 ms** after release before any command; Sleep Out (11h) not within
+  **120 ms** of reset release; then 120 ms after Sleep Out before the rest (DLC sequence below).
+- I/O supply VDDI 1.65–3.3 V (≤ VDD); the module's single VDD pin feeds both, so the 3.3 V logic matches.
+- Hold RESET low while the MCU is in reset (pull-down on the display sheet), so the panel starts in a known state.
 
 ## RGB timing limits (ST7701S spec)
 

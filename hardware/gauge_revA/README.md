@@ -194,7 +194,7 @@ it (re-run both checks afterwards).
 1. Measure the current gauge housing: **inner diameter** and **usable depth**. Sets board diameter, bezel opening and
    ring width.
 2. Confirm the display VDD (3.3 V assumed) with DLC.
-3. Check the two unclear dimensions on the display drawing (FPC 55 mm reference point, 6.75 mm).
+3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
    assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
 5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
