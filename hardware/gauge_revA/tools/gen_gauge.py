@@ -682,7 +682,7 @@ def display_sheet():
     # Panel logic supply and control lines
     xl, yl = 60, 50
     s.text('Panel VDD = 3.3 V (ST7701S VDD 2.5-3.6 V, VDDI <= 3.3 V; confirm with DLC).', xl - 20, yl - 14)
-    s.part(C, 'C35', '4.7uF 10V X7R', xl, yl, {'1': '+3V3', '2': 'GND'}, fp('C0805', '', 'Panel VDD, at J4'))
+    s.part(C, 'C35', '4.7uF 10V X7R', xl, yl, {'1': 'GND', '2': '+3V3'}, fp('C0805', '', 'Panel VDD, at J4'))
     s.part(C, 'C36', '100nF', xl + 16, yl, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'Panel VDD, at J4'))
 
     s.text('PCLK ~20.5 MHz: series resistor at the MCU pin (U4 PD3) damps ringing on the FPC.', xl - 20, yl + 16)
