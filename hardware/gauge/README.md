@@ -160,7 +160,8 @@ regenerate an edited sheet.**
    ring width.
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. Check the two unclear dimensions on the display drawing (FPC 55 mm reference point, 6.75 mm).
-4. LED part choice (2020 vs 1515; larger package for the indicators?), stock at Mouser.
+4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
+   assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
 5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
 6. MCU variant: STM32U599VJT6 (internal LDO, 3 more I/O, no SMPS inductor) vs. STM32U599VJT6Q (SMPS, ~20–40 mA
    less at 3.3 V). Check Mouser stock.
