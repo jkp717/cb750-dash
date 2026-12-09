@@ -1,4 +1,4 @@
-"""Generate the gauge Rev A KiCad schematic (draft) -- power sheet first.
+"""Generate the gauge Rev A KiCad schematic (draft): power sheet, MCU + flash sheet.
 
 Style follows the brain board: symbols embedded in each sheet (lib "gauge:"), all pins passive, global labels for
 nets shared between sheets, power symbols for GND/+5V/+3V3. Every pin gets a short wire stub ending in a label or
@@ -50,11 +50,15 @@ def eff(size=1.27, hide=False, justify=None):
 
 
 def box_sym(name, ref, w, h, left=(), right=(), bottom=(), top=()):
-    """Rectangle symbol, passive pins. left/right lists of (num, name) from top; bottom/top from left. Pin pitch 2.54."""
+    """Rectangle symbol, passive pins. left/right lists of (num, name) from top; bottom/top from left. Pin pitch 2.54.
+    A None entry leaves an empty pin slot (keeps power-symbol stubs of neighbouring pins apart)."""
     pins = []
     def put(lst, side):
         n = len(lst)
-        for i, (num, pname) in enumerate(lst):
+        for i, e in enumerate(lst):
+            if e is None:
+                continue
+            num, pname = e
             if side in ('L', 'R'):
                 y = (n - 1) * 1.27 - i * 2.54
                 x = -w / 2 - 2.54 if side == 'L' else w / 2 + 2.54
@@ -134,7 +138,33 @@ LIB = {
                         right=[('1', 'BOOT'), ('8', 'SW'), ('6', 'PGOOD')],
                         bottom=[('7', 'GND'), ('9', 'EP')]),
     'AP7361C': box_sym('AP7361C', 'U', 12.7, 7.62, left=[('1', 'IN')], right=[('3', 'OUT')], bottom=[('2', 'GND')]),
+    'SPI_MEM_SOIC8': brain_sym('SPI_MEM_SOIC8'), 'TC2030_SWD': brain_sym('TC2030_SWD'),
+    'XTAL_4PIN': brain_sym('XTAL_4PIN'), 'LED': brain_sym('LED'),
 }
+
+# STM32U599VJT6 (LQFP-100) pad -> pin name, from ST's STM32_open_pin_data (STM32U599VJTx.xml). PB11 is not bonded.
+LQFP100 = dict(enumerate((
+    'PE2 PE3 PE4 PE5 PE6 VBAT PC13 PC14 PC15 VSS VDD PH0 PH1 NRST PC0 PC1 PC2 PC3 VSSA VREF- VREF+ VDDA PA0 PA1 PA2 '
+    'PA3 VSS VDD PA4 PA5 PA6 PA7 PC4 PC5 PB0 PB1 PB2 PE7 PE8 PE9 PE10 PE11 PE12 PE13 PE14 PE15 PB10 VCAP VSS VDD '
+    'PB12 PB13 PB14 PB15 PD8 PD9 PD10 PD11 PD12 PD13 PD14 PD15 PC6 PC7 PC8 PC9 PA8 PA9 PA10 PA11 PA12 PA13 VDDUSB '
+    'VSS VDD PA14 PA15 PC10 PC11 PC12 PD0 PD1 PD2 PD3 PD4 PD5 PD6 PD7 PB3 PB4 PB5 PB6 PB7 PH3-BOOT0 PB8 PB9 PE0 PE1 '
+    'VSS VDD').split(), start=1))
+
+
+def _mcu_sym():
+    by = {}
+    for num, n in LQFP100.items():
+        by.setdefault(n, []).append((str(num), n))
+    port = lambda p: [e for i in range(16) for e in by.get(f'P{p}{i}', [])]
+    # +3V3 pins first (stubs go up), then labelled system pins, then GND pins (stubs go down) and a gap.
+    left = (by['VDD'] + by['VBAT'] + by['VDDUSB'] + by['VDDA'] + by['VREF+'] + by['VCAP'] + by['NRST'] + by['PH0']
+            + by['PH1'] + by['PH3-BOOT0'] + by['VSS'] + by['VSSA'] + by['VREF-'] + [None] + port('A') + port('B'))
+    right = port('C') + port('D') + port('E')
+    assert len({e[0] for e in left + right if e}) == 100
+    return box_sym('STM32U599VJT6', 'U', 35.56, 137.16, left=left, right=right)
+
+
+LIB['STM32U599VJT6'] = _mcu_sym()
 PWR = {n: power_sym(n) for n in ('GND', '+5V', '+3V3', 'PWR_FLAG')}
 
 
@@ -301,6 +331,10 @@ class Sheet:
         self.used.add(lib)
         pins = lib_pins(lib)
         seen = set()
+        ends = {}  # stub end -> net, so a power-symbol wire never lands on a neighbouring pin's stub
+        for p in pins:
+            d = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}[p['ang']]
+            ends[(round(x + p['x'] + d[0] * 2.54, 2), round(y - p['y'] + d[1] * 2.54, 2))] = nets.get(p['num'])
         for p in pins:
             if p['num'] not in nets:
                 raise SystemExit(f'{ref}: pin {p["num"]} ({p["name"]}) has no net')
@@ -322,6 +356,10 @@ class Sheet:
             if net in ('GND', '+5V', '+3V3'):
                 vy = 2.54 if net == 'GND' else -2.54
                 if d[1] == 0:
+                    if ends.get((ex, round(ey + vy, 2)), net) != net:  # neighbour's stub below/above: step out first
+                        nx = round(ex + d[0] * 2.54, 2)
+                        self.wire(ex, ey, nx, ey)
+                        ex = nx
                     self.wire(ex, ey, ex, ey + vy)
                     self.power(net, ex, ey + vy)
                 elif (d[1] > 0) == (net == 'GND'):
@@ -394,6 +432,9 @@ FP = dict(
     DDA='Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm_ThermalVias',
     XAL6060='Inductor_SMD:L_Coilcraft_XAL6060-XXX', F1812='Fuse:Fuse_1812_4532Metric',
     TP='TestPoint:TestPoint_Pad_D1.5mm', J2='custom:SolderWire_1x04_P4.0mm_D1.2mm_TieSlots',
+    LQFP100='Package_QFP:LQFP-100_14x14mm_P0.5mm', SOIC8W='Package_SO:SOIC-8_5.3x5.3mm_P1.27mm',
+    X3225='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', TC2030='Connector:Tag-Connect_TC2030-IDC-FP_2x03_P1.27mm_Vertical',
+    LED0603='LED_SMD:LED_0603_1608Metric', L0603='Inductor_SMD:L_0603_1608Metric',
 )
 
 
@@ -491,6 +532,115 @@ def power_sheet():
     # PWR_FLAGs: nets fed only through passive pins
     for i, net in enumerate(('GAUGE_12V', 'GND', '+5V', '+3V3', 'VIN_RP', 'VIN_FILT', '+5V_LED')):
         s.flag(net, 300 + 22 * (i % 4), 235 + 16 * (i // 4), glob=net in G)
+    return s
+
+
+# ---------------------------------------------------------------------------------------------- MCU + flash sheet
+# Pin map (README "MCU pin map", decided 2026-12-09). Pins not listed are spare (no-connect).
+MCU_NETS = {
+    # LTDC, 24-bit RGB to the display
+    'PE2': 'LTDC_R0', 'PE3': 'LTDC_R1', 'PE15': 'LTDC_R2', 'PD8': 'LTDC_R3', 'PD9': 'LTDC_R4', 'PD10': 'LTDC_R5',
+    'PD11': 'LTDC_R6', 'PD12': 'LTDC_R7',
+    'PE5': 'LTDC_G0', 'PE6': 'LTDC_G1', 'PE9': 'LTDC_G2', 'PE10': 'LTDC_G3', 'PE11': 'LTDC_G4', 'PE12': 'LTDC_G5',
+    'PE13': 'LTDC_G6', 'PE14': 'LTDC_G7',
+    'PE4': 'LTDC_B0', 'PB2': 'LTDC_B1', 'PD14': 'LTDC_B2', 'PD15': 'LTDC_B3', 'PD0': 'LTDC_B4', 'PD1': 'LTDC_B5',
+    'PE7': 'LTDC_B6', 'PE8': 'LTDC_B7',
+    'PD3': 'LTDC_CLK', 'PE0': 'LTDC_HSYNC', 'PE1': 'LTDC_VSYNC', 'PD6': 'LTDC_DE',
+    # Quad-SPI graphics flash, OCTOSPI1 port 1
+    'PB1': 'QSPI_IO0', 'PB0': 'QSPI_IO1', 'PA7': 'QSPI_IO2', 'PA6': 'QSPI_IO3', 'PB10': 'QSPI_CLK', 'PA4': 'QSPI_NCS',
+    # ST7701S set-up (SPI2, 3-wire 9-bit), reset, DISP
+    'PB12': 'DISP_CS', 'PB13': 'DISP_SCL', 'PB15': 'DISP_SDA', 'PB14': 'DISP_RESET', 'PD4': 'DISP_EN',
+    # CAN
+    'PA11': 'CAN_RX', 'PA12': 'CAN_TX', 'PA10': 'CAN_STBY',
+    # Bar-end BTS7200s: IN pins on TIM2 CH1-4 (PWM dimming possible), IS on ADC1
+    'PA0': 'BAR_L_RUN', 'PA1': 'BAR_L_TURN', 'PA2': 'BAR_R_RUN', 'PA3': 'BAR_R_TURN',
+    'PA5': 'BAR_L_DEN', 'PC4': 'BAR_R_DEN', 'PC5': 'BAR_DSEL', 'PC2': 'BAR_L_IS', 'PC3': 'BAR_R_IS',
+    # Other analog (ADC1)
+    'PC0': 'VIN_SENSE', 'PC1': 'BTN_ADC',
+    # Ring board: LED data (SPI1/3 MOSI or TIM3_CH2), chain return, I2C1 for the VEML7700
+    'PB5': 'LED_DATA_3V3', 'PC7': 'LED_DOUT_RET', 'PB6': 'I2C_SCL', 'PB7': 'I2C_SDA',
+    # Backlight dimming (TIM8_CH1 / TIM3_CH1)
+    'PC6': 'BL_PWM',
+    # Debug, status, system
+    'PA9': 'UART_TX', 'PC8': 'STATUS_LED', 'PA13': 'SWDIO', 'PA14': 'SWCLK', 'PB3': 'SWO',
+    'NRST': 'NRST', 'PH0': 'HSE_IN', 'PH1': 'HSE_OUT', 'PH3-BOOT0': 'BOOT0',
+    'VDD': '+3V3', 'VBAT': '+3V3', 'VDDUSB': '+3V3', 'VDDA': 'VDDA', 'VREF+': 'VDDA', 'VCAP': 'VCAP',
+    'VSS': 'GND', 'VSSA': 'GND', 'VREF-': 'GND',
+}
+
+
+def mcu_sheet():
+    s = Sheet('mcu.kicad_sch', 'MCU & graphics flash', 3, U('sheet', 'mcu'))
+    G = {n for n in MCU_NETS.values() if n.startswith(('LTDC_', 'DISP_', 'CAN_', 'BAR_', 'LED_', 'I2C_'))}
+    G |= {'VIN_SENSE', 'BTN_ADC', 'BL_PWM'}
+    R, C = 'R', 'C'
+
+    xm, ym = 200, 150
+    s.part('STM32U599VJT6', 'U4', 'STM32U599VJT6', xm, ym, {str(num): MCU_NETS.get(n) for num, n in LQFP100.items()},
+           fp('LQFP100', 'STM32U599VJT6', 'Cortex-M33 160 MHz, 4 MB flash, LTDC, FDCAN; internal LDO variant'), globs=G)
+    s.text('U4 STM32U599VJT6 (LDO variant). Pin map: README.md "MCU pin map". Spare pins are no-connect:\n'
+           'PA8 PA15 PB4 PB8 PB9 PC9-PC15 PD2 PD5 PD7 PD13. SWO (PB3) goes to the Tag-Connect pin 6.',
+           xm - 45, ym - 88)
+
+    # Supply decoupling (ST AN5373 / DS: 100 nF per VDD + bulk; VCAP 4.7 uF total; VBAT tied to VDD + 100 nF;
+    # VDDUSB tied to VDD when USB is unused; VDDA filtered from 3V3, VREF+ = VDDA)
+    xc, yc = 40, 40
+    s.text('Decoupling: one 100 nF at each VDD pin (11, 28, 50, 75, 100) + 10 uF bulk. VBAT and VDDUSB tied to 3V3\n'
+           '(no backup cell, USB unused). VCAP: 4.7 uF low-ESR X7R at pin 48 (internal LDO).', xc - 10, yc - 22)
+    for i, ref in enumerate(('C19', 'C20', 'C21', 'C22', 'C23')):
+        s.part(C, ref, '100nF', xc + 14 * i, yc, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'VDD pin decoupling'))
+    s.part(C, 'C24', '10uF 10V X7R', xc + 70, yc, {'1': '+3V3', '2': 'GND'}, fp('C0805', '', 'VDD bulk'))
+    s.part(C, 'C25', '100nF', xc, yc + 20, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'VBAT (pin 6)'))
+    s.part(C, 'C26', '100nF', xc + 14, yc + 20, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'VDDUSB (pin 73)'))
+    s.part(C, 'C27', '4.7uF 10V X7R', xc + 28, yc + 20, {'1': 'VCAP', '2': 'GND'},
+           fp('C0805', '', 'VCAP (pin 48), low ESR'))
+    s.part('L', 'FB1', 'Ferrite 600R', xc, yc + 42, {'1': '+3V3', '2': 'VDDA'},
+           fp('L0603', 'BLM18AG601SN1D', 'VDDA filter'))
+    s.part(C, 'C28', '1uF', xc + 20, yc + 42, {'1': 'VDDA', '2': 'GND'}, fp('C0603', '', 'VDDA (pin 22)'))
+    s.part(C, 'C29', '100nF', xc + 34, yc + 42, {'1': 'VDDA', '2': 'GND'}, fp('C0603', '', 'VDDA (pin 22)'))
+    s.part(C, 'C30', '100nF', xc + 48, yc + 42, {'1': 'VDDA', '2': 'GND'}, fp('C0603', '', 'VREF+ (pin 21)'))
+
+    # HSE 16 MHz
+    xh, yh = 40, 110
+    s.text('HSE 16 MHz for FDCAN / LTDC accuracy. CL 8 pF: 2 x 10 pF + ~3 pF stray.\n'
+           'gm_crit = 4 ESR (2 pi f)^2 (C0 + CL)^2 ~ 0.3 mA/V (ESR 80 R, C0 1.5 pF) << 1.5 mA/V (DS Gmcritmax). No LSE.',
+           xh - 10, yh - 14)
+    s.part('XTAL_4PIN', 'Y1', '16MHz CL8pF', xh + 20, yh + 6, {'1': 'HSE_IN', '2': 'GND', '3': 'HSE_OUT', '4': 'GND'},
+           fp('X3225', 'NX3225GA-16.000M-STD-CRG-2', '16 MHz, CL 8 pF, ESR <= 80 R'))
+    s.part(C, 'C31', '10pF C0G', xh, yh + 22, {'1': 'HSE_IN', '2': 'GND'}, fp('C0603'))
+    s.part(C, 'C32', '10pF C0G', xh + 40, yh + 22, {'1': 'HSE_OUT', '2': 'GND'}, fp('C0603'))
+
+    # Reset, boot, debug
+    xr, yr = 40, 160
+    s.part(C, 'C33', '100nF', xr, yr, {'1': 'NRST', '2': 'GND'}, fp('C0603', '', 'NRST'))
+    s.part(R, 'R7', '10k', xr + 16, yr, {'1': 'BOOT0', '2': 'GND'}, fp('R0603', '', 'BOOT0 pull-down: boot from flash'))
+    s.part('TP', 'TP6', 'BOOT0', xr + 32, yr, {'1': 'BOOT0'}, fp('TP'))
+    s.text('J3: Tag-Connect TC2030-IDC footprint (no part), as on the brain. Pin 6 = SWO (PB3).', xr - 10, yr + 14)
+    s.part('TC2030_SWD', 'J3', 'TC2030-IDC', xr + 20, yr + 32,
+           {'1': '+3V3', '2': 'SWDIO', '3': 'NRST', '4': 'SWCLK', '5': 'GND', '6': 'SWO'},
+           fp('TC2030', 'TC2030-IDC (cable, footprint only)'))
+    s.part('TP', 'TP7', 'UART_TX', xr + 60, yr + 32, {'1': 'UART_TX'}, fp('TP', '', 'USART1 TX debug log'))
+    s.part(R, 'R8', '1k', xr, yr + 62, {'1': 'STATUS_LED', '2': 'STATUS_LED_A'}, fp('R0603'))
+    s.part('LED', 'D3', 'Red', xr + 20, yr + 62, {'1': 'GND', '2': 'STATUS_LED_A'},
+           fp('LED0603', 'LTST-C191KRKT', 'Status LED, active high'))
+
+    # Graphics flash
+    xf, yf = 320, 50
+    s.text('U5 W25Q128JVSIQ, quad SPI on OCTOSPI1 port 1. The -IQ part ships with QE = 1, so /WP = IO2 and\n'
+           '/HOLD = IO3 work in quad mode with no pull-ups. NCS pulled up so the flash stays deselected during reset.',
+           xf - 30, yf - 22)
+    s.part('SPI_MEM_SOIC8', 'U5', 'W25Q128JVSIQ', xf, yf,
+           {'1': 'QSPI_NCS', '2': 'QSPI_IO1', '3': 'QSPI_IO2', '4': 'GND', '5': 'QSPI_IO0', '6': 'QSPI_CLK',
+            '7': 'QSPI_IO3', '8': '+3V3'},
+           fp('SOIC8W', 'W25Q128JVSIQ', '16 MB quad-SPI NOR: graphics and fonts'))
+    s.part(R, 'R11', '10k', xf - 30, yf + 24, {'1': '+3V3', '2': 'QSPI_NCS'}, fp('R0603', '', 'NCS pull-up'))
+    s.part(C, 'C34', '100nF', xf, yf + 24, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'U5 VCC'))
+
+    # I2C pull-ups for the ring-board sensor
+    xi, yi = 320, 110
+    s.text('I2C1 pull-ups for the VEML7700 on the ring board.', xi - 30, yi - 10)
+    s.part(R, 'R9', '4.7k', xi - 20, yi, {'1': '+3V3', '2': 'I2C_SCL'}, fp('R0603'), globs=G)
+    s.part(R, 'R10', '4.7k', xi, yi, {'1': '+3V3', '2': 'I2C_SDA'}, fp('R0603'), globs=G)
     return s
 
 
@@ -609,7 +759,7 @@ def project_file(subs):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    subs = [power_sheet()]
+    subs = [power_sheet(), mcu_sheet()]
     allnets = {}
     for s in subs:
         allnets.update(s.write())

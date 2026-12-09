@@ -13,7 +13,7 @@
 		(comment 2 "Sheet 1")
 	)
 	(lib_symbols)
-	(text "Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link)."
+	(text "Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: display + backlight, CAN, IO (bar-ends, buttons, ring-board link)."
 		(exclude_from_sim no)
 		(at 40 40 0)
 		(effects
@@ -66,6 +66,52 @@
 			(project "cb750_gauge"
 				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
 					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 110 100)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8cf10122-6d77-5abe-88eb-de323b77fec9")
+		(property "Sheetname" "MCU & graphics flash"
+			(at 110 99.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 110 142.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_gauge"
+				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
+					(page "3")
 				)
 			)
 		)

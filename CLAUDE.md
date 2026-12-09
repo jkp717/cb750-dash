@@ -25,7 +25,7 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 |---|---|
 | `hardware/brain_revA/HANDOFF.md` | Design decisions, MCU pin map (section 7), input behaviour (section 9), open items |
 | `hardware/brain_revA/WIRING.md` | J1 bike harness / J2 gauge wiring, grounding |
-| `hardware/gauge_revA/` | Gauge board Rev A: KiCad project (draft; power sheet drawn). `README.md`: decisions, LED ring plan, schematic notes, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/`: MCU pin check, schematic generator |
+| `hardware/gauge_revA/` | Gauge board Rev A: KiCad project (draft; power and MCU + flash sheets drawn). `README.md`: decisions, LED ring plan, schematic notes, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/`: MCU pin check, schematic generator |
 | `firmware/README.md` | Firmware layout, module list, not-done list, placeholders |
 | `firmware/cb750_brain/` | STM32CubeIDE project (`cb750_brain.ioc`) |
 | `firmware/app/` | Hand-written modules (drivers, inputs, storage, logic, BLE, CAN) |
@@ -35,7 +35,8 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 
 ## Build and test
 
-- **Desktop:** STM32CubeIDE (GCC 14.3), working copy `C:\dev\cb750-dash`. The laptop has no firmware toolchain; KiCad 10.0.8 is installed there.
+- **Desktop:** STM32CubeIDE (GCC 14.3), working copy `C:\dev\cb750-dash`. The laptop has no firmware toolchain; KiCad 10.0.8 is installed there. Desktop KiCad 10.0.8: `F:\KiCad`
+  (`F:\KiCad\bin\kicad-cli.exe` for ERC, netlist and BOM export).
 - **Firmware:** build `cb750_brain` Debug in CubeIDE. Headless (close the GUI workspace first, or use a
   separate `-data` folder). CubeIDE 2.3.0 is installed in `F:\ST\STM32CubeIDE\STM32CubeIDE_2.3.0\STM32CubeIDE\`:
   ```

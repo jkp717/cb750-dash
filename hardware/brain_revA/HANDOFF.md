@@ -6,7 +6,7 @@
 - **Brain board Rev A hardware:** schematic and PCB done. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues. Gerbers exported (`gerbers.zip`). The PCB is being ordered from JLCPCB, and all parts from Mouser (cart `Cart_Dec04_0136PM.xls`).
 - **Next:** brain firmware (this document's section 8 onward is written for that), then hardware bring-up once boards and parts arrive.
 - **Firmware (started 2026-12-04):** in this repo under `firmware/` (GitHub `jkp717/cb750-dash`, branch `main`). STM32CubeIDE toolchain; the CubeMX project is generated on Josh's desktop from `firmware/docs/cubemx_checklist.md`. Hardware-independent modules live in `firmware/app/`.
-- **Gauge board:** Rev A schematic in progress in `../gauge_revA/` (power sheet drawn 2026-12-09). Decisions and open items: `../gauge_revA/README.md`, which supersedes the gauge rows in section 3.
+- **Gauge board:** Rev A schematic in progress in `../gauge_revA/` (power and MCU + flash sheets drawn 2026-12-09). Decisions and open items: `../gauge_revA/README.md`, which supersedes the gauge rows in section 3.
 
 ---
 
@@ -43,7 +43,7 @@
 | Enclosure | Hammond 1455D801, board in the **lowest slot**; 3D-printed end plates (ASA, PC or nylon) | The antenna end must face a plastic end plate. |
 | Wiring | No board connectors. J1 = 14-wire 22 AWG pigtail soldered to pads (cable-tie slots) to a sealed inline connector. J2 = 4 wires 20 AWG. | Headers are too tall for the enclosure. |
 | Supplier swaps (2026-12-04) | BAT54S → onsemi SBAT54SLT1G; F2 → Bel 0ZCK0010AF2G; U12 → Nexperia 74LVC14APW,118 | All drop-in; schematic MPNs updated. |
-| Gauge MCU | STM32U599VJT6 (LQFP-100), built-in FDCAN, LTDC + NeoChrom GPU, TouchGFX | 24-bit LTDC fits on LQFP-100 (pin check 2026-12-09, `../gauge_revA/README.md`); confirm in CubeMX once the gauge `.ioc` exists. LDO vs. SMPS variant open. |
+| Gauge MCU | STM32U599VJT6 (LQFP-100, internal LDO variant), built-in FDCAN, LTDC + NeoChrom GPU, TouchGFX; 16 MHz HSE, no LSE | 24-bit LTDC fits on LQFP-100; pin map in `../gauge_revA/README.md` (2026-12-09). Confirm in CubeMX once the gauge `.ioc` exists. |
 | Display | DLC DLC-T2.8CHR#1 (full reference: `hardware/gauge_revA/display_DLC-T2.8CHR1.md`): 2.8" round IPS, 480×480, 1000 nits, 24-bit RGB, ST7701S driver set up over 3-wire SPI, 40-pin 0.5 mm FPC | FPC connector: Hirose FH12-40S-0.5SH(55) (or FH12A top-contact). Backlight 2×4 LEDs, 120 mA at about 12 V, TPS61169 boost from 5 V. |
 | Gauge housing | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge (decided 2026-12-08) | Rectangular/square panels behind a round window were considered and rejected: in this housing they show at most a ~55 mm circle vs ~71 mm for the round panel. Measure the current gauge's inner diameter and usable depth before the mechanical design. |
 
@@ -255,7 +255,7 @@ The Docs design spec was written before the hardware was finished. Where it disa
 3. Bench-test the Hall speed sensor at 5 V.
 4. Measure bar-end light current; set the F3 rating. (2026-12-08: bar-ends will be **LED**; budget in
    `../gauge_revA/README.md` shows 3 A should hold. Confirm by measurement.)
-5. Gauge board: finish the schematic (MCU + flash, display + backlight, CAN, IO sheets), then PCB. Gauge open items are in `../gauge_revA/README.md`.
+5. Gauge board: finish the schematic (display + backlight, CAN, IO sheets; power and MCU + flash are drawn), then PCB. Gauge open items are in `../gauge_revA/README.md`.
 6. Firmware: assign CAN IDs and frame layouts; decide CAN-FD data rate; check the WB15 BLE stack size vs. app/bootloader budget.
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
 

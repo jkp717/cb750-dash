@@ -817,6 +817,10 @@
     [
       "2940eb86-5490-5989-9ef7-724a7a78d2e2",
       "Power input, protection & regulation"
+    ],
+    [
+      "8cf10122-6d77-5abe-88eb-de323b77fec9",
+      "MCU & graphics flash"
     ]
   ],
   "text_variables": {},

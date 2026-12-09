@@ -25,7 +25,10 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 | Main board | **One round board** (~80–84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a connector on the rear | 2026-12-09 |
 | Bar-ends | **Running + turn, 3 wires each** (running, turn, GND). One BTS7200-2EPA per side: CH0 running, CH1 turn. | 2026-12-09 |
 | Colour depth | **24-bit LTDC**: available on the U599 LQFP-100 (pin check below) | 2026-12-09 |
-| Graphics flash | **W25Q128JV 16 MB quad-SPI NOR** (same part as the brain) on OCTOSPI1 port 1: PA6 IO3, PA7 IO2, PB0 IO1, PB1 IO0, PB10 CLK, PC11 NCS. Holds graphics/fonts, so code stays in internal flash. | 2026-12-09 |
+| Graphics flash | **W25Q128JV 16 MB quad-SPI NOR** (same part as the brain) on OCTOSPI1 port 1: PA6 IO3, PA7 IO2, PB0 IO1, PB1 IO0, PB10 CLK, PA4 NCS (moved from PC11 so all six pins sit on one side of the MCU). Holds graphics/fonts, so code stays in internal flash. | 2026-12-09 |
+| MCU variant | **STM32U599VJT6** (internal LDO, no SMPS inductor, 75 usable I/O) | 2026-12-09 |
+| Clocks | **16 MHz HSE crystal** (FDCAN/LTDC accuracy), **no LSE** (time of day comes from the brain); PC14/PC15 spare | 2026-12-09 |
+| MCU pin map | Table under "MCU pin map" below | 2026-12-09 |
 
 ## Face LED ring (working plan, 2026-12-08)
 
@@ -131,9 +134,33 @@ SWD, HSE, LSE and BOOT0 kept free.
 - I²C must be I2C1–I2C4.
 - Checks routing only, not clocks or I/O speed. Confirm in CubeMX once the gauge `.ioc` exists.
 
+## MCU pin map (STM32U599VJT6, decided 2026-12-09)
+
+Drawn on `mcu.kicad_sch`; `MCU_NETS` in `tools/gen_gauge.py` is the same table. Every alternate function below was
+checked against ST's pin data.
+
+| Function | Pins |
+|---|---|
+| LTDC 24-bit | R0 PE2, R1 PE3, R2 PE15, R3–R7 PD8–PD12 · G0 PE5, G1 PE6, G2–G7 PE9–PE14 · B0 PE4, B1 PB2, B2 PD14, B3 PD15, B4 PD0, B5 PD1, B6 PE7, B7 PE8 · CLK PD3, HSYNC PE0, VSYNC PE1, DE PD6 |
+| Quad-SPI flash (OCTOSPI1 P1) | IO0 PB1, IO1 PB0, IO2 PA7, IO3 PA6, CLK PB10, NCS PA4 |
+| Display set-up (SPI2, 3-wire 9-bit) | CS PB12, SCL PB13, SDA PB15 (bidirectional); RESET PB14; DISP_EN PD4 (display pin 31) |
+| CAN | FDCAN1 RX PA11, TX PA12; transceiver STBY PA10 |
+| Bar-ends (2× BTS7200) | L run PA0, L turn PA1, R run PA2, R turn PA3 (TIM2 CH1–4: running lights can be PWM-dimmed); DEN L PA5, DEN R PC4, DSEL (shared) PC5; IS L PC2, IS R PC3 (ADC1) |
+| ADC1 | VIN_SENSE PC0 (IN1), buttons PC1 (IN2), IS L PC2 (IN3), IS R PC3 (IN4) |
+| Ring board | LED data PB5 (SPI1/SPI3 MOSI or TIM3_CH2, so SPI or timer encoding both work), DOUT return PC7, I²C1 SCL PB6 / SDA PB7 (4.7 k pull-ups on the main board) |
+| Backlight | BL_PWM PC6 (TIM8_CH1 / TIM3_CH1) to the TPS61169 CTRL pin |
+| Debug / system | SWD PA13/PA14, SWO PB3, NRST → Tag-Connect TC2030 (J3, as on the brain); USART1 TX PA9 → TP7; status LED PC8 (active high); BOOT0 10 k pull-down + TP6; HSE PH0/PH1 |
+| Spare (no-connect) | PA8, PA15, PB4, PB8, PB9, PC9–PC15, PD2, PD5, PD7, PD13 |
+
+Supply pins (ST DS13086 / AN5373): 100 nF at each VDD + 10 µF bulk; VBAT and VDDUSB tied to 3V3 with 100 nF (no backup
+cell, USB unused); VCAP 4.7 µF low-ESR; VDDA through a ferrite from 3V3 with 1 µF + 100 nF, VREF+ = VDDA with 100 nF.
+HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
+
 ## Schematic (KiCad project in this folder, draft)
 
-Sheets: power (drawn 2026-12-09); MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link) to do.
+Sheets: power (drawn 2026-12-09), MCU + flash (`mcu.kicad_sch`, generated 2026-12-09, layout not yet tidied);
+display + backlight, CAN, IO (bar-ends, buttons, ring-board link) to do. Until those exist, ERC lists the MCU's
+cross-sheet labels (LTDC_*, DISP_*, CAN_*, BAR_*, ...) and CANH/CANL as isolated; that is expected.
 
 **Power sheet** (`power.kicad_sch`):
 - J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
@@ -166,6 +193,5 @@ made in KiCad carry over. The power sheet layout and the LMR16030 / AP7361C symb
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
    assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
 5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
-6. MCU variant: STM32U599VJT6 (internal LDO, 3 more I/O, no SMPS inductor) vs. STM32U599VJT6Q (SMPS, ~20–40 mA
-   less at 3.3 V). Check Mouser stock.
+6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
