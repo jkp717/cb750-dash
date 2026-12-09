@@ -806,7 +806,7 @@
         "uuid": "f1465fa5-5c31-546c-83f0-46b5c557fa59"
       }
     ],
-    "used_designators": "",
+    "used_designators": "#PWR334,#PWR351",
     "variants": []
   },
   "sheets": [

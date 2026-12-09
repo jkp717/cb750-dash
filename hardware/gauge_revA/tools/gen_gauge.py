@@ -515,7 +515,7 @@ def power_sheet():
     s.text('3.3 V: LDO from 5 V. ~0.3 A max -> 0.5 W in SOT-223 (theta-JA ~60 C/W with a copper pour).', x4 - 20, y4 - 22)
     s.part('AP7361C', 'U3', 'AP7361C-33E-13', x4, y4, {'1': '+5V', '3': '+3V3', '2': 'GND'},
            fp('SOT223', 'AP7361C-33E-13', '1 A LDO, SOT-223 (pin 1 IN, 2 GND/tab, 3 OUT)'))
-    s.part(C, 'C14', '4.7uF 16V X7R', x4 - 30, y4 + 12, {'1': '+5V', '2': 'GND'}, fp('C0805'))
+    s.part(C, 'C14', '4.7uF 16V X7R', x4 - 30, y4 + 12, {'1': 'GND', '2': '+5V'}, fp('C0805'))
     s.part(C, 'C15', '10uF 10V X7R', x4 + 30, y4 + 12, {'1': '+3V3', '2': 'GND'}, fp('C0805'))
     s.part(C, 'C16', '100nF', x4 + 30, y4 + 22, {'1': '+3V3', '2': 'GND'}, fp('C0603'))
 

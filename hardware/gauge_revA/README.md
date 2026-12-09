@@ -184,6 +184,11 @@ does, for fresh drafts), and new sheets reuse any symbol already embedded in an 
 made in KiCad carry over. The power sheet layout and the LMR16030 / AP7361C symbols were edited by hand
 (2026-12-09); new sheet boxes go on the root sheet by hand.
 
+**Checks after every edit** (KiCad closed): `F:\KiCad\bin\kicad-cli.exe sch erc` (expect 0 errors), then export the
+netlist (`sch export netlist --format kicadsexpr`) and run `tools/checknet.py <netlist> <intended json>` (the
+generator writes the JSON to `%TEMP%`). `tools/snapgrid.py <sheet>` moves parts placed off the 1.27 mm grid back onto
+it (re-run both checks afterwards).
+
 ## Open
 
 1. Measure the current gauge housing: **inner diameter** and **usable depth**. Sets board diameter, bezel opening and
