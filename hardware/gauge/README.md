@@ -3,6 +3,17 @@
 Not designed yet. This file collects the decisions and open questions as the gauge takes shape. Brain-side context:
 `../brain_revA/HANDOFF.md` (section 3 for the gauge BOM-level choices, section 10 for gauge behaviour the brain supports).
 
+## Part selection rules (hand hot-air assembly)
+
+Josh solders both boards by hand with hot air, so every part must be easy to place and reflow that way:
+- **Packages with visible leads first** (SOIC, TSSOP, SOT-23, LQFP). Lead pitch ≥ 0.5 mm.
+- QFN/DFN/exposed-pad parts only when there is no leaded option; prefer ones with side-wettable flanks or larger pads.
+  The brain's LMR36006 (VQFN-HR) is about the limit.
+- **No BGA, WLCSP/CSP, or pitch below 0.5 mm.**
+- Passives **0603 minimum** (0805 where space allows); 0402 only if a part needs it (the gauge has no RF).
+- Avoid SC-70/SOT-363 when a SOT-23 version exists.
+- About 0.5 mm between parts; **no ICs on the bottom**. In stock now at Mouser.
+
 ## Decided
 
 | Area | Decision | Date |
