@@ -18,7 +18,7 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 
 | Area | Decision | Date |
 |---|---|---|
-| Housing | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge | 2026-12-08 |
+| Housing | **AutoMeter 5204** (3-3/8" pedestal mount, black powder-coated steel cup) with a **custom bezel and lens** (see "Housing" below). Replaces the earlier ≤ 3.7" / 55 mm target. | 2026-12-09 |
 | Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
 | Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
 | LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
@@ -119,7 +119,7 @@ LED bar-ends fit within F3 = 3 A with margin. Still measure the chosen bar-ends'
 is fine at 4 A.
 - LED data from the U599 by SPI or timer + DMA, through the 5 V buffer above.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
-- Ring board outer diameter ≳ 84 mm. Depends on the housing's inner diameter.
+- Ring board outer diameter ≈ 82 mm (fits inside the AutoMeter cup, see "Housing").
 
 ## MCU pin check (2026-12-09)
 
@@ -219,10 +219,27 @@ netlist (`sch export netlist --format kicadsexpr`) and run `tools/checknet.py <n
 generator writes the JSON to `%TEMP%`). `tools/snapgrid.py <sheet>` moves parts placed off the 1.27 mm grid back onto
 it (re-run both checks afterwards).
 
+## Housing (decided 2026-12-09)
+
+**AutoMeter 5204**: 3-3/8" pedestal gauge mount, black powder-coated steel cup, strap, spacer and black aluminium base
+(two 1/4-20 screws lock the angle; base mounts with two #10 screws or band clamps). Closed domed back with a centre hole,
+a rubber grommet (harness entry) and a slot. **The cup has no front lip**: a normal gauge's own bezel covers the edge, so
+we make our own:
+- **Custom bezel and lens** (printed or machined): clear lens over the display and LED ring, sealed with an O-ring or
+  gasket; light barrier between ring LEDs and display edge, diffuser, VEML7700 window, engraved indicator labels.
+- **Printed inner carrier** holding main board, display and ring board at fixed spacing (sets the J8 Samtec heights).
+
+Known from AutoMeter's cup instructions (2650-1774-00 Rev. A): the cup takes 3-3/8" (85.7 mm) gauge cases measuring
+1-1/2" (38 mm) behind the bezel, 1-3/4" (44 mm) for deep-case gauges with flattened terminals. So plan for **≤ ~38 mm
+behind the bezel** and a board / carrier diameter of **~82 mm**. One buyer reports 3" overall cup depth (probably to the
+dome). No official dimension drawing is published.
+
+To measure on the real cup: inside diameter at the front edge and ~30 mm deep (taper?), depth front edge → inside of the
+back (centre and where the dome starts), rear hole and slot size, outside diameter and wall thickness.
+
 ## Open
 
-1. Measure the current gauge housing: **inner diameter** and **usable depth**. Sets board diameter, bezel opening and
-   ring width.
+1. Buy the AutoMeter 5204 and measure it (list under "Housing"). Sets board diameter, carrier, bezel and ring width.
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
