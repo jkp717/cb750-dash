@@ -11,6 +11,10 @@ Not designed yet. This file collects the decisions and open questions as the gau
 | Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
 | Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
 | LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
+| Main board | **One round board** (~80–84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a connector on the rear | 2026-12-09 |
+| Bar-ends | **Running + turn, 3 wires each** (running, turn, GND). One BTS7200-2EPA per side: CH0 running, CH1 turn. | 2026-12-09 |
+| Colour depth | **24-bit LTDC**: available on the U599 LQFP-100 (pin check below) | 2026-12-09 |
+| Graphics flash | **W25Q128JV 16 MB quad-SPI NOR** (same part as the brain) on OCTOSPI1 port 1: PA6 IO3, PA7 IO2, PB0 IO1, PB1 IO0, PB10 CLK, PC11 NCS. Holds graphics/fonts, so code stays in internal flash. | 2026-12-09 |
 
 ## Face LED ring (working plan, 2026-12-08)
 
@@ -98,10 +102,26 @@ is fine at 4 A.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
 - Ring board outer diameter ≳ 84 mm. Depends on the housing's inner diameter.
 
+## MCU pin check (2026-12-09)
+
+Checked with `tools/pinsolve.py` against ST's pin database (`STM32_open_pin_data`, the data CubeMX uses). Requirement:
+24-bit LTDC (28), FDCAN, I²C, debug UART TX, LED data + backlight PWM (timer or SPI), 4 ADC (buttons, VIN, IS left,
+IS right), 14 GPIO (display SPI + reset, CAN STBY, BTS7200 IN/DEN/DSEL, LED DOUT return, status LED), quad-SPI flash.
+SWD, HSE, LSE and BOOT0 kept free.
+
+| Part | Usable I/O | Without flash | With flash |
+|---|---|---|---|
+| STM32U599VJT6 (LDO) | 75 | 22 spare | 16 spare |
+| STM32U599VJT6Q (SMPS) | 72 | 19 spare | 13 spare |
+
+- LTDC pins are fixed (25 of 28 signals have only one pin): PE0, PE4–PE15, PD0/1/3/6, PD8–PD15. Choices: R0/R1 on
+  PC6/PC7 or PE2/PE3, B1 on PB8 or PB2.
+- Flash only fits on OCTOSPI1 port 1 (pins in the table above); port 2 does not.
+- I²C must be I2C1–I2C4.
+- Checks routing only, not clocks or I/O speed. Confirm in CubeMX once the gauge `.ioc` exists.
+
 ## Proposed, not yet decided
 
-- **One board** (round, ~80–84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a
-  connector on the rear. With the ring board decided, the main board no longer has to reach the LED radius.
 - **Input protection:** the gauge 12 V comes from the brain's F3 tap **before** the brain's ideal diode, so it has fuse
   + TVS (D3) only. Gauge needs its own reverse-polarity protection (LM74700 + FET as on the brain), a small local TVS,
   pi filter and bulk cap; all parts on the raw input rated for ~40 V.
@@ -114,4 +134,6 @@ is fine at 4 A.
 3. Check the two unclear dimensions on the display drawing (FPC 55 mm reference point, 6.75 mm).
 4. LED part choice (2020 vs 1515; larger package for the indicators?), stock at Mouser.
 5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
-6. U599 LQFP-100: confirm 24-bit LTDC in CubeMX (else 18-bit, COLMOD 0x66).
+6. MCU variant: STM32U599VJT6 (internal LDO, 3 more I/O, no SMPS inductor) vs. STM32U599VJT6Q (SMPS, ~20–40 mA
+   less at 3.3 V). Check Mouser stock.
+7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
