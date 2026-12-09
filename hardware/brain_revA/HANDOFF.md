@@ -255,7 +255,7 @@ The Docs design spec was written before the hardware was finished. Where it disa
 3. Bench-test the Hall speed sensor at 5 V.
 4. Measure bar-end light current; set the F3 rating. (2026-12-08: bar-ends will be **LED**; budget in
    `../gauge_revA/README.md` shows 3 A should hold. Confirm by measurement.)
-5. Gauge board: schematic drawn (all sheets, 2026-12-09); tidy the IO sheet, check stock, then PCB. Gauge open items are in `../gauge_revA/README.md`.
+5. Gauge board: schematic drawn (all sheets, 2026-12-09); check stock, then PCB. Gauge open items are in `../gauge_revA/README.md`.
 6. Firmware: assign CAN IDs and frame layouts; decide CAN-FD data rate; check the WB15 BLE stack size vs. app/bootloader budget.
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
 

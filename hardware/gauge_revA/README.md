@@ -163,8 +163,8 @@ HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
 
 ## Schematic (KiCad project in this folder, draft)
 
-Sheets (all drawn 2026-12-09): power, MCU + flash, display + backlight, CAN (laid out by hand); IO (`io.kicad_sch`,
-generated, layout not yet tidied). ERC: 0 errors, no isolated labels.
+Sheets (all drawn and laid out 2026-12-09): power, MCU + flash, display + backlight, CAN, IO. ERC: 0 errors, no
+isolated labels; the netlist matches the generator's intended nets.
 
 **Power sheet** (`power.kicad_sch`):
 - J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
