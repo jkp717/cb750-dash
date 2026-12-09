@@ -821,6 +821,10 @@
     [
       "8cf10122-6d77-5abe-88eb-de323b77fec9",
       "MCU & graphics flash"
+    ],
+    [
+      "ac79d6e1-aaad-5d83-bd1f-b9ca1367501e",
+      "Display & backlight"
     ]
   ],
   "text_variables": {},

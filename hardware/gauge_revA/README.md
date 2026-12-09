@@ -159,9 +159,9 @@ HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
 
 ## Schematic (KiCad project in this folder, draft)
 
-Sheets: power (drawn 2026-12-09), MCU + flash (`mcu.kicad_sch`, generated 2026-12-09, layout not yet tidied);
-display + backlight, CAN, IO (bar-ends, buttons, ring-board link) to do. Until those exist, ERC lists the MCU's
-cross-sheet labels (LTDC_*, DISP_*, CAN_*, BAR_*, ...) and CANH/CANL as isolated; that is expected.
+Sheets: power and MCU + flash (drawn and laid out 2026-12-09); display + backlight (`display.kicad_sch`,
+generated 2026-12-09, layout not yet tidied); CAN and IO (bar-ends, buttons, ring-board link) to do. Until those
+exist, ERC lists the MCU's CAN_*, BAR_*, BTN_ADC and LED_* labels and CANH/CANL as isolated; that is expected.
 
 **Power sheet** (`power.kicad_sch`):
 - J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
@@ -174,6 +174,15 @@ cross-sheet labels (LTDC_*, DISP_*, CAN_*, BAR_*, ...) and CANH/CANL as isolated
 - **3.3 V: U3 AP7361C-33E** LDO from 5 V (SOT-223).
 - `+5V_LED` to the ring board through F1 (1.5 A hold PTC), so a ring-board short doesn't drop the main 5 V.
 - `VIN_SENSE` = VIN_RP × 22/122, as on the brain. `PG_5V` = buck power-good (pulled up to 5 V; TP5).
+
+**Display sheet** (`display.kicad_sch`):
+- J4 Hirose FH12-40S-0.5SH(55) wired with the reversed pin order (panel pin n = J4 pin 41 − n); MP pads to GND.
+- Panel VDD 3.3 V with 4.7 µF + 100 nF at J4. PCLK through R12 22 Ω, placed at the MCU pin.
+- Reset defaults: RESET 10 k pull-down, DISP 100 k pull-down, CS 10 k pull-up (panel off and in reset until firmware
+  starts it; ST7701S: RESX low ≥ 10 µs, 5 ms before commands, 120 ms before Sleep Out).
+- Backlight: U6 TPS61169 (SC70-5, the only package) boost from 5 V: L3 10 µH (LPS4018), D4 PMEG6010CEH 60 V,
+  C39 2.2 µF 50 V, R_SET R17 1.69 Ω → 121 mA. BL_PWM (5–100 kHz) dims by scaling the current; R16 keeps it off
+  during MCU reset. Open-LED OVP 36–39 V, so D4/C39 are rated above 40 V.
 
 **Before ordering:** check every MPN in `cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
 session had no Mouser access), and the XAL6060-472 ratings.
@@ -199,5 +208,6 @@ it (re-run both checks afterwards).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
    assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
 5. Ring board mounting and spacing to the main board; 3.3 V wire vs local LDO for the sensor; DOUT return wire.
-6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet).
+6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet), and
+   TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).

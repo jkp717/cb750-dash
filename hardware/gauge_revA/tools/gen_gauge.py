@@ -165,6 +165,18 @@ def _mcu_sym():
 
 
 LIB['STM32U599VJT6'] = _mcu_sym()
+
+# Display panel FPC pins (DLC-T2.8CHR#1, panel pin -> signal). The FH12 connector sees them in reverse order:
+# FPC folded inward through the board slot, so panel pin n = connector pin 41 - n (display_DLC-T2.8CHR1.md).
+PANEL = dict(enumerate((['LEDK', 'LEDA', 'GND', 'VDD'] + [f'R{i}' for i in range(8)] + [f'G{i}' for i in range(8)]
+                        + [f'B{i}' for i in range(8)]
+                        + ['GND', 'PCLK', 'DISP', 'HS', 'VS', 'DE', 'NC', 'GND', 'SCL', 'CS', 'SDA', 'RESET']), start=1))
+assert len(PANEL) == 40
+LIB['FH12-40S'] = box_sym('FH12-40S', 'J', 20.32, 104.14,
+                          left=[(str(k), f'{PANEL[41 - k]}/p{41 - k}') for k in range(1, 41)],
+                          bottom=[('MP', 'MP')])
+LIB['TPS61169'] = box_sym('TPS61169', 'U', 12.7, 10.16, left=[('5', 'VIN'), ('4', 'CTRL')],
+                          right=[('1', 'SW'), ('3', 'FB')], bottom=[('2', 'GND')])
 PWR = {n: power_sym(n) for n in ('GND', '+5V', '+3V3', 'PWR_FLAG')}
 
 
@@ -373,7 +385,7 @@ class Sheet:
         if lib not in ('R', 'C', 'CP', 'L', 'F', 'D_TVS_Bi', 'DS', 'TP'):
             ys = [abs(p['y']) for p in pins] or [0]
             props = dict(props, _ref_dy=max(ys) + 2.54, _val_dy=max(ys) + 2.54)
-        self._sym_instance('gauge:' + lib, ref, value, x, y, props, sorted({p['num'] for p in pins}, key=lambda s: int(s)))
+        self._sym_instance('gauge:' + lib, ref, value, x, y, props, sorted({p['num'] for p in pins}, key=lambda s: (not s.isdigit(), int(s) if s.isdigit() else s)))
 
     def flag(self, net, x, y, glob=False):
         """PWR_FLAG on a net: flag pin -> short wire -> label/power symbol."""
@@ -435,6 +447,9 @@ FP = dict(
     LQFP100='Package_QFP:LQFP-100_14x14mm_P0.5mm', SOIC8W='Package_SO:SOIC-8_5.3x5.3mm_P1.27mm',
     X3225='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', TC2030='Connector:Tag-Connect_TC2030-IDC-FP_2x03_P1.27mm_Vertical',
     LED0603='LED_SMD:LED_0603_1608Metric', L0603='Inductor_SMD:L_0603_1608Metric',
+    FH12='Connector_FFC-FPC:Hirose_FH12-40S-0.5SH_1x40-1MP_P0.50mm_Horizontal',
+    SC70_5='Package_TO_SOT_SMD:SOT-353_SC-70-5', LPS4018='Inductor_SMD:L_Coilcraft_LPS4018',
+    SOD123F='Diode_SMD:D_SOD-123F', R0805='Resistor_SMD:R_0805_2012Metric',
 )
 
 
@@ -644,6 +659,67 @@ def mcu_sheet():
     return s
 
 
+# ---------------------------------------------------------------------------------------------- display sheet
+def display_sheet():
+    s = Sheet('display.kicad_sch', 'Display & backlight', 4, U('sheet', 'display'))
+    R, C = 'R', 'C'
+    panel_net = {'LEDK': 'BL_LEDK', 'LEDA': 'BL_VOUT', 'GND': 'GND', 'VDD': '+3V3', 'NC': None,
+                 'PCLK': 'DISP_PCLK', 'DISP': 'DISP_EN', 'HS': 'LTDC_HSYNC', 'VS': 'LTDC_VSYNC', 'DE': 'LTDC_DE',
+                 'SCL': 'DISP_SCL', 'CS': 'DISP_CS', 'SDA': 'DISP_SDA', 'RESET': 'DISP_RESET'}
+    panel_net.update({f'{c}{i}': f'LTDC_{c}{i}' for c in 'RGB' for i in range(8)})
+    G = {n for n in panel_net.values() if n and n.startswith(('LTDC_', 'DISP_')) and n != 'DISP_PCLK'} | {'BL_PWM', 'LTDC_CLK'}
+
+    xj, yj = 230, 150
+    nets = {str(k): panel_net[PANEL[41 - k]] for k in range(1, 41)}
+    nets['MP'] = 'GND'
+    s.text('J4: Hirose FH12-40S-0.5SH(55), bottom contact. The panel FPC goes rearward through the board slot and\n'
+           'folds INWARD onto the rear face, so panel pin n = connector pin 41 - n (pin names show the panel pin as /pN).\n'
+           'Re-check this if the fold direction or the connector orientation changes. MP pads to GND.',
+           xj - 60, yj - 72)
+    s.part('FH12-40S', 'J4', 'FH12-40S-0.5SH(55)', xj, yj, nets,
+           fp('FH12', 'FH12-40S-0.5SH(55)', '40-pin 0.5 mm FPC, bottom contact, for DLC-T2.8CHR#1'), globs=G)
+
+    # Panel logic supply and control lines
+    xl, yl = 60, 50
+    s.text('Panel VDD = 3.3 V (ST7701S VDD 2.5-3.6 V, VDDI <= 3.3 V; confirm with DLC).', xl - 20, yl - 14)
+    s.part(C, 'C35', '4.7uF 10V X7R', xl, yl, {'1': '+3V3', '2': 'GND'}, fp('C0805', '', 'Panel VDD, at J4'))
+    s.part(C, 'C36', '100nF', xl + 16, yl, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'Panel VDD, at J4'))
+
+    s.text('PCLK ~20.5 MHz: series resistor at the MCU pin (U4 PD3) damps ringing on the FPC.', xl - 20, yl + 16)
+    s.part(R, 'R12', '22R', xl + 10, yl + 28, {'1': 'LTDC_CLK', '2': 'DISP_PCLK'},
+           fp('R0603', '', 'PCLK series termination, place at U4'), globs=G)
+
+    s.text('Defaults while the MCU is in reset: panel held in reset, DISP off, set-up SPI deselected\n'
+           '(ST7701S: RESX low >= 10 us; 5 ms before commands; 120 ms before Sleep Out).', xl - 20, yl + 42)
+    s.part(R, 'R13', '10k', xl, yl + 60, {'1': 'DISP_RESET', '2': 'GND'}, fp('R0603', '', 'RESET pull-down'), globs=G)
+    s.part(R, 'R14', '100k', xl + 16, yl + 60, {'1': 'DISP_EN', '2': 'GND'}, fp('R0603', '', 'DISP pull-down'), globs=G)
+    s.part(R, 'R15', '10k', xl + 32, yl + 60, {'1': '+3V3', '2': 'DISP_CS'}, fp('R0603', '', 'CS pull-up'), globs=G)
+
+    # Backlight boost
+    xb, yb = 80, 190
+    s.text('Backlight: 2 strings x 4 LEDs inside the panel, 120 mA total at ~12 V (LEDA pin 2, LEDK pin 1).\n'
+           'TPS61169 boost from 5 V, 1.2 MHz. I_LED = 204 mV / R_SET = 0.204 / 1.69 = 121 mA.\n'
+           'BL_PWM 5-100 kHz on CTRL scales the current (analog dimming); CTRL low > 2.5 ms = off.\n'
+           'Open LED: OVP clamps SW at 36-39 V, so D4 and C39 are rated > 40 V.\n'
+           'L3: I_in ~0.4 A, ripple ~0.26 A -> peak ~0.55 A; start-up limit 0.72 A, I_LIM 1.2-2.4 A.\n'
+           'TPS61169 comes only in SC70-5 (0.65 mm pitch).',
+           xb - 40, yb - 44)
+    s.part('TPS61169', 'U6', 'TPS61169DCKR', xb, yb,
+           {'5': '+5V', '4': 'BL_PWM', '1': 'BL_SW', '3': 'BL_LEDK', '2': 'GND'},
+           fp('SC70_5', 'TPS61169DCKR', 'WLED boost, 38 V, 1.2 MHz, PWM-to-analog dimming'), globs=G)
+    s.part(C, 'C37', '4.7uF 10V X7R', xb - 40, yb + 16, {'1': '+5V', '2': 'GND'}, fp('C0805', '', 'U6 VIN'))
+    s.part(C, 'C38', '100nF', xb - 26, yb + 16, {'1': '+5V', '2': 'GND'}, fp('C0603', '', 'U6 VIN'))
+    s.part(R, 'R16', '100k', xb - 12, yb + 16, {'1': 'BL_PWM', '2': 'GND'}, fp('R0603', '', 'Backlight off until the MCU drives CTRL'), globs=G)
+    s.part('L', 'L3', '10uH', xb + 10, yb - 20, {'1': '+5V', '2': 'BL_SW'},
+           fp('LPS4018', 'LPS4018-103MRB', '10 uH shielded, Isat >= 1 A'))
+    s.part('DS', 'D4', 'PMEG6010CEH', xb + 40, yb - 8, {'1': 'BL_VOUT', '2': 'BL_SW'},
+           fp('SOD123F', 'PMEG6010CEH', '60 V 1 A Schottky'))
+    s.part(C, 'C39', '2.2uF 50V X7R', xb + 60, yb + 6, {'1': 'BL_VOUT', '2': 'GND'}, fp('C1206', '', 'Boost output, > 40 V'))
+    s.part(R, 'R17', '1.69R 1%', xb + 40, yb + 20, {'1': 'BL_LEDK', '2': 'GND'}, fp('R0805', '', 'R_SET: 120 mA LED current'))
+    s.part('TP', 'TP8', 'BL_VOUT', xb + 80, yb + 6, {'1': 'BL_VOUT'}, fp('TP'))
+    return s
+
+
 # ---------------------------------------------------------------------------------------------- root + project
 def root_sheet(subs):
     blocks = []
@@ -759,7 +835,7 @@ def project_file(subs):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    subs = [power_sheet(), mcu_sheet()]
+    subs = [power_sheet(), mcu_sheet(), display_sheet()]
     allnets = {}
     for s in subs:
         allnets.update(s.write())
