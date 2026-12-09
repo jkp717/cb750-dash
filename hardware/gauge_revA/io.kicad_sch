@@ -685,6 +685,222 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "gauge:CONN_1x07"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "CONN_1x07"
+				(at 0 -11.43 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "CONN_1x07_0_1"
+				(rectangle
+					(start -3.81 10.16)
+					(end 3.81 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "CONN_1x07_1_1"
+				(pin passive line
+					(at 6.35 7.62 180)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 5.08 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 2.54 180)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 0 180)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 -2.54 180)
+					(length 2.54)
+					(name "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 -5.08 180)
+					(length 2.54)
+					(name "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 -7.62 180)
+					(length 2.54)
+					(name "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "gauge:ESD2_SOT23"
 			(pin_names
 				(offset 1.016)
@@ -1183,222 +1399,6 @@
 						)
 					)
 					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "gauge:WIRE_PADS_7"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 11.43 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "WIRE_PADS_7"
-				(at 0 -11.43 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "WIRE_PADS_7_0_1"
-				(rectangle
-					(start -3.81 10.16)
-					(end 3.81 -10.16)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "WIRE_PADS_7_1_1"
-				(pin passive line
-					(at 6.35 7.62 180)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 5.08 180)
-					(length 2.54)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 2.54 180)
-					(length 2.54)
-					(name "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 0 180)
-					(length 2.54)
-					(name "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 -2.54 180)
-					(length 2.54)
-					(name "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 -5.08 180)
-					(length 2.54)
-					(name "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 6.35 -7.62 180)
-					(length 2.54)
-					(name "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8705,16 +8705,16 @@
 			)
 		)
 	)
-	(text "Ring board link, 7 soldered wires: 5 V LEDs (+5V_LED, PTC F1 on the power sheet), GND, LED data (5 V),\n3.3 V and I2C for the VEML7700, and the last LED DOUT back for chain-break detection.\nU10 lifts the 3.3 V LED data to 5 V (WS2812-class inputs need >= 0.7 VDD). The return is divided to 3.2 V."
+	(text "Ring board link: one board-to-board connector, Samtec 2.0 mm 1x7 (SMM socket here, TMM header on the\nring board). Through-hole socket on the main board FRONT face, in the band outside the display, soldered\nfrom the rear. One GND pin: no cable, and TMM/SMM contacts carry the 1 A LED current.\nExact SMM/TMM part numbers (socket height, pin length) TBD from the board-to-board gap.\nU10 lifts the 3.3 V LED data to 5 V (WS2812-class inputs need >= 0.7 VDD). The return is divided to 3.2 V."
 		(exclude_from_sim no)
-		(at 180 176 0)
+		(at 180 170 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "f328e29f-74ec-542c-ae30-93eb23c4fd4c")
+		(uuid "0aa25295-3dd5-5af4-9c95-8b6e11caf57a")
 	)
 	(wire
 		(pts
@@ -10163,29 +10163,49 @@
 		)
 		(uuid "3d584e42-ec82-5f53-8a27-346da824c2c8")
 	)
-	(wire
-		(pts
-			(xy 279.4 214.63) (xy 284.48 214.63)
+	(label "LED_DOUT_5V"
+		(at 279.4 214.63 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
 		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "037014b3-3667-55d9-8661-55bbfcf8de8f")
+		(uuid "bddf070d-acfb-591e-9569-03d0e3166f51")
 	)
 	(wire
 		(pts
-			(xy 284.48 214.63) (xy 284.48 212.09)
+			(xy 276.86 217.17) (xy 279.4 217.17)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c3fcf240-5e6a-5afb-9d2b-4118f50113f1")
+		(uuid "c72b729f-937d-5dd7-a2fe-4d9a8d036d33")
+	)
+	(wire
+		(pts
+			(xy 279.4 217.17) (xy 281.94 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "62c96d1c-f5e2-580d-a42a-65c4f4917415")
+	)
+	(wire
+		(pts
+			(xy 281.94 217.17) (xy 281.94 214.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7ccecd3-2913-5367-97b7-65b2b097bc80")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 284.48 212.09 0)
+		(at 281.94 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10195,7 +10215,7 @@
 		(dnp no)
 		(uuid "3646d015-d623-52a8-a461-420ab46e3784")
 		(property "Reference" "#PWR0626"
-			(at 284.48 217.09 0)
+			(at 281.94 219.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -10206,7 +10226,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 284.48 208.59 0)
+			(at 281.94 211.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10216,7 +10236,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 284.48 212.09 0)
+			(at 281.94 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -10227,7 +10247,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 284.48 212.09 0)
+			(at 281.94 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -10238,7 +10258,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 284.48 212.09 0)
+			(at 281.94 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -10249,7 +10269,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 284.48 212.09 0)
+			(at 281.94 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -10273,39 +10293,6 @@
 	)
 	(wire
 		(pts
-			(xy 276.86 217.17) (xy 279.4 217.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c72b729f-937d-5dd7-a2fe-4d9a8d036d33")
-	)
-	(global_label "I2C_SDA"
-		(shape passive)
-		(at 279.4 217.17 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "28fae22f-2a07-56c1-a578-cf935e957bc9")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 279.4 217.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
 			(xy 276.86 219.71) (xy 279.4 219.71)
 		)
 		(stroke
@@ -10314,7 +10301,7 @@
 		)
 		(uuid "75be6cf5-7c78-52ea-9635-412e6d7eaad7")
 	)
-	(global_label "I2C_SCL"
+	(global_label "I2C_SDA"
 		(shape passive)
 		(at 279.4 219.71 0)
 		(fields_autoplaced yes)
@@ -10324,7 +10311,7 @@
 			)
 			(justify left)
 		)
-		(uuid "a981b107-566a-5acb-9d14-a4dd9add7303")
+		(uuid "5c232770-10a4-5a53-9b24-974b82f92b58")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 279.4 219.71 0)
 			(hide yes)
@@ -10347,18 +10334,31 @@
 		)
 		(uuid "73dfad7a-4c6f-5a80-afab-efdaf6793818")
 	)
-	(label "LED_DOUT_5V"
+	(global_label "I2C_SCL"
+		(shape passive)
 		(at 279.4 222.25 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
-		(uuid "eef1c943-cc60-5956-bfac-8ee320c3dea1")
+		(uuid "ccdb5e18-24c6-524c-8fa6-2dbab79a4ff3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 279.4 222.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(symbol
-		(lib_id "gauge:WIRE_PADS_7")
+		(lib_id "gauge:CONN_1x07")
 		(at 270.51 214.63 0)
 		(unit 1)
 		(body_style 1)
@@ -10388,7 +10388,7 @@
 				)
 			)
 		)
-		(property "Footprint" "custom:SolderWire_1x07_P2.54mm_D0.8mm"
+		(property "Footprint" "Connector_PinSocket_2.00mm:PinSocket_1x07_P2.00mm_Vertical"
 			(at 270.51 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10410,7 +10410,7 @@
 				)
 			)
 		)
-		(property "Description" "1 +5V_LED, 2 GND, 3 LED data, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return"
+		(property "Description" "2.0 mm 1x7 socket to ring board: 1 +5V_LED, 2 GND, 3 LED data, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL"
 			(at 270.51 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10421,7 +10421,7 @@
 				)
 			)
 		)
-		(property "MPN" "(wire, soldered)"
+		(property "MPN" "Samtec SMM-107 (height TBD)"
 			(at 270.51 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -27,7 +27,7 @@
 "J5","Bar-end left","custom:SolderWire_1x03_P4.0mm_D1.2mm","(wire, soldered)","3 x 20 AWG: 1 running, 2 turn, 3 GND","1"
 "J6","Bar-end right","custom:SolderWire_1x03_P4.0mm_D1.2mm","(wire, soldered)","3 x 20 AWG: 1 running, 2 turn, 3 GND","1"
 "J7","Button pod","custom:SolderWire_1x03_P4.0mm_D1.2mm","(wire, soldered)","3 wires: 1 button A, 2 button B, 3 common (GND)","1"
-"J8","Ring board","custom:SolderWire_1x07_P2.54mm_D0.8mm","(wire, soldered)","1 +5V_LED, 2 GND, 3 LED data, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return","1"
+"J8","Ring board","Connector_PinSocket_2.00mm:PinSocket_1x07_P2.00mm_Vertical","Samtec SMM-107 (height TBD)","2.0 mm 1x7 socket to ring board: 1 +5V_LED, 2 GND, 3 LED data, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL","1"
 "L1","4.7uH","Inductor_SMD:L_Coilcraft_XAL6060-XXX","XAL6060-472MEC","Input pi filter","1"
 "L2","10uH","Inductor_SMD:L_Coilcraft_XAL6060-XXX","XAL6060-103MEC","10 uH, Isat 7.6 A (> 5.7 A max current limit), Irms 5 A","1"
 "L3","10uH","Inductor_SMD:L_Coilcraft_LPS4018","LPS4018-103MRB","10 uH shielded, Isat >= 1 A","1"

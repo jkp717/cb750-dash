@@ -151,7 +151,7 @@ LIB = {
                            top=[('5', 'VCC')], bottom=[('3', 'GND')]),
     'ESD2_SOT23': box_sym('ESD2_SOT23', 'D', 10.16, 7.62, left=[('1', 'IO1'), ('2', 'IO2')], bottom=[('3', 'GND')]),
     'WIRE_PADS_3': box_sym('WIRE_PADS_3', 'J', 7.62, 10.16, right=[('1', '1'), ('2', '2'), ('3', '3')]),
-    'WIRE_PADS_7': box_sym('WIRE_PADS_7', 'J', 7.62, 20.32, right=[(str(i), str(i)) for i in range(1, 8)]),
+    'CONN_1x07': box_sym('CONN_1x07', 'J', 7.62, 20.32, right=[(str(i), str(i)) for i in range(1, 8)]),
 }
 
 # STM32U599VJT6 (LQFP-100) pad -> pin name, from ST's STM32_open_pin_data (STM32U599VJTx.xml). PB11 is not bonded.
@@ -473,7 +473,8 @@ FP = dict(
     SOD123F='Diode_SMD:D_SOD-123F', R0805='Resistor_SMD:R_0805_2012Metric',
     SOIC8='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', SOT23='Package_TO_SOT_SMD:SOT-23',
     TSDSO14='Package_SO:Infineon_PG-TSDSO-14-22', SOT235='Package_TO_SOT_SMD:SOT-23-5',
-    W3='custom:SolderWire_1x03_P4.0mm_D1.2mm', W7='custom:SolderWire_1x07_P2.54mm_D0.8mm',
+    W3='custom:SolderWire_1x03_P4.0mm_D1.2mm',
+    SKT1x07='Connector_PinSocket_2.00mm:PinSocket_1x07_P2.00mm_Vertical',
 )
 
 
@@ -836,10 +837,12 @@ def io_sheet():
 
     # Ring board link
     xr, yr = 230, 200
-    s.text('Ring board link, 7 soldered wires: 5 V LEDs (+5V_LED, PTC F1 on the power sheet), GND, LED data (5 V),\n'
-           '3.3 V and I2C for the VEML7700, and the last LED DOUT back for chain-break detection.\n'
+    s.text('Ring board link: one board-to-board connector, Samtec 2.0 mm 1x7 (SMM socket here, TMM header on the\n'
+           'ring board). Through-hole socket on the main board FRONT face, in the band outside the display, soldered\n'
+           'from the rear. One GND pin: no cable, and TMM/SMM contacts carry the 1 A LED current.\n'
+           'Exact SMM/TMM part numbers (socket height, pin length) TBD from the board-to-board gap.\n'
            'U10 lifts the 3.3 V LED data to 5 V (WS2812-class inputs need >= 0.7 VDD). The return is divided to 3.2 V.',
-           xr - 50, yr - 24)
+           xr - 50, yr - 30)
     s.part('74AHCT1G125', 'U10', '74AHCT1G125GV', xr - 30, yr + 6,
            {'2': 'LED_DATA_3V3', '1': 'GND', '4': 'LED_DATA_BUF', '5': '+5V', '3': 'GND'},
            fp('SOT235', '74AHCT1G125GV,125', '3.3 V -> 5 V LED data buffer (TTL input levels)'), globs=G)
@@ -847,9 +850,11 @@ def io_sheet():
     s.part(R, 'R40', '33R', xr, yr + 2, {'1': 'LED_DATA_BUF', '2': 'LED_DATA_5V'}, fp('R0603', '', 'Data line series resistor'))
     s.part(R, 'R41', '10k', xr, yr + 28, {'1': 'LED_DOUT_5V', '2': 'LED_DOUT_RET'}, fp('R0603', '', 'Return divider top'), globs=G)
     s.part(R, 'R42', '18k', xr, yr + 42, {'1': 'LED_DOUT_RET', '2': 'GND'}, fp('R0603', '', 'Return divider: 5 V -> 3.2 V'), globs=G)
-    s.part('WIRE_PADS_7', 'J8', 'Ring board', xr + 40, yr + 14,
-           {'1': '+5V_LED', '2': 'GND', '3': 'LED_DATA_5V', '4': '+3V3', '5': 'I2C_SDA', '6': 'I2C_SCL', '7': 'LED_DOUT_5V'},
-           fp('W7', '(wire, soldered)', '1 +5V_LED, 2 GND, 3 LED data, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return'), globs=G)
+    s.part('CONN_1x07', 'J8', 'Ring board', xr + 40, yr + 14,
+           {'1': '+5V_LED', '2': 'GND', '3': 'LED_DATA_5V', '4': 'LED_DOUT_5V', '5': '+3V3', '6': 'I2C_SDA', '7': 'I2C_SCL'},
+           fp('SKT1x07', 'Samtec SMM-107 (height TBD)',
+              '2.0 mm 1x7 socket to ring board: 1 +5V_LED, 2 GND, 3 LED data, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL'),
+           globs=G)
     s.part('TP', 'TP11', 'LED_DATA_5V', xr + 10, yr - 8, {'1': 'LED_DATA_5V'}, fp('TP'))
     return s
 

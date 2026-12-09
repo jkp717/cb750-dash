@@ -1,4 +1,4 @@
-# Gauge board — working notes
+﻿# Gauge board â€” working notes
 
 Schematic in progress (KiCad project in this folder). This file collects the decisions and open questions as the gauge takes shape. Brain-side context:
 `../brain_revA/HANDOFF.md` (section 3 for the gauge BOM-level choices, section 10 for gauge behaviour the brain supports).
@@ -6,7 +6,7 @@ Schematic in progress (KiCad project in this folder). This file collects the dec
 ## Part selection rules (hand hot-air assembly)
 
 Josh solders both boards by hand with hot air, so every part must be easy to place and reflow that way:
-- **Packages with visible leads first** (SOIC, TSSOP, SOT-23, LQFP). Lead pitch ≥ 0.5 mm.
+- **Packages with visible leads first** (SOIC, TSSOP, SOT-23, LQFP). Lead pitch â‰¥ 0.5 mm.
 - QFN/DFN/exposed-pad parts only when there is no leaded option; prefer ones with side-wettable flanks or larger pads.
   The brain's LMR36006 (VQFN-HR) is about the limit.
 - **No BGA, WLCSP/CSP, or pitch below 0.5 mm.**
@@ -18,15 +18,15 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 
 | Area | Decision | Date |
 |---|---|---|
-| Housing | **≤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge | 2026-12-08 |
-| Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
+| Housing | **â‰¤ 3.7" (94 mm) outside diameter**, about 2.17" (55 mm) deep, same size as the current gauge | 2026-12-08 |
+| Display | DLC DLC-T2.8CHR#1, 2.8" round 480Ã—480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
 | Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
 | LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
-| Main board | **One round board** (~80–84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a connector on the rear | 2026-12-09 |
+| Main board | **One round board** (~80â€“84 mm): display on the front, all parts on the rear, FPC folded back through a slot to a connector on the rear | 2026-12-09 |
 | Bar-ends | **Running + turn, 3 wires each** (running, turn, GND). One BTS7200-2EPA per side: CH0 running, CH1 turn. | 2026-12-09 |
 | Colour depth | **24-bit LTDC**: available on the U599 LQFP-100 (pin check below) | 2026-12-09 |
 | Graphics flash | **W25Q128JV 16 MB quad-SPI NOR** (same part as the brain) on OCTOSPI1 port 1: PA6 IO3, PA7 IO2, PB0 IO1, PB1 IO0, PB10 CLK, PA4 NCS (moved from PC11 so all six pins sit on one side of the MCU). Holds graphics/fonts, so code stays in internal flash. | 2026-12-09 |
-| Display connector | **Hirose FH12-40S-0.5SH(55)**, bottom contact; FPC through a slot, folded inward to the rear face; panel pin n = connector pin 41 − n (`display_DLC-T2.8CHR1.md`) | 2026-12-09 |
+| Display connector | **Hirose FH12-40S-0.5SH(55)**, bottom contact; FPC through a slot, folded inward to the rear face; panel pin n = connector pin 41 âˆ’ n (`display_DLC-T2.8CHR1.md`) | 2026-12-09 |
 | MCU variant | **STM32U599VJT6** (internal LDO, no SMPS inductor, 75 usable I/O) | 2026-12-09 |
 | Clocks | **16 MHz HSE crystal** (FDCAN/LTDC accuracy), **no LSE** (time of day comes from the brain); PC14/PC15 spare | 2026-12-09 |
 | MCU pin map | Table under "MCU pin map" below | 2026-12-09 |
@@ -36,29 +36,29 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 Concept renders: `concepts/` (SVG, true scale 5 px = 1 mm; regenerate with `concepts/gen.py <out-dir>`). Variants 5a
 (left-to-right fill), 5b (both ends fill toward 12 o'clock), 5c (shift flash).
 
-**Geometry.** Visible ring between the display glass (r 37.1 mm) and the bezel opening (r ≈ 41 mm, assumed): one row of
-LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'clock, so nothing goes there.
+**Geometry.** Visible ring between the display glass (r 37.1 mm) and the bezel opening (r â‰ˆ 41 mm, assumed): one row of
+LEDs at r â‰ˆ 39 mm. The panel's chin and FPC block about Â±27Â° around 6 o'clock, so nothing goes there.
 
 **RPM bar**
-- About **45 addressable RGB LEDs** in 2.0 mm packages (WS2812-2020 class, ~3.7 mm pitch) over the top **236°**
-  (−118° … +118° from 12 o'clock). 1.5 mm parts would allow ~60; 45 is the working number.
-- Rev-light behaviour in the style of SimHub dashes, all as settings: colour ramp (green → yellow → red), fill style
+- About **45 addressable RGB LEDs** in 2.0 mm packages (WS2812-2020 class, ~3.7 mm pitch) over the top **236Â°**
+  (âˆ’118Â° â€¦ +118Â° from 12 o'clock). 1.5 mm parts would allow ~60; 45 is the working number.
+- Rev-light behaviour in the style of SimHub dashes, all as settings: colour ramp (green â†’ yellow â†’ red), fill style
   (left-to-right, or both ends toward the top), shift stages (e.g. 90 % / 95 % of the shift RPM), whole-bar flash past
   the shift point, brightness.
-- RPM scale (×1000) printed or engraved on the bezel next to the bar.
+- RPM scale (Ã—1000) printed or engraved on the bezel next to the bar.
 - Fed by SPEED_RPM (0x101, 50 Hz); smooth by interpolating between frames if needed.
 
 **Indicator LEDs (6, physically separate from the RPM bar)**
-- In the bottom gap between the ends of the RPM bar and the chin, 3 per side, divider on the bezel at ±126°:
+- In the bottom gap between the ends of the RPM bar and the chin, 3 per side, divider on the bezel at Â±126Â°:
 
   | Side | ~Angle | LED | Colour |
   |---|---|---|---|
-  | Left | −134° | Left turn | Green |
-  | Left | −143° | Neutral | Green |
-  | Left | −152° | Oil pressure | Red |
-  | Right | +134° | Right turn | Green |
-  | Right | +143° | High beam | Blue |
-  | Right | +152° | Oil temperature | Amber |
+  | Left | âˆ’134Â° | Left turn | Green |
+  | Left | âˆ’143Â° | Neutral | Green |
+  | Left | âˆ’152Â° | Oil pressure | Red |
+  | Right | +134Â° | Right turn | Green |
+  | Right | +143Â° | High beam | Blue |
+  | Right | +152Â° | Oil temperature | Amber |
 
 - Addressable RGB LEDs, **first in the same chain as the RPM bar** (see "Ring board" below). Colours above are set in
   firmware.
@@ -70,25 +70,29 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
 
 - **C-shaped PCB**, open at 6 o'clock (panel chin and FPC pass through the gap), mounted in front of the main board at
   about the display's front plane, so the LEDs sit next to the glass. Keeps both boards single-sided (hand reflow).
-  Ring width ~4–6 mm, wider where it hides under the bezel lip.
+  Ring width ~4â€“6 mm, wider where it hides under the bezel lip.
 - **One addressable chain, 51 LEDs:** the 6 indicators first (nearest the MCU), then the 45 RPM LEDs. A failed RPM LED
   can't affect the indicators; only a fault in the data line or one of the first six LEDs can, and the screen mirrors
   every indicator for that case.
   - Chain order: TBD at layout (e.g. left group then right group, then the RPM bar from one end).
-  - Update time ~51 × 24 bit × 1.25 µs + reset ≈ 2 ms: far faster than the 50 Hz RPM data.
+  - Update time ~51 Ã— 24 bit Ã— 1.25 Âµs + reset â‰ˆ 2 ms: far faster than the 50 Hz RPM data.
   - Optional: route the last LED's DOUT back to the main board to detect a broken chain ("LED fault" on screen).
     Costs one wire; decide at schematic.
 - **Ambient light sensor (VEML7700) on the ring board**, facing forward through a window in the bezel. Drives backlight
   and LED dimming.
-- **Interconnect:** 5 V, GND, LED data, I²C SDA, I²C SCL, and 3.3 V for the sensor (or a tiny LDO on the ring board
-  instead of the 3.3 V wire) → **5–6 conductors**, soldered pins or wires at both ends (no plug-in connector; vibration).
-- Main board side: 3.3 V → 5 V buffer for the LED data line (e.g. 74AHCT1G125); WS2812-class inputs need ≥ 0.7 × VDD.
-- Idle current: each addressable LED draws ~0.5–1 mA when off → ~50 mA total, fine on ignition power.
+- **Interconnect (changed 2026-12-09):** one **board-to-board connector**, Samtec 2.0 mm single row, 7 pins: TMM header
+  on the ring board's back, SMM through-hole socket on the main board's front face in the band outside the display
+  (soldered from the rear). Pins: 1 +5V_LED, 2 GND, 3 LED data, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL. One GND pin is
+  enough (no cable; the contacts carry the 1 A LED current). 3.3 V comes from the main board (no LDO on the ring
+  board). Socket height and pin length TBD from the board gap. Soldered wires, JST PH and FFC were considered; FFC/ZIF
+  doesn't fit the narrow C-shaped ring.
+- Main board side: 3.3 V â†’ 5 V buffer for the LED data line (e.g. 74AHCT1G125); WS2812-class inputs need â‰¥ 0.7 Ã— VDD.
+- Idle current: each addressable LED draws ~0.5â€“1 mA when off â†’ ~50 mA total, fine on ignition power.
 - Daylight check: one colour channel of a 2 mm RGB LED is dimmer than a dedicated single-colour LED. Bench-test the
   chosen part in sunlight behind the diffuser; if too dim, use a larger addressable package for the 6 indicators
   (e.g. 3.5 mm) if the ring width allows.
 
-**Screen in this layout:** large calculated gear in the centre (RPM ÷ speed against the gear ratios; the bike has no gear
+**Screen in this layout:** large calculated gear in the centre (RPM Ã· speed against the gear ratios; the bike has no gear
 sensor), RPM readout, speed. Other pages per HANDOFF section 10.
 
 **Hardware consequences (to carry into the schematic)**
@@ -100,27 +104,27 @@ sensor), RPM readout, speed. Other pages per HANDOFF section 10.
 ## Power budget on the J2 feed (2026-12-08)
 
 The gauge's 12 V comes from the brain over J2 through **F3, 3 A slow-blow** (NANO2, soldered), tapped from ignition
-before the brain's PTC. Plan on ≤ ~2.2 A continuous (~75 % derating).
+before the brain's PTC. Plan on â‰¤ ~2.2 A continuous (~75 % derating).
 
 | Load (at 12 V, ~90 % efficient 5 V supply) | Worst case | Typical |
 |---|---|---|
-| LED chain, capped at 1 A at 5 V | ~0.45 A | ~0.1–0.3 A |
+| LED chain, capped at 1 A at 5 V | ~0.45 A | ~0.1â€“0.3 A |
 | Display backlight (120 mA at 12 V via boost) | ~0.15 A | ~0.15 A |
 | MCU, display logic, CAN, sensor | ~0.05 A | ~0.05 A |
-| **Gauge electronics** | **~0.65 A** | **~0.3–0.5 A** |
-| Bar-end lights: **LED** (decided 2026-12-08), 2× BTS7200 | typ. 0.1–0.3 A each running, up to ~0.5 A each turn | |
+| **Gauge electronics** | **~0.65 A** | **~0.3â€“0.5 A** |
+| Bar-end lights: **LED** (decided 2026-12-08), 2Ã— BTS7200 | typ. 0.1â€“0.3 A each running, up to ~0.5 A each turn | |
 
 LED bar-ends fit within F3 = 3 A with margin. Still measure the chosen bar-ends' running and turn current to confirm
 (HANDOFF open item 4). If more is ever needed, the NANO2 comes in 4 A / 5 A drop-in values and the 20 AWG J2 wiring
 is fine at 4 A.
 - LED data from the U599 by SPI or timer + DMA, through the 5 V buffer above.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
-- Ring board outer diameter ≳ 84 mm. Depends on the housing's inner diameter.
+- Ring board outer diameter â‰³ 84 mm. Depends on the housing's inner diameter.
 
 ## MCU pin check (2026-12-09)
 
 Checked with `tools/pinsolve.py` against ST's pin database (`STM32_open_pin_data`, the data CubeMX uses). Requirement:
-24-bit LTDC (28), FDCAN, I²C, debug UART TX, LED data + backlight PWM (timer or SPI), 4 ADC (buttons, VIN, IS left,
+24-bit LTDC (28), FDCAN, IÂ²C, debug UART TX, LED data + backlight PWM (timer or SPI), 4 ADC (buttons, VIN, IS left,
 IS right), 14 GPIO (display SPI + reset, CAN STBY, BTS7200 IN/DEN/DSEL, LED DOUT return, status LED), quad-SPI flash.
 SWD, HSE, LSE and BOOT0 kept free.
 
@@ -129,10 +133,10 @@ SWD, HSE, LSE and BOOT0 kept free.
 | STM32U599VJT6 (LDO) | 75 | 22 spare | 16 spare |
 | STM32U599VJT6Q (SMPS) | 72 | 19 spare | 13 spare |
 
-- LTDC pins are fixed (25 of 28 signals have only one pin): PE0, PE4–PE15, PD0/1/3/6, PD8–PD15. Choices: R0/R1 on
+- LTDC pins are fixed (25 of 28 signals have only one pin): PE0, PE4â€“PE15, PD0/1/3/6, PD8â€“PD15. Choices: R0/R1 on
   PC6/PC7 or PE2/PE3, B1 on PB8 or PB2.
 - Flash only fits on OCTOSPI1 port 1 (pins in the table above); port 2 does not.
-- I²C must be I2C1–I2C4.
+- IÂ²C must be I2C1â€“I2C4.
 - Checks routing only, not clocks or I/O speed. Confirm in CubeMX once the gauge `.ioc` exists.
 
 ## MCU pin map (STM32U599VJT6, decided 2026-12-09)
@@ -142,20 +146,20 @@ checked against ST's pin data.
 
 | Function | Pins |
 |---|---|
-| LTDC 24-bit | R0 PE2, R1 PE3, R2 PE15, R3–R7 PD8–PD12 · G0 PE5, G1 PE6, G2–G7 PE9–PE14 · B0 PE4, B1 PB2, B2 PD14, B3 PD15, B4 PD0, B5 PD1, B6 PE7, B7 PE8 · CLK PD3, HSYNC PE0, VSYNC PE1, DE PD6 |
+| LTDC 24-bit | R0 PE2, R1 PE3, R2 PE15, R3â€“R7 PD8â€“PD12 Â· G0 PE5, G1 PE6, G2â€“G7 PE9â€“PE14 Â· B0 PE4, B1 PB2, B2 PD14, B3 PD15, B4 PD0, B5 PD1, B6 PE7, B7 PE8 Â· CLK PD3, HSYNC PE0, VSYNC PE1, DE PD6 |
 | Quad-SPI flash (OCTOSPI1 P1) | IO0 PB1, IO1 PB0, IO2 PA7, IO3 PA6, CLK PB10, NCS PA4 |
 | Display set-up (SPI2, 3-wire 9-bit) | CS PB12, SCL PB13, SDA PB15 (bidirectional); RESET PB14; DISP_EN PD4 (display pin 31) |
 | CAN | FDCAN1 RX PA11, TX PA12; transceiver STBY PA10 |
-| Bar-ends (2× BTS7200) | L run PA0, L turn PA1, R run PA2, R turn PA3 (TIM2 CH1–4: running lights can be PWM-dimmed); DEN L PA5, DEN R PC4, DSEL (shared) PC5; IS L PC2, IS R PC3 (ADC1) |
+| Bar-ends (2Ã— BTS7200) | L run PA0, L turn PA1, R run PA2, R turn PA3 (TIM2 CH1â€“4: running lights can be PWM-dimmed); DEN L PA5, DEN R PC4, DSEL (shared) PC5; IS L PC2, IS R PC3 (ADC1) |
 | ADC1 | VIN_SENSE PC0 (IN1), buttons PC1 (IN2), IS L PC2 (IN3), IS R PC3 (IN4) |
-| Ring board | LED data PB5 (SPI1/SPI3 MOSI or TIM3_CH2, so SPI or timer encoding both work), DOUT return PC7, I²C1 SCL PB6 / SDA PB7 (4.7 k pull-ups on the main board) |
+| Ring board | LED data PB5 (SPI1/SPI3 MOSI or TIM3_CH2, so SPI or timer encoding both work), DOUT return PC7, IÂ²C1 SCL PB6 / SDA PB7 (4.7 k pull-ups on the main board) |
 | Backlight | BL_PWM PC6 (TIM8_CH1 / TIM3_CH1) to the TPS61169 CTRL pin |
-| Debug / system | SWD PA13/PA14, SWO PB3, NRST → Tag-Connect TC2030 (J3, as on the brain); USART1 TX PA9 → TP7; status LED PC8 (active high); BOOT0 10 k pull-down + TP6; HSE PH0/PH1 |
-| Spare (no-connect) | PA8, PA15, PB4, PB8, PB9, PC9–PC15, PD2, PD5, PD7, PD13 |
+| Debug / system | SWD PA13/PA14, SWO PB3, NRST â†’ Tag-Connect TC2030 (J3, as on the brain); USART1 TX PA9 â†’ TP7; status LED PC8 (active high); BOOT0 10 k pull-down + TP6; HSE PH0/PH1 |
+| Spare (no-connect) | PA8, PA15, PB4, PB8, PB9, PC9â€“PC15, PD2, PD5, PD7, PD13 |
 
-Supply pins (ST DS13086 / AN5373): 100 nF at each VDD + 10 µF bulk; VBAT and VDDUSB tied to 3V3 with 100 nF (no backup
-cell, USB unused); VCAP 4.7 µF low-ESR; VDDA through a ferrite from 3V3 with 1 µF + 100 nF, VREF+ = VDDA with 100 nF.
-HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
+Supply pins (ST DS13086 / AN5373): 100 nF at each VDD + 10 ÂµF bulk; VBAT and VDDUSB tied to 3V3 with 100 nF (no backup
+cell, USB unused); VCAP 4.7 ÂµF low-ESR; VDDA through a ferrite from 3V3 with 1 ÂµF + 100 nF, VREF+ = VDDA with 100 nF.
+HSE crystal: CL 8 pF, gm_crit â‰ˆ 0.3 mA/V against the 1.5 mA/V limit.
 
 ## Schematic (KiCad project in this folder, draft)
 
@@ -163,42 +167,42 @@ Sheets (all drawn 2026-12-09): power, MCU + flash, display + backlight, CAN (lai
 generated, layout not yet tidied). ERC: 0 errors, no isolated labels.
 
 **Power sheet** (`power.kicad_sch`):
-- J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
-  ideal diode → `VIN_RP`. This follows TI's LM74700 12 V example: with a bidirectional TVS the FET must be **60 V** (a
-  negative surge clamps at ~−39 V, so the FET sees ≤ 55 V). Reverse battery doesn't conduct anything, so the brain's
+- J2 pigtail (same pads/order as the brain's J2) â†’ **D1 SMBJ24CA** bidirectional TVS â†’ **U1 LM74700 + Q1 BUK9Y22-60EL**
+  ideal diode â†’ `VIN_RP`. This follows TI's LM74700 12 V example: with a bidirectional TVS the FET must be **60 V** (a
+  negative surge clamps at ~âˆ’39 V, so the FET sees â‰¤ 55 V). Reverse battery doesn't conduct anything, so the brain's
   soldered F3 doesn't blow. (Was "all parts ~40 V"; the 60 V FET is the one change.)
-- `VIN_RP` feeds the bar-end BTS7200s (IO sheet) and, through the pi filter (L1 4.7 µH, C5 100 µF + 2× 10 µF), the buck.
+- `VIN_RP` feeds the bar-end BTS7200s (IO sheet) and, through the pi filter (L1 4.7 ÂµH, C5 100 ÂµF + 2Ã— 10 ÂµF), the buck.
 - **5 V: U2 LMR16030PDDAR** (60 V, 3 A, SO-8 PowerPAD, internal compensation, non-synchronous with D2 B360A Schottky).
   Values from TI's 5 V / 3 A / 500 kHz design example; L2 XAL6060-103 (Isat 7.6 A > 5.7 A max current limit).
 - **3.3 V: U3 AP7361C-33E** LDO from 5 V (SOT-223).
 - `+5V_LED` to the ring board through F1 (1.5 A hold PTC), so a ring-board short doesn't drop the main 5 V.
-- `VIN_SENSE` = VIN_RP × 22/122, as on the brain. `PG_5V` = buck power-good (pulled up to 5 V; TP5).
+- `VIN_SENSE` = VIN_RP Ã— 22/122, as on the brain. `PG_5V` = buck power-good (pulled up to 5 V; TP5).
 
 **Display sheet** (`display.kicad_sch`):
-- J4 Hirose FH12-40S-0.5SH(55) wired with the reversed pin order (panel pin n = J4 pin 41 − n); MP pads to GND.
-- Panel VDD 3.3 V with 4.7 µF + 100 nF at J4. PCLK through R12 22 Ω, placed at the MCU pin.
+- J4 Hirose FH12-40S-0.5SH(55) wired with the reversed pin order (panel pin n = J4 pin 41 âˆ’ n); MP pads to GND.
+- Panel VDD 3.3 V with 4.7 ÂµF + 100 nF at J4. PCLK through R12 22 Î©, placed at the MCU pin.
 - Reset defaults: RESET 10 k pull-down, DISP 100 k pull-down, CS 10 k pull-up (panel off and in reset until firmware
-  starts it; ST7701S: RESX low ≥ 10 µs, 5 ms before commands, 120 ms before Sleep Out).
-- Backlight: U6 TPS61169 (SC70-5, the only package) boost from 5 V: L3 10 µH (LPS4018), D4 PMEG6010CEH 60 V,
-  C39 2.2 µF 50 V, R_SET R17 1.69 Ω → 121 mA. BL_PWM (5–100 kHz) dims by scaling the current; R16 keeps it off
-  during MCU reset. Open-LED OVP 36–39 V, so D4/C39 are rated above 40 V.
+  starts it; ST7701S: RESX low â‰¥ 10 Âµs, 5 ms before commands, 120 ms before Sleep Out).
+- Backlight: U6 TPS61169 (SC70-5, the only package) boost from 5 V: L3 10 ÂµH (LPS4018), D4 PMEG6010CEH 60 V,
+  C39 2.2 ÂµF 50 V, R_SET R17 1.69 Î© â†’ 121 mA. BL_PWM (5â€“100 kHz) dims by scaling the current; R16 keeps it off
+  during MCU reset. Open-LED OVP 36â€“39 V, so D4/C39 are rated above 40 V.
 
 **CAN sheet** (`can.kicad_sch`): same circuit as the brain. U7 MCP2542FDT-E/SN (VDD 5 V, VIO 3.3 V) driven directly by
 FDCAN1; R18 10 k holds STBY low (awake) during MCU reset, PA10 high = standby. The gauge is the second bus end:
-split termination R19/R20 60.4 Ω + C42 4.7 nF, NUP2105L ESD (D5), test points on CANH/CANL.
+split termination R19/R20 60.4 Î© + C42 4.7 nF, NUP2105L ESD (D5), test points on CANH/CANL.
 
 **IO sheet** (`io.kicad_sch`):
 - Bar-ends: U8 (left) / U9 (right) BTS7200-2EPA, CH0 running, CH1 turn, VS = VIN_RP. Per Infineon's table 24 (datasheet
-  Rev 1.11): 4.7 k on IN/DEN/DSEL, 47 Ω in GND, 10 nF per output, 100 nF on VS, IS through 4.7 k / R_SENSE / 4.7 k +
-  1 nF to the ADC. **R_SENSE 330 Ω** instead of 1.2 k so a fault (I_IS(FAULT) up to 10 mA) stays ≤ 3.3 V at the ADC;
-  k_ILIS ≈ 665, so 0.5 A reads 0.25 V. Open-load-in-OFF diagnosis parts (R_PD, R_OL, T1) left out.
-  Wires: J5/J6, 3 × 20 AWG soldered (1 running, 2 turn, 3 GND), footprint `SolderWire_1x03_P4.0mm_D1.2mm`
+  Rev 1.11): 4.7 k on IN/DEN/DSEL, 47 Î© in GND, 10 nF per output, 100 nF on VS, IS through 4.7 k / R_SENSE / 4.7 k +
+  1 nF to the ADC. **R_SENSE 330 Î©** instead of 1.2 k so a fault (I_IS(FAULT) up to 10 mA) stays â‰¤ 3.3 V at the ADC;
+  k_ILIS â‰ˆ 665, so 0.5 A reads 0.25 V. Open-load-in-OFF diagnosis parts (R_PD, R_OL, T1) left out.
+  Wires: J5/J6, 3 Ã— 20 AWG soldered (1 running, 2 turn, 3 GND), footprint `SolderWire_1x03_P4.0mm_D1.2mm`
   (no strain-relief slots for now).
-- Button pod: J7, 3 wires (A, B, common = GND). Ladder on BTN_ADC: 10 k pull-up, A 22 k, B 10 k, 100 nF →
+- Button pod: J7, 3 wires (A, B, common = GND). Ladder on BTN_ADC: 10 k pull-up, A 22 k, B 10 k, 100 nF â†’
   none 3.30 V, A 2.27 V, B 1.65 V, A+B 1.34 V (narrowest gap 0.31 V). PESD5V0S2BT ESD on the pod wires.
-- Ring board link: J8, 7 wires at 2.54 mm (1 +5V_LED, 2 GND, 3 LED data 5 V, 4 3V3, 5 SDA, 6 SCL, 7 DOUT return).
-  U10 74AHCT1G125 lifts LED data to 5 V (33 Ω series); the DOUT return is divided 10 k / 18 k to 3.2 V for PC7.
-  3.3 V goes over the wire (no LDO on the ring board).
+- Ring board link: J8, Samtec SMM 2.0 mm 1x7 socket (footprint `PinSocket_1x07_P2.00mm_Vertical`; exact SMM/TMM
+  numbers TBD): 1 +5V_LED, 2 GND, 3 LED data 5 V, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL.
+  U10 74AHCT1G125 lifts LED data to 5 V (33 Î© series); the DOUT return is divided 10 k / 18 k to 3.2 V for PC7.
 
 **Before ordering:** check every MPN in `cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
 session had no Mouser access), and the XAL6060-472 ratings.
@@ -223,9 +227,8 @@ it (re-run both checks afterwards).
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
    assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
-5. Ring board mounting and spacing to the main board. (3.3 V over the wire and the DOUT return wire: drawn that way
-   on the IO sheet 2026-12-09.)
+5. Ring board mounting and the gap to the main board; it sets the Samtec SMM socket height and TMM pin length for J8.
 6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet), and
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
-   Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT (IO sheet).
+   Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT, Samtec SMM-107 / TMM-107 (IO sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
