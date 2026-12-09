@@ -140,6 +140,7 @@ LIB = {
     'AP7361C': box_sym('AP7361C', 'U', 12.7, 7.62, left=[('1', 'IN')], right=[('3', 'OUT')], bottom=[('2', 'GND')]),
     'SPI_MEM_SOIC8': brain_sym('SPI_MEM_SOIC8'), 'TC2030_SWD': brain_sym('TC2030_SWD'),
     'XTAL_4PIN': brain_sym('XTAL_4PIN'), 'LED': brain_sym('LED'),
+    'MCP2542FD': brain_sym('MCP2542FD'), 'NUP2105L': brain_sym('NUP2105L'),
 }
 
 # STM32U599VJT6 (LQFP-100) pad -> pin name, from ST's STM32_open_pin_data (STM32U599VJTx.xml). PB11 is not bonded.
@@ -450,6 +451,7 @@ FP = dict(
     FH12='Connector_FFC-FPC:Hirose_FH12-40S-0.5SH_1x40-1MP_P0.50mm_Horizontal',
     SC70_5='Package_TO_SOT_SMD:SOT-353_SC-70-5', LPS4018='Inductor_SMD:L_Coilcraft_LPS4018',
     SOD123F='Diode_SMD:D_SOD-123F', R0805='Resistor_SMD:R_0805_2012Metric',
+    SOIC8='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', SOT23='Package_TO_SOT_SMD:SOT-23',
 )
 
 
@@ -720,6 +722,38 @@ def display_sheet():
     return s
 
 
+# ---------------------------------------------------------------------------------------------- CAN sheet
+def can_sheet():
+    s = Sheet('can.kicad_sch', 'CAN transceiver & termination', 5, U('sheet', 'can'))
+    G = {'CAN_TX', 'CAN_RX', 'CAN_STBY', 'CANH', 'CANL'}
+    R, C = 'R', 'C'
+    x0, y0 = 120, 100
+    s.text('Same transceiver circuit as the brain (can.kicad_sch there): MCP2542FD, VDD 5 V, VIO 3.3 V.\n'
+           'FDCAN1 drives it directly (U4 PA12 TX, PA11 RX). TXD has an internal pull-up to VIO, so the bus stays\n'
+           'recessive while the MCU is in reset. R18 holds STBY low (awake) until PA10 is driven; firmware can\n'
+           'set PA10 high for standby.', x0 - 60, y0 - 40)
+    s.part('MCP2542FD', 'U7', 'MCP2542FDT-E/SN', x0, y0,
+           {'1': 'CAN_TX', '2': 'GND', '3': '+5V', '4': 'CAN_RX', '5': '+3V3', '6': 'CANL', '7': 'CANH', '8': 'CAN_STBY'},
+           fp('SOIC8', 'MCP2542FDT-E/SN', 'CAN-FD transceiver, 8 Mbps, VIO 1.8-5.5 V'), globs=G)
+    s.part(C, 'C40', '100nF 50V X7R', x0 - 50, y0 + 30, {'1': '+5V', '2': 'GND'}, fp('C0603', '', 'U7 VDD'))
+    s.part(C, 'C41', '100nF 50V X7R', x0 - 34, y0 + 30, {'1': '+3V3', '2': 'GND'}, fp('C0603', '', 'U7 VIO'))
+    s.part(R, 'R18', '10k', x0 - 18, y0 + 30, {'1': 'CAN_STBY', '2': 'GND'},
+           fp('R0603', '', 'STBY pull-down: transceiver awake during MCU reset'), globs=G)
+
+    x1 = 220
+    s.text('The gauge is the other end of the bus (the brain terminates its end), so it is terminated here:\n'
+           'split termination 2 x 60.4R + 4.7nF to GND, as on the brain. A future ECU joins as a short stub,\n'
+           'not as a third terminated end.', x1 - 30, y0 - 40)
+    s.part(R, 'R19', '60.4R 1%', x1, y0 - 10, {'1': 'CANH', '2': 'CAN_SPLIT'}, fp('R0805', '', 'Split termination'), globs=G)
+    s.part(R, 'R20', '60.4R 1%', x1, y0 + 6, {'1': 'CAN_SPLIT', '2': 'CANL'}, fp('R0805', '', 'Split termination'), globs=G)
+    s.part(C, 'C42', '4.7nF 50V', x1 + 20, y0 + 6, {'1': 'CAN_SPLIT', '2': 'GND'}, fp('C0603', '', 'Split termination'))
+    s.part('NUP2105L', 'D5', 'NUP2105LT1G', x1, y0 + 30, {'1': 'CANH', '2': 'CANL', '3': 'GND'},
+           fp('SOT23', 'NUP2105LT1G', 'CAN bus ESD protection'), globs=G)
+    s.part('TP', 'TP9', 'CANH', x1 + 40, y0 - 10, {'1': 'CANH'}, fp('TP'), globs=G)
+    s.part('TP', 'TP10', 'CANL', x1 + 40, y0 + 6, {'1': 'CANL'}, fp('TP'), globs=G)
+    return s
+
+
 # ---------------------------------------------------------------------------------------------- root + project
 def root_sheet(subs):
     blocks = []
@@ -835,7 +869,7 @@ def project_file(subs):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    subs = [power_sheet(), mcu_sheet(), display_sheet()]
+    subs = [power_sheet(), mcu_sheet(), display_sheet(), can_sheet()]
     allnets = {}
     for s in subs:
         allnets.update(s.write())

@@ -6,7 +6,7 @@
 - **Brain board Rev A hardware:** schematic and PCB done. DRC: 0 errors, 0 unconnected, 0 schematic-parity issues. Gerbers exported (`gerbers.zip`). The PCB is being ordered from JLCPCB, and all parts from Mouser (cart `Cart_Dec04_0136PM.xls`).
 - **Next:** brain firmware (this document's section 8 onward is written for that), then hardware bring-up once boards and parts arrive.
 - **Firmware (started 2026-12-04):** in this repo under `firmware/` (GitHub `jkp717/cb750-dash`, branch `main`). STM32CubeIDE toolchain; the CubeMX project is generated on Josh's desktop from `firmware/docs/cubemx_checklist.md`. Hardware-independent modules live in `firmware/app/`.
-- **Gauge board:** Rev A schematic in progress in `../gauge_revA/` (power, MCU + flash and display sheets drawn 2026-12-09). Decisions and open items: `../gauge_revA/README.md`, which supersedes the gauge rows in section 3.
+- **Gauge board:** Rev A schematic in progress in `../gauge_revA/` (power, MCU + flash, display and CAN sheets drawn 2026-12-09). Decisions and open items: `../gauge_revA/README.md`, which supersedes the gauge rows in section 3.
 
 ---
 
@@ -255,7 +255,7 @@ The Docs design spec was written before the hardware was finished. Where it disa
 3. Bench-test the Hall speed sensor at 5 V.
 4. Measure bar-end light current; set the F3 rating. (2026-12-08: bar-ends will be **LED**; budget in
    `../gauge_revA/README.md` shows 3 A should hold. Confirm by measurement.)
-5. Gauge board: finish the schematic (CAN and IO sheets; power, MCU + flash and display are drawn), then PCB. Gauge open items are in `../gauge_revA/README.md`.
+5. Gauge board: finish the schematic (IO sheet; power, MCU + flash, display and CAN are drawn), then PCB. Gauge open items are in `../gauge_revA/README.md`.
 6. Firmware: assign CAN IDs and frame layouts; decide CAN-FD data rate; check the WB15 BLE stack size vs. app/bootloader budget.
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
 

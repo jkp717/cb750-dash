@@ -159,9 +159,9 @@ HSE crystal: CL 8 pF, gm_crit ≈ 0.3 mA/V against the 1.5 mA/V limit.
 
 ## Schematic (KiCad project in this folder, draft)
 
-Sheets: power and MCU + flash (drawn and laid out 2026-12-09); display + backlight (`display.kicad_sch`,
-generated 2026-12-09, layout not yet tidied); CAN and IO (bar-ends, buttons, ring-board link) to do. Until those
-exist, ERC lists the MCU's CAN_*, BAR_*, BTN_ADC and LED_* labels and CANH/CANL as isolated; that is expected.
+Sheets: power, MCU + flash, display + backlight (drawn and laid out 2026-12-09); CAN (`can.kicad_sch`, generated
+2026-12-09, layout not yet tidied); IO (bar-ends, buttons, ring-board link) to do. Until it exists, ERC lists the
+MCU's BAR_*, BTN_ADC and LED_* labels as isolated; that is expected.
 
 **Power sheet** (`power.kicad_sch`):
 - J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
@@ -183,6 +183,10 @@ exist, ERC lists the MCU's CAN_*, BAR_*, BTN_ADC and LED_* labels and CANH/CANL 
 - Backlight: U6 TPS61169 (SC70-5, the only package) boost from 5 V: L3 10 µH (LPS4018), D4 PMEG6010CEH 60 V,
   C39 2.2 µF 50 V, R_SET R17 1.69 Ω → 121 mA. BL_PWM (5–100 kHz) dims by scaling the current; R16 keeps it off
   during MCU reset. Open-LED OVP 36–39 V, so D4/C39 are rated above 40 V.
+
+**CAN sheet** (`can.kicad_sch`): same circuit as the brain. U7 MCP2542FDT-E/SN (VDD 5 V, VIO 3.3 V) driven directly by
+FDCAN1; R18 10 k holds STBY low (awake) during MCU reset, PA10 high = standby. The gauge is the second bus end:
+split termination R19/R20 60.4 Ω + C42 4.7 nF, NUP2105L ESD (D5), test points on CANH/CANL.
 
 **Before ordering:** check every MPN in `cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
 session had no Mouser access), and the XAL6060-472 ratings.

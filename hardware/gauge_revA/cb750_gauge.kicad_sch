@@ -13,7 +13,7 @@
 		(comment 2 "Sheet 1")
 	)
 	(lib_symbols)
-	(text "Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: CAN, IO (bar-ends, buttons, ring-board link)."
+	(text "Gauge board Rev A (draft). Decisions and open items: README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: IO (bar-ends, buttons, ring-board link)."
 		(exclude_from_sim no)
 		(at 40 40 0)
 		(effects
@@ -158,6 +158,52 @@
 			(project "cb750_gauge"
 				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
 					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 210 100)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "fcecc033-9eba-59f8-9f14-1eabf436c732")
+		(property "Sheetname" "CAN transceiver & termination"
+			(at 210 99.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "can.kicad_sch"
+			(at 210 142.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_gauge"
+				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
+					(page "5")
 				)
 			)
 		)

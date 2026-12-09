@@ -825,6 +825,10 @@
     [
       "ac79d6e1-aaad-5d83-bd1f-b9ca1367501e",
       "Display & backlight"
+    ],
+    [
+      "fcecc033-9eba-59f8-9f14-1eabf436c732",
+      "CAN transceiver & termination"
     ]
   ],
   "text_variables": {},
