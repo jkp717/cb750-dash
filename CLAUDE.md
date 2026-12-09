@@ -25,7 +25,8 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 |---|---|
 | `hardware/brain_revA/HANDOFF.md` | Design decisions, MCU pin map (section 7), input behaviour (section 9), open items |
 | `hardware/brain_revA/WIRING.md` | J1 bike harness / J2 gauge wiring, grounding |
-| `hardware/gauge/` | Gauge board (not designed yet). `README.md`: decisions, LED ring plan, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/pinsolve.py`: MCU pin check |
+| `hardware/gauge/` | Gauge board notes. `README.md`: decisions, LED ring plan, open items. `display_DLC-T2.8CHR1.md`: display dimensions, pinout, init sequence. `concepts/`: face renders. `tools/`: MCU pin check, schematic generator |
+| `hardware/gauge_revA/` | Gauge board KiCad project (draft; power sheet drawn) |
 | `firmware/README.md` | Firmware layout, module list, not-done list, placeholders |
 | `firmware/cb750_brain/` | STM32CubeIDE project (`cb750_brain.ioc`) |
 | `firmware/app/` | Hand-written modules (drivers, inputs, storage, logic, BLE, CAN) |

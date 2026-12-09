@@ -1,0 +1,79 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "f1465fa5-5c31-546c-83f0-46b5c557fa59")
+	(paper "A3")
+	(title_block
+		(title "CB750K Gauge board - Top level")
+		(date "2026-12-09")
+		(rev "A")
+		(company "1982 CB750K cafe racer - custom gauge system")
+		(comment 1 "Draft for review")
+		(comment 2 "Sheet 1")
+	)
+	(lib_symbols)
+	(text "Gauge board Rev A (draft). Decisions and open items: ../gauge/README.md. Brain side: ../brain_revA/HANDOFF.md.\nNet names are global between sheets (global labels); all symbol pins are passive, as on the brain.\nSheets still to draw: MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link)."
+		(exclude_from_sim no)
+		(at 40 40 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "b49f1a1c-1d3f-59f5-ac14-88260eaa42a8")
+	)
+	(sheet
+		(at 60 100)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2940eb86-5490-5989-9ef7-724a7a78d2e2")
+		(property "Sheetname" "Power input, protection & regulation"
+			(at 60 99.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 60 142.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_gauge"
+				(path "/f1465fa5-5c31-546c-83f0-46b5c557fa59"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

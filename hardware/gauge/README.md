@@ -131,11 +131,28 @@ SWD, HSE, LSE and BOOT0 kept free.
 - I²C must be I2C1–I2C4.
 - Checks routing only, not clocks or I/O speed. Confirm in CubeMX once the gauge `.ioc` exists.
 
-## Proposed, not yet decided
+## Schematic (KiCad project `../gauge_revA/`, draft)
 
-- **Input protection:** the gauge 12 V comes from the brain's F3 tap **before** the brain's ideal diode, so it has fuse
-  + TVS (D3) only. Gauge needs its own reverse-polarity protection (LM74700 + FET as on the brain), a small local TVS,
-  pi filter and bulk cap; all parts on the raw input rated for ~40 V.
+Sheets: power (drawn 2026-12-09); MCU + flash, display + backlight, CAN, IO (bar-ends, buttons, ring-board link) to do.
+
+**Power sheet** (`power.kicad_sch`):
+- J2 pigtail (same pads/order as the brain's J2) → **D1 SMBJ24CA** bidirectional TVS → **U1 LM74700 + Q1 BUK9Y22-60EL**
+  ideal diode → `VIN_RP`. This follows TI's LM74700 12 V example: with a bidirectional TVS the FET must be **60 V** (a
+  negative surge clamps at ~−39 V, so the FET sees ≤ 55 V). Reverse battery doesn't conduct anything, so the brain's
+  soldered F3 doesn't blow. (Was "all parts ~40 V"; the 60 V FET is the one change.)
+- `VIN_RP` feeds the bar-end BTS7200s (IO sheet) and, through the pi filter (L1 4.7 µH, C5 100 µF + 2× 10 µF), the buck.
+- **5 V: U2 LMR16030PDDAR** (60 V, 3 A, SO-8 PowerPAD, internal compensation, non-synchronous with D2 B360A Schottky).
+  Values from TI's 5 V / 3 A / 500 kHz design example; L2 XAL6060-103 (Isat 7.6 A > 5.7 A max current limit).
+- **3.3 V: U3 AP7361C-33E** LDO from 5 V (SOT-223).
+- `+5V_LED` to the ring board through F1 (1.5 A hold PTC), so a ring-board short doesn't drop the main 5 V.
+- `VIN_SENSE` = VIN_RP × 22/122, as on the brain. `PG_5V` = buck power-good (pulled up to 5 V; TP5).
+
+**Before ordering:** check every MPN in `../gauge_revA/cb750_gauge_bom.csv` is in stock at Mouser (not checked yet: the
+session had no Mouser access), and the XAL6060-472 ratings.
+
+**Generator:** the draft sheets come from `tools/gen_gauge.py` (each pin gets a stub and a net label; ERC + `checknet.py`
+compare the netlist with the intended one). Once a sheet has been edited in KiCad, the KiCad file wins: **never
+regenerate an edited sheet.**
 
 ## Open
 
