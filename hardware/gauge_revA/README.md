@@ -1,4 +1,4 @@
-﻿# Gauge board â€” working notes
+# Gauge board â€” working notes
 
 Schematic in progress (KiCad project in this folder). This file collects the decisions and open questions as the gauge takes shape. Brain-side context:
 `../brain_revA/HANDOFF.md` (section 3 for the gauge BOM-level choices, section 10 for gauge behaviour the brain supports).
