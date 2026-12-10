@@ -103,6 +103,7 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
   `tools/gen_ring_pcb.py`; every track and via is locked. DRC: 0 violations, 0 unconnected, matches the schematic.
   Re-run it with `--force` only while nobody has edited the board in KiCad.
   - Outline: C-shape r 37.6–42.0 mm, ends radial at ±154°, centre (100, 100) mm. Board view = front of the gauge.
+  - **Black solder mask** (light leaks into the display, see "Stack").
   - 4 layers, 1.6 mm for now (thinner shortens the stack; decide with the board gap): F.Cu parts and short links,
     In1 GND plane, In2 +5V plane, B.Cu the long runs. All parts on the front except J1 (one-sided JLCPCB assembly;
     J1 is through-hole). Vias 0.6/0.3 mm (JLCPCB standard), signal tracks 0.2 mm (0.15 on B.Cu), power stubs 0.3 mm.
@@ -323,8 +324,8 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 | 5.62 → 9.58 | display (3.96): front **0.5 mm behind the lens** (decided 2026-12-10). Air gap, never touching (Newton rings, pressure marks on the LCD, PC/glass expansion); set by the carrier floor and the barrier height, so roughly 0.2–0.8 with print and display tolerances. Optical bonding (acrylic or glass lens, soft OCA) is the fallback if the display washes out in sunlight |
 | 0 → 6.48 | J8/J1 Samtec SMM socket + TMM header, mated 6.48 (samtec.com/products/smm) |
 | 6.48 → 8.08 | ring board (1.6) |
-| 8.08 → 10.08 | **light barrier** 2.0, printed black ASA, one tapered cell per LED: ring board to lens 2.0 (LED tops to lens 1.35) |
-| 10.08 → 12.58 | **lens** 2.5, OD just under the tube ID (it and the barrier centre the front unit); **frosted ring on its back** over the LED band diffuses the LEDs (no separate diffuser) |
+| 8.08 → 10.08 | **light barrier** 2.0, printed black ASA, one cell per LED: ring board to lens 2.0 (LED tops to lens 1.35). Inner wall r 37.6–38.65 (≥ 1 mm, vertical on the display side); cells r 38.65–40.5 at the board, tapering outward only |
+| 10.08 → 12.58 | **lens** 2.5, OD just under the tube ID (it and the barrier centre the front unit); **black mask on its back** with a clear display window (to r 35.07, the active area) and a **frosted window per LED** (no separate diffuser); indicator symbols are the windows themselves |
 | 12.58 | tube front rim, flush with the lens front |
 | 12.58 → 16.08 | gasket / VHB 1 + bezel ring 2.5, both r ≥ 41.0 so nothing opaque covers the LEDs (LED edge r 40.05) |
 | 0 → −1.6 → −13.6 | main board, then 12 mm to the back plate (rear parts ≤ 2.5, gland nut, wire bends, FPC fold) |
@@ -338,6 +339,20 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
   tube length must match it: the 1 mm gasket's compression takes the tolerance (or shim the standoffs).
 - The bezel ring is now only ~3.4 mm wide (r 41.0–44.45): the indicator labels move to the lens (laser-engraved
   or frosted on its back, with the LED ring).
+- **Light leaks from the LEDs into the display (2026-12-10):**
+  1. *Through the barrier:* inner wall ≥ 1 mm (r 37.6–38.65) of black ASA; thin black plastic glows red when lit
+     from behind. It also shields the display's side edge (display front 9.58 is above the ring board front 8.08).
+  2. *Through the joints:* black foam / VHB ring on top of the barrier's inner wall under the lens, and the barrier
+     seated flat on the ring board.
+  3. *Inside the lens (the big one):* a frosted area scatters light in all directions and a 2.5 mm clear lens pipes
+     it sideways over the display. The **black mask** on the lens back absorbs it: black from the display's active
+     edge (r 35.07, also hides the 2 mm dead border and the barrier top) to the LED windows, and black between the
+     LED windows (stops neighbouring RPM LEDs bleeding into each other). Indicator symbols are cut into the mask
+     over their LEDs, so they light up (car tell-tale style); this replaces bezel labels (bezel ring is only
+     ~3.4 mm wide now). Made in 2D: vinyl over the display window, paint the lens back matte black, laser off the
+     paint for the LED windows and symbols (the laser frosts the plastic in the same pass).
+  4. *Through the ring board:* **black solder mask** on the ring board (FR4 is translucent; the inner planes block
+     most of it; black also stops the board reflecting light up into the cells).
 - Samtec's per-part drawings couldn't be downloaded automatically; the 6.48 mm mated height is from Samtec's SMM
   page (TMM-1xx-xx-x-S-SM with SMM-1xx-02). Confirm on the SMM/TMM prints. The 12 mm rear gap is a guess until
   the gland is picked.

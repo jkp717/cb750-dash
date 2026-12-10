@@ -14,6 +14,9 @@ T_RING = 1.6          # ring board
 STACK_J8 = 6.48       # Samtec TMM + SMM mated (board to board), samtec.com/products/smm
 T_DISP = 3.96         # DLC-T2.8CHR#1 module
 R_GLASS = 37.07
+R_ACTIVE = 35.07      # display active area (2.00 dead border)
+R_CELL_IN = 38.65     # LED cell inner edge: barrier inner wall r 37.6-38.65 (>= 1 mm, opaque)
+R_CELL_OUT = 40.5     # LED cell outer edge at the ring board (cells taper outward towards the lens)
 R_RING_IN, R_RING_OUT = 37.6, 42.0
 R_LED, LED_W, LED_H = 39.3, 1.55, 0.65
 R_J8 = 39.8
@@ -44,7 +47,7 @@ Z_FRONT = Z_RIM + T_GASKET + T_BEZEL
 TUBE_LEN = Z_RIM - Z_TUBE_B
 
 # ------------------------------------------------------------------------------------------ drawing
-S = 13.0                       # px per mm
+S = 19.0                       # px per mm
 X0, Y0 = 120, 40               # left margin, top margin
 W = int(X0 + 46 * S + 420)
 H = int(Y0 + (Z_FRONT - Z_BACK) * S + 60)
@@ -73,22 +76,27 @@ def line(x0, y0, x1, y1, color='#888', dash=False):
     items.append(('line', x0, y0, x1, y1, color, dash))
 
 
-def callout(r, z, s):
-    """Leader from a point to a label column on the right."""
+def callout(r, z, s, dy=0):
+    """Leader from a point to a label column on the right (dy: move the label up/down in px)."""
     xl = X(46) + 12
-    line(X(r), Y(z), xl - 4, Y(z))
-    text(xl, Y(z) + 4, s)
+    line(X(r), Y(z), xl - 16, Y(z))
+    line(xl - 16, Y(z), xl - 4, Y(z) + dy)
+    text(xl, Y(z) + dy + 4, s)
 
 
 # front: bezel ring + gasket on the tube rim (outside the LED band), lens inside the tube on the light barrier
 rect(R_BEZEL_IN, Z_RIM + T_GASKET, R_TUBE_OUT, Z_FRONT, '#777'); callout(44, Z_RIM + T_GASKET + T_BEZEL / 2, f'bezel ring {T_BEZEL:g} (opening r {R_BEZEL_IN:g})')
 rect(R_BEZEL_IN, Z_RIM, R_TUBE_OUT, Z_RIM + T_GASKET, '#444'); callout(43.5, Z_RIM + T_GASKET / 2, f'gasket / VHB {T_GASKET:g}: bezel to lens edge and tube rim')
-rect(0, Z_BAR, R_LOC, Z_LENS_F, '#cde8f5'); callout(20, Z_BAR + T_LENS / 2, f'lens {T_LENS:g}, OD just under tube ID (centres the front)')
-rect(R_RING_IN, Z_BAR, R_LOC, Z_BAR + 0.25, '#eef'); callout(38.5, Z_BAR + 0.12, 'frosted ring on the lens back (diffuses the LEDs)')
-rect(R_RING_IN, Z_RING_F, R_LED - 1.2, Z_BAR, '#222'); rect(R_LED + 1.2, Z_RING_F, R_LOC, Z_BAR, '#222')
-callout(41.5, (Z_RING_F + Z_BAR) / 2, f'light barrier {T_BARRIER:g}, printed, cell per LED; display-lens gap {GAP_LENS:g}')
+rect(0, Z_BAR, R_LOC, Z_LENS_F, '#cde8f5'); callout(20, Z_BAR + T_LENS / 2, f'lens {T_LENS:g}, OD just under tube ID (centres the front)', -6)
+rect(R_ACTIVE, Z_BAR, R_CELL_IN, Z_BAR + 0.2, '#000'); rect(R_CELL_OUT, Z_BAR, R_LOC, Z_BAR + 0.2, '#000')
+rect(R_CELL_IN, Z_BAR, R_CELL_OUT, Z_BAR + 0.2, '#f4f4ff')
+callout(36.5, Z_BAR + 0.1, 'lens back: black mask; display window to r 35.07; frosted window per LED', -9)
+rect(R_RING_IN, Z_RING_F, R_CELL_IN, Z_BAR, '#222'); rect(R_CELL_OUT, Z_RING_F, R_LOC, Z_BAR, '#222')
+rect(R_RING_IN, Z_BAR - 0.3, R_CELL_IN, Z_BAR, '#000', '#000')
+callout(38.1, Z_BAR - 0.15, 'black foam/VHB seal on the barrier inner wall', 3)
+callout(41.5, Z_RING_F + 0.9, f'light barrier {T_BARRIER:g}, printed; inner wall r 37.6-38.65; gap to display {GAP_LENS:g}', 12)
 rect(R_LED - LED_W / 2, Z_RING_F, R_LED + LED_W / 2, Z_RING_F + LED_H, '#e33')
-rect(R_RING_IN, Z_RING_B, R_RING_OUT, Z_RING_F, '#2a7d2a'); callout(R_RING_OUT, (Z_RING_B + Z_RING_F) / 2, f'ring board {T_RING:g} (LEDs 0.65 on front)')
+rect(R_RING_IN, Z_RING_B, R_RING_OUT, Z_RING_F, '#1c1c1c'); callout(R_RING_OUT, (Z_RING_B + Z_RING_F) / 2 - 0.2, f'ring board {T_RING:g}, black solder mask (LEDs 0.65 on front)')
 rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60'); callout(R_J8 + 1, 1.0, f'J8/J1 Samtec SMM + TMM, mated {STACK_J8:g} (clearance in the carrier)')
 rect(0, Z_DISP_B, R_GLASS, Z_DISP_F, '#334'); text(X(12), Y((Z_DISP_B + Z_DISP_F) / 2) + 4, f'display {T_DISP:g}', color='#fff')
 rect(R_RING_IN, SPACER, R_RING_OUT, Z_RING_B, '#777', '#777'); callout(R_RING_OUT, (SPACER + Z_RING_B) / 2, f'carrier ledge at {Z_RING_B:g} (under the ring board)')
@@ -117,7 +125,7 @@ for z0, z1, s in ((Z_TUBE_B, Z_RIM, f'tube {TUBE_LEN:.1f}'), (Z_BACK, Z_FRONT, f
     line(xd - 4, Y(z0), xd + 4, Y(z0), '#06c'); line(xd - 4, Y(z1), xd + 4, Y(z1), '#06c')
     items.append(('vtext', xd - 6, (Y(z0) + Y(z1)) / 2, s))
     xd += 22
-text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v4).', 11)
+text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v5).', 11)
 
 
 def svg():
