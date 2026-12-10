@@ -319,11 +319,11 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 `concepts/gen_stack.py`; change the numbers at its top and re-run). z = 0 at the main board's front face:
 | z (mm) | What |
 |---|---|
-| 0 → 4.12 → 6.48 | **printed carrier** (one part, black ASA): display pocket floor at 4.12, ring-board ledge at 6.48 (r 37.6–42.0), clearances for J8 and the FPC, locating pins/clips for both boards. The ring board is supported, not hung on J8 |
-| 4.12 → 8.08 | display (3.96): front level with the ring board front |
+| 0 → 4.12 → 6.48 | **printed carrier** (one part, black ASA): display pocket floor at 5.62, ring-board ledge at 6.48 (r 37.6–42.0), clearances for J8 and the FPC, locating pins/clips for both boards. The ring board is supported, not hung on J8 |
+| 5.62 → 9.58 | display (3.96): front **0.5 mm behind the lens** (decided 2026-12-10). Air gap, never touching (Newton rings, pressure marks on the LCD, PC/glass expansion); set by the carrier floor and the barrier height, so roughly 0.2–0.8 with print and display tolerances. Optical bonding (acrylic or glass lens, soft OCA) is the fallback if the display washes out in sunlight |
 | 0 → 6.48 | J8/J1 Samtec SMM socket + TMM header, mated 6.48 (samtec.com/products/smm) |
 | 6.48 → 8.08 | ring board (1.6) |
-| 8.08 → 10.08 | **light barrier** 2.0, printed black ASA, one tapered cell per LED; also the display-to-lens air gap |
+| 8.08 → 10.08 | **light barrier** 2.0, printed black ASA, one tapered cell per LED: ring board to lens 2.0 (LED tops to lens 1.35) |
 | 10.08 → 12.58 | **lens** 2.5, OD just under the tube ID (it and the barrier centre the front unit); **frosted ring on its back** over the LED band diffuses the LEDs (no separate diffuser) |
 | 12.58 | tube front rim, flush with the lens front |
 | 12.58 → 16.08 | gasket / VHB 1 + bezel ring 2.5, both r ≥ 41.0 so nothing opaque covers the LEDs (LED edge r 40.05) |
@@ -333,7 +333,7 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 - Changed from v1 (2026-12-10 review): bezel rear layer and the inner gaskets dropped (they covered the LEDs);
   separate diffuser dropped (frosted lens edge instead); aluminium locating step dropped (lens/barrier OD locate);
   spacer extended to carry the ring board; then (inside parts may be printed) the two spacer layers became one
-  printed carrier.
+  printed carrier; display raised to 0.5 mm behind the lens (LEDs stay 2.0 below it).
 - The whole column (lens → barrier → ring board → spacers → main board → standoffs → back plate) is solid, so the
   tube length must match it: the 1 mm gasket's compression takes the tolerance (or shim the standoffs).
 - The bezel ring is now only ~3.4 mm wide (r 41.0–44.45): the indicator labels move to the lens (laser-engraved

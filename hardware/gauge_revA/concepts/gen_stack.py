@@ -19,7 +19,8 @@ R_LED, LED_W, LED_H = 39.3, 1.55, 0.65
 R_J8 = 39.8
 R_BOARD = 42.0        # main board radius (84 mm board; README "Board target" said ~82)
 R_TUBE_IN, R_TUBE_OUT = 42.8, 44.45
-T_BARRIER = 2.0       # black light barrier: LED -> lens distance, lets each LED fill its cell
+T_BARRIER = 2.0       # black light barrier: ring board -> lens distance, lets each LED fill its cell
+GAP_LENS = 0.5        # display glass -> lens back (air gap; never touching: Newton rings, pressure marks)
 T_LENS, T_GASKET, T_BEZEL = 2.5, 1.0, 2.5
 R_BEZEL_IN = 41.0     # bezel ring and gasket stay outside the LED band (LED edge r 40.05)
 R_LOC = 42.6          # lens and light barrier OD: just under the tube ID, they centre the front unit
@@ -30,8 +31,7 @@ T_PLATE = 1.5         # each back plate layer
 # derived
 Z_RING_B = STACK_J8
 Z_RING_F = Z_RING_B + T_RING
-SPACER = Z_RING_F - T_DISP          # lower spacer: display front level with the ring board front
-SPACER_UP = Z_RING_B - SPACER       # upper spacer ring under the ring board
+SPACER = Z_RING_F + T_BARRIER - GAP_LENS - T_DISP   # carrier pocket floor under the display
 Z_DISP_B, Z_DISP_F = SPACER, SPACER + T_DISP
 Z_BAR = Z_RING_F + T_BARRIER
 Z_LENS_F = Z_BAR + T_LENS
@@ -86,13 +86,13 @@ rect(R_BEZEL_IN, Z_RIM, R_TUBE_OUT, Z_RIM + T_GASKET, '#444'); callout(43.5, Z_R
 rect(0, Z_BAR, R_LOC, Z_LENS_F, '#cde8f5'); callout(20, Z_BAR + T_LENS / 2, f'lens {T_LENS:g}, OD just under tube ID (centres the front)')
 rect(R_RING_IN, Z_BAR, R_LOC, Z_BAR + 0.25, '#eef'); callout(38.5, Z_BAR + 0.12, 'frosted ring on the lens back (diffuses the LEDs)')
 rect(R_RING_IN, Z_RING_F, R_LED - 1.2, Z_BAR, '#222'); rect(R_LED + 1.2, Z_RING_F, R_LOC, Z_BAR, '#222')
-callout(41.5, (Z_RING_F + Z_BAR) / 2, f'light barrier {T_BARRIER:g}, printed, cell per LED = display-lens gap')
+callout(41.5, (Z_RING_F + Z_BAR) / 2, f'light barrier {T_BARRIER:g}, printed, cell per LED; display-lens gap {GAP_LENS:g}')
 rect(R_LED - LED_W / 2, Z_RING_F, R_LED + LED_W / 2, Z_RING_F + LED_H, '#e33')
 rect(R_RING_IN, Z_RING_B, R_RING_OUT, Z_RING_F, '#2a7d2a'); callout(R_RING_OUT, (Z_RING_B + Z_RING_F) / 2, f'ring board {T_RING:g} (LEDs 0.65 on front)')
-rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60'); callout(R_J8 + 1, Z_RING_B - 0.6, f'J8/J1 Samtec SMM + TMM, mated {STACK_J8:g} (clearance in the carrier)')
+rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60'); callout(R_J8 + 1, 1.0, f'J8/J1 Samtec SMM + TMM, mated {STACK_J8:g} (clearance in the carrier)')
 rect(0, Z_DISP_B, R_GLASS, Z_DISP_F, '#334'); text(X(12), Y((Z_DISP_B + Z_DISP_F) / 2) + 4, f'display {T_DISP:g}', color='#fff')
-rect(R_RING_IN, SPACER, R_RING_OUT, Z_RING_B, '#777', '#777'); callout(R_RING_OUT, (SPACER + Z_RING_B) / 2 - 0.4, f'carrier ledge at {Z_RING_B:g} (under the ring board)')
-rect(0, 0, R_RING_OUT, SPACER, '#777', '#777'); callout(R_RING_OUT, SPACER / 2, f'printed carrier (black ASA), display floor at {SPACER:.2f}')
+rect(R_RING_IN, SPACER, R_RING_OUT, Z_RING_B, '#777', '#777'); callout(R_RING_OUT, (SPACER + Z_RING_B) / 2, f'carrier ledge at {Z_RING_B:g} (under the ring board)')
+rect(0, 0, R_RING_OUT, SPACER, '#777', '#777'); callout(R_RING_OUT, 3.4, f'printed carrier (black ASA), display floor at {SPACER:.2f}')
 rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60')
 
 # main board and behind it
@@ -117,7 +117,7 @@ for z0, z1, s in ((Z_TUBE_B, Z_RIM, f'tube {TUBE_LEN:.1f}'), (Z_BACK, Z_FRONT, f
     line(xd - 4, Y(z0), xd + 4, Y(z0), '#06c'); line(xd - 4, Y(z1), xd + 4, Y(z1), '#06c')
     items.append(('vtext', xd - 6, (Y(z0) + Y(z1)) / 2, s))
     xd += 22
-text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v3).', 11)
+text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v4).', 11)
 
 
 def svg():
