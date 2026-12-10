@@ -89,7 +89,10 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
   - Update time ~51 × 24 bit × 1.25 µs + reset ≈ 2 ms: far faster than the 50 Hz RPM data.
   - The last LED's DOUT returns to the main board (J8 pin 4) to detect a broken chain ("LED fault" on screen).
 - **Ambient light sensor (VEML7700) on the ring board**, facing forward through a window in the bezel. Drives backlight
-  and LED dimming.
+  and LED dimming. VEML7700-TT lies on its back: 6.8 × 3.0 mm footprint (3.4 mm radially with the solder toe, fits
+  the 4.4 mm ring), long side along the ring. It stands **2.35 mm** tall against the LEDs' 0.65 mm, so the light barrier
+  and diffuser layers need a pocket there. Sensitive area centred, 1.95 mm from the lead edge (window position).
+  Footprint pad offset worked out from the lead drawing (Vishay gives none); checked 2026-12-10.
 - **Interconnect (changed 2026-12-09):** one **board-to-board connector**, Samtec 2.0 mm single row, 7 pins: TMM header
   on the ring board's back, SMM through-hole socket on the main board's front face in the band outside the display
   (soldered from the rear). Pins: 1 +5V_LED, 2 GND, 3 LED data, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL. One GND pin is
