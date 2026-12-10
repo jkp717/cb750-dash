@@ -225,9 +225,33 @@ it (re-run both checks afterwards).
 (two 1/4-20 screws lock the angle; base mounts with two #10 screws or band clamps). Closed domed back with a centre hole,
 a rubber grommet (harness entry) and a slot. **The cup has no front lip**: a normal gauge's own bezel covers the edge, so
 we make our own:
-- **Custom bezel and lens** (printed or machined): clear lens over the display and LED ring, sealed with an O-ring or
-  gasket; light barrier between ring LEDs and display edge, diffuser, VEML7700 window, engraved indicator labels.
-- **Printed inner carrier** holding main board, display and ring board at fixed spacing (sets the J8 Samtec heights).
+- **Custom bezel and lens, all flat 2D parts** (decided 2026-12-10): no 3D printing and no 3D CNC. Every part is cut
+  from sheet (laser, waterjet or 2D router); recesses and grooves come from stacking layers with different cut-outs.
+  Stack, front to back:
+  | Layer | Material | Job |
+  |---|---|---|
+  | Bezel ring | 2–3 mm aluminium, black anodized, laser-engraved labels | Visible front; retains the lens; VEML7700 window |
+  | Gasket | 1 mm EPDM / silicone, or laser-cut 3M VHB | Seals lens to bezel |
+  | Lens | 2–3 mm hard-coated polycarbonate (or cast acrylic), laser-cut disc | Window over display and LED ring |
+  | Gasket | as above | Seals the lens behind |
+  | Bezel rear layer | aluminium | Tapped holes for the board standoffs (covered by the front layers, so nothing shows) |
+  | Light barrier + diffuser | Black acrylic / Delrin / FR4 ring with one cut-out per LED; thin opal acrylic ring | Stops LED light bleeding into the display and between LEDs; diffuses the LEDs |
+- **Edge radius:** a slight round-over on the bezel's front edge, cut with a wood router (carbide bit) after laser
+  cutting. Order: laser cut → round-over → deburr → anodize → laser-engrave labels (engraving goes through the
+  anodize). Light passes, a sharp carbide bit, a little lubricant (WD-40), and the ring screwed to a fixture through
+  its holes rather than held by hand.
+- **Bonded front unit:** bezel ring, gaskets, lens and rear layer bonded into one sealed unit with a **flexible**
+  adhesive (laser-cut 3M VHB, or MS polymer). Not epoxy (polycarbonate, aluminium and steel expand differently; a
+  rigid joint cracks or stresses the lens in the sun). Not cyanoacrylate near the lens (its fumes fog and craze
+  polycarbonate/acrylic).
+- **Electronics hang from the front unit** on short standoffs screwed into the rear layer's tapped holes: main board,
+  display and ring board at fixed spacing, which sets the J8 Samtec SMM/TMM heights. No separate carrier.
+- **Front unit to cup: removable bead of neutral-cure silicone** around the cup rim (holds, seals, can be cut with a
+  knife to open the gauge). Neutral cure only: acetoxy (vinegar-smell) silicone releases acetic acid that corrodes
+  electronics. The cup is powder-coated, so scuff and clean the rim; the bond is only as good as the coating's grip.
+  No holes in the cup except the existing rear grommet for the harness.
+- **Consequence for firmware:** the gauge is awkward to open, so it must take **firmware updates over CAN from the
+  brain** (gauge bootloader), not only over SWD (TC2030 stays for bring-up). Ties into the open OTA decision.
 
 Known from AutoMeter's cup instructions (2650-1774-00 Rev. A): the cup takes 3-3/8" (85.7 mm) gauge cases measuring
 1-1/2" (38 mm) behind the bezel, 1-3/4" (44 mm) for deep-case gauges with flattened terminals. So plan for **≤ ~38 mm
@@ -239,7 +263,8 @@ back (centre and where the dome starts), rear hole and slot size, outside diamet
 
 ## Open
 
-1. Buy the AutoMeter 5204 and measure it (list under "Housing"). Sets board diameter, carrier, bezel and ring width.
+1. Buy the AutoMeter 5204 and measure it (list under "Housing"). Sets board diameter, standoffs, bezel/lens outside
+   diameter (overlapping the cup rim, ~94 mm) and ring width.
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
@@ -249,3 +274,4 @@ back (centre and where the dome starts), rear hole and slot size, outside diamet
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
    Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT, Samtec SMM-107 / TMM-107 (IO sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
+   Updates must arrive **over CAN from the brain** (gauge bootloader): the bonded housing makes SWD access awkward.
