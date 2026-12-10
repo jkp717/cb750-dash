@@ -75,7 +75,9 @@ def ring_sheet():
               '1 +5V_LED, 2 GND, 3 LED data in, 4 DOUT return, 5 3V3, 6 SDA, 7 SCL'))
     for k, net in enumerate(('+5V', 'GND', '+3V3')):  # power arrives through J1: tell ERC it's driven
         s.flag(net, 20 + 16 * k, 72)
-    for k, (ref, where) in enumerate((('C52', 'at J1'), ('C53', 'at 12 o\'clock'), ('C54', 'near the left indicators'))):
+    for k, (ref, where) in enumerate((('C52', 'between right turn and high beam'),
+                                         ('C53', 'between high beam and oil temp'),
+                                         ('C54', 'between left turn and neutral'))):
         s.part('C', ref, '10uF 10V X5R', 70 + 14 * k, 50, {'1': '+5V', '2': 'GND'}, fp('C0603', '', f'5 V bulk, {where}'))
     s.text('VEML7700 faces forward through the bezel window (left slot, ~-121 deg). 3V3 from the gauge;\n'
            'R1/C56 per Vishay for a noisy supply (3V3 runs ~230 deg along the ring next to the LED supply).\n'

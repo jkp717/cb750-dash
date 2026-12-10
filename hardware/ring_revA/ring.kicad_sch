@@ -2760,7 +2760,7 @@
 				)
 			)
 		)
-		(property "Description" "5 V bulk, at J1"
+		(property "Description" "5 V bulk, between right turn and high beam"
 			(at 69.85 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3066,7 +3066,7 @@
 				)
 			)
 		)
-		(property "Description" "5 V bulk, at 12 o'clock"
+		(property "Description" "5 V bulk, between high beam and oil temp"
 			(at 83.82 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3372,7 +3372,7 @@
 				)
 			)
 		)
-		(property "Description" "5 V bulk, near the left indicators"
+		(property "Description" "5 V bulk, between left turn and neutral"
 			(at 97.79 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
