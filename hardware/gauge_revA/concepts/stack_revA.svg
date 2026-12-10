@@ -1,65 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1048" height="589" viewBox="0 0 1048 589" font-family="Segoe UI, Arial, sans-serif"><rect width="1048" height="589" fill="#fff"/>
-<rect x="510.0" y="131.0" width="187.9" height="26.0" fill="#9aa" stroke="#333" stroke-width="0.6"/>
-<line x1="692.0" y1="144.0" x2="726.0" y2="144.0" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="148.0" font-size="11" text-anchor="start" fill="#111">bezel rear layer 2</text>
-<rect x="510.0" y="118.0" width="187.9" height="13.0" fill="#444" stroke="#333" stroke-width="0.6"/>
-<rect x="120.0" y="85.5" width="565.5" height="32.5" fill="#cde8f5" stroke="#333" stroke-width="0.6"/>
-<line x1="380.0" y1="101.8" x2="726.0" y2="101.8" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="105.8" font-size="11" text-anchor="start" fill="#111">lens 2.5 (gaskets 1 each side)</text>
-<rect x="510.0" y="72.5" width="187.9" height="13.0" fill="#444" stroke="#333" stroke-width="0.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1138" height="524" viewBox="0 0 1138 524" font-family="Segoe UI, Arial, sans-serif"><rect width="1138" height="524" fill="#fff"/>
 <rect x="653.0" y="40.0" width="44.9" height="32.5" fill="#777" stroke="#333" stroke-width="0.6"/>
 <line x1="692.0" y1="56.2" x2="726.0" y2="56.2" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="60.2" font-size="11" text-anchor="start" fill="#111">bezel ring 2.5</text>
-<rect x="666.6" y="157.0" width="8.5" height="26.0" fill="#9aa" stroke="#333" stroke-width="0.6"/>
-<line x1="671.2" y1="170.0" x2="726.0" y2="170.0" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="174.0" font-size="11" text-anchor="start" fill="#111">locating step 2 (only 0.65 wide outside the LEDs!)</text>
-<rect x="608.8" y="183.0" width="66.3" height="13.0" fill="#f4f4f4" stroke="#333" stroke-width="0.6"/>
-<line x1="653.0" y1="189.5" x2="726.0" y2="189.5" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="193.5" font-size="11" text-anchor="start" fill="#111">diffuser 1 (opal acrylic)</text>
-<rect x="608.8" y="196.0" width="6.5" height="13.0" fill="#222" stroke="#333" stroke-width="0.6"/>
-<rect x="646.5" y="196.0" width="28.6" height="13.0" fill="#222" stroke="#333" stroke-width="0.6"/>
-<line x1="659.5" y1="202.5" x2="726.0" y2="202.5" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="206.5" font-size="11" text-anchor="start" fill="#111">light barrier 1 (cut-out per LED)</text>
-<rect x="620.8" y="200.5" width="20.1" height="8.4" fill="#e33" stroke="#333" stroke-width="0.6"/>
-<rect x="608.8" y="209.0" width="57.2" height="20.8" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
-<line x1="666.0" y1="219.4" x2="726.0" y2="219.4" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="223.4" font-size="11" text-anchor="start" fill="#111">ring board 1.6 (LEDs 0.65 on front)</text>
-<rect x="624.4" y="229.8" width="26.0" height="84.2" fill="#d9a441" stroke="#333" stroke-width="0.6"/>
-<line x1="650.4" y1="271.9" x2="726.0" y2="271.9" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="275.9" font-size="11" text-anchor="start" fill="#111">J8/J1 Samtec SMM + TMM, mated 6.48</text>
-<rect x="120.0" y="209.0" width="481.9" height="51.5" fill="#334" stroke="#333" stroke-width="0.6"/>
-<text x="276.0" y="238.7" font-size="11" text-anchor="start" fill="#fff">display 3.96</text>
-<rect x="224.0" y="260.5" width="338.0" height="53.6" fill="#bbb" stroke="#333" stroke-width="0.6"/>
-<text x="302.0" y="291.3" font-size="11" text-anchor="start" fill="#111">display spacer 4.12</text>
-<rect x="120.0" y="314.0" width="546.0" height="20.8" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
-<line x1="666.0" y1="324.4" x2="726.0" y2="324.4" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="328.4" font-size="11" text-anchor="start" fill="#111">main board 1.6, Ø84</text>
-<rect x="198.0" y="334.8" width="65.0" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
-<rect x="328.0" y="334.8" width="52.0" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
-<rect x="523.0" y="334.8" width="71.5" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
-<line x1="594.5" y1="351.1" x2="726.0" y2="351.1" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="355.1" font-size="11" text-anchor="start" fill="#111">rear parts ≤ 2.5 (FPC conn., inductor)</text>
-<rect x="432.0" y="334.8" width="19.5" height="156.0" fill="#c8b273" stroke="#333" stroke-width="0.6"/>
-<line x1="451.5" y1="438.8" x2="726.0" y2="438.8" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="442.8" font-size="11" text-anchor="start" fill="#111">standoff 12 (back plate → main board)</text>
-<rect x="250.0" y="419.3" width="104.0" height="71.5" fill="#888" stroke="#333" stroke-width="0.6"/>
-<text x="253.9" y="458.3" font-size="10" text-anchor="start" fill="#fff">gland nut</text>
-<rect x="120.0" y="490.8" width="555.1" height="19.5" fill="#9aa" stroke="#333" stroke-width="0.6"/>
-<line x1="666.0" y1="500.6" x2="726.0" y2="500.6" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="504.6" font-size="11" text-anchor="start" fill="#111">back plate inner disc 1.5</text>
-<rect x="120.0" y="510.3" width="577.9" height="19.5" fill="#9aa" stroke="#333" stroke-width="0.6"/>
-<line x1="692.0" y1="520.1" x2="726.0" y2="520.1" stroke="#888" stroke-width="1"/>
-<text x="730.0" y="524.1" font-size="11" text-anchor="start" fill="#111">back plate outer disc 1.5</text>
-<rect x="676.4" y="157.0" width="21.5" height="353.3" fill="#444" stroke="#333" stroke-width="0.6"/>
-<line x1="120.0" y1="30.0" x2="120.0" y2="539.8" stroke="#c00" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="730.0" y="60.2" font-size="11" text-anchor="start" fill="#111">bezel ring 2.5 (opening r 41)</text>
+<rect x="653.0" y="72.5" width="44.9" height="13.0" fill="#444" stroke="#333" stroke-width="0.6"/>
+<line x1="685.5" y1="79.0" x2="726.0" y2="79.0" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="83.0" font-size="11" text-anchor="start" fill="#111">gasket / VHB 1: bezel to lens edge and tube rim</text>
+<rect x="120.0" y="85.5" width="553.8" height="32.5" fill="#cde8f5" stroke="#333" stroke-width="0.6"/>
+<line x1="380.0" y1="101.7" x2="726.0" y2="101.7" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="105.7" font-size="11" text-anchor="start" fill="#111">lens 2.5, OD just under tube ID (centres the front)</text>
+<rect x="608.8" y="114.7" width="65.0" height="3.2" fill="#eef" stroke="#333" stroke-width="0.6"/>
+<line x1="620.5" y1="116.4" x2="726.0" y2="116.4" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="120.4" font-size="11" text-anchor="start" fill="#111">frosted ring on the lens back (diffuses the LEDs)</text>
+<rect x="608.8" y="118.0" width="6.5" height="26.0" fill="#222" stroke="#333" stroke-width="0.6"/>
+<rect x="646.5" y="118.0" width="27.3" height="26.0" fill="#222" stroke="#333" stroke-width="0.6"/>
+<line x1="659.5" y1="131.0" x2="726.0" y2="131.0" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="135.0" font-size="11" text-anchor="start" fill="#111">light barrier 2 (cut-out per LED) = display-lens gap</text>
+<rect x="620.8" y="135.5" width="20.1" height="8.5" fill="#e33" stroke="#333" stroke-width="0.6"/>
+<rect x="608.8" y="144.0" width="57.2" height="20.8" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
+<line x1="666.0" y1="154.4" x2="726.0" y2="154.4" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="158.4" font-size="11" text-anchor="start" fill="#111">ring board 1.6 (LEDs 0.65 on front)</text>
+<rect x="624.4" y="164.8" width="26.0" height="84.2" fill="#d9a441" stroke="#a60" stroke-width="0.6"/>
+<line x1="650.4" y1="172.6" x2="726.0" y2="172.6" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="176.6" font-size="11" text-anchor="start" fill="#111">J8/J1 Samtec SMM + TMM, mated 6.48 (cut-out in both spacers)</text>
+<rect x="120.0" y="144.0" width="481.9" height="51.5" fill="#334" stroke="#333" stroke-width="0.6"/>
+<text x="276.0" y="173.7" font-size="11" text-anchor="start" fill="#fff">display 3.96</text>
+<rect x="608.8" y="164.8" width="57.2" height="30.7" fill="#666" stroke="#333" stroke-width="0.6"/>
+<line x1="666.0" y1="185.3" x2="726.0" y2="185.3" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="189.3" font-size="11" text-anchor="start" fill="#111">upper spacer ring 2.36 (under the ring board)</text>
+<rect x="120.0" y="195.5" width="546.0" height="53.6" fill="#888" stroke="#333" stroke-width="0.6"/>
+<line x1="666.0" y1="222.3" x2="726.0" y2="222.3" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="226.3" font-size="11" text-anchor="start" fill="#111">lower spacer disc 4.12 (display + ring)</text>
+<rect x="624.4" y="164.8" width="26.0" height="84.2" fill="#d9a441" stroke="#a60" stroke-width="0.6"/>
+<rect x="120.0" y="249.0" width="546.0" height="20.8" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
+<line x1="666.0" y1="259.4" x2="726.0" y2="259.4" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="263.4" font-size="11" text-anchor="start" fill="#111">main board 1.6, Ø84</text>
+<rect x="198.0" y="269.8" width="65.0" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
+<rect x="328.0" y="269.8" width="52.0" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
+<rect x="523.0" y="269.8" width="71.5" height="32.5" fill="#555" stroke="#333" stroke-width="0.6"/>
+<line x1="594.5" y1="286.1" x2="726.0" y2="286.1" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="290.1" font-size="11" text-anchor="start" fill="#111">rear parts ≤ 2.5 (FPC conn., inductor)</text>
+<rect x="432.0" y="269.8" width="19.5" height="156.0" fill="#c8b273" stroke="#333" stroke-width="0.6"/>
+<line x1="451.5" y1="373.8" x2="726.0" y2="373.8" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="377.8" font-size="11" text-anchor="start" fill="#111">standoff 12 (back plate → main board)</text>
+<rect x="250.0" y="354.3" width="104.0" height="71.5" fill="#888" stroke="#333" stroke-width="0.6"/>
+<text x="253.9" y="393.3" font-size="10" text-anchor="start" fill="#fff">gland nut</text>
+<rect x="120.0" y="425.8" width="555.1" height="19.5" fill="#9aa" stroke="#333" stroke-width="0.6"/>
+<line x1="666.0" y1="435.6" x2="726.0" y2="435.6" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="439.6" font-size="11" text-anchor="start" fill="#111">back plate inner disc 1.5</text>
+<rect x="120.0" y="445.3" width="577.9" height="19.5" fill="#9aa" stroke="#333" stroke-width="0.6"/>
+<line x1="692.0" y1="455.1" x2="726.0" y2="455.1" stroke="#888" stroke-width="1"/>
+<text x="730.0" y="459.1" font-size="11" text-anchor="start" fill="#111">back plate outer disc 1.5</text>
+<rect x="676.4" y="85.5" width="21.5" height="359.8" fill="#444" stroke="#333" stroke-width="0.6"/>
+<line x1="120.0" y1="30.0" x2="120.0" y2="474.8" stroke="#c00" stroke-width="1" stroke-dasharray="6 4"/>
 <text x="124.0" y="26.0" font-size="10" text-anchor="start" fill="#c00">centre line</text>
-<line x1="80.0" y1="510.3" x2="80.0" y2="157.0" stroke="#06c" stroke-width="1"/>
-<line x1="76.0" y1="510.3" x2="84.0" y2="510.3" stroke="#06c" stroke-width="1"/>
-<line x1="76.0" y1="157.0" x2="84.0" y2="157.0" stroke="#06c" stroke-width="1"/>
-<text x="74.0" y="333.7" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 74.0 333.7)">tube 27.2</text>
-<line x1="102.0" y1="529.8" x2="102.0" y2="40.0" stroke="#06c" stroke-width="1"/>
-<line x1="98.0" y1="529.8" x2="106.0" y2="529.8" stroke="#06c" stroke-width="1"/>
+<line x1="80.0" y1="445.3" x2="80.0" y2="85.5" stroke="#06c" stroke-width="1"/>
+<line x1="76.0" y1="445.3" x2="84.0" y2="445.3" stroke="#06c" stroke-width="1"/>
+<line x1="76.0" y1="85.5" x2="84.0" y2="85.5" stroke="#06c" stroke-width="1"/>
+<text x="74.0" y="265.4" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 74.0 265.4)">tube 27.7</text>
+<line x1="102.0" y1="464.8" x2="102.0" y2="40.0" stroke="#06c" stroke-width="1"/>
+<line x1="98.0" y1="464.8" x2="106.0" y2="464.8" stroke="#06c" stroke-width="1"/>
 <line x1="98.0" y1="40.0" x2="106.0" y2="40.0" stroke="#06c" stroke-width="1"/>
-<text x="96.0" y="284.9" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 96.0 284.9)">overall 37.7</text>
-<text x="120.0" y="571.0" font-size="11" text-anchor="start" fill="#111">Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10.</text>
+<text x="96.0" y="252.4" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 96.0 252.4)">overall 32.7</text>
+<text x="120.0" y="506.0" font-size="11" text-anchor="start" fill="#111">Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v2).</text>
 </svg>

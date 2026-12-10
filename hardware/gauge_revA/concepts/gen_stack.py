@@ -19,8 +19,10 @@ R_LED, LED_W, LED_H = 39.3, 1.55, 0.65
 R_J8 = 39.8
 R_BOARD = 42.0        # main board radius (84 mm board; README "Board target" said ~82)
 R_TUBE_IN, R_TUBE_OUT = 42.8, 44.45
-T_BARRIER, T_DIFF, T_STEP = 1.0, 1.0, 2.0
-T_BEZ_REAR, T_GASKET, T_LENS, T_BEZEL = 2.0, 1.0, 2.5, 2.5
+T_BARRIER = 2.0       # black light barrier: LED -> lens distance, lets each LED fill its cell
+T_LENS, T_GASKET, T_BEZEL = 2.5, 1.0, 2.5
+R_BEZEL_IN = 41.0     # bezel ring and gasket stay outside the LED band (LED edge r 40.05)
+R_LOC = 42.6          # lens and light barrier OD: just under the tube ID, they centre the front unit
 REAR_PARTS = 2.5      # tallest rear parts (FH12 2.0, LPS4018 1.8) + margin
 GAP_BACK = 12.0       # main board rear face -> back plate inner face (gland nut, wire bends, FPC fold)
 T_PLATE = 1.5         # each back plate layer
@@ -28,22 +30,23 @@ T_PLATE = 1.5         # each back plate layer
 # derived
 Z_RING_B = STACK_J8
 Z_RING_F = Z_RING_B + T_RING
-SPACER = Z_RING_F - T_DISP          # display front level with the ring board front
+SPACER = Z_RING_F - T_DISP          # lower spacer: display front level with the ring board front
+SPACER_UP = Z_RING_B - SPACER       # upper spacer ring under the ring board
 Z_DISP_B, Z_DISP_F = SPACER, SPACER + T_DISP
 Z_BAR = Z_RING_F + T_BARRIER
-Z_DIF = Z_BAR + T_DIFF
-Z_RIM = Z_DIF + T_STEP              # tube front rim = locating step front face
+Z_LENS_F = Z_BAR + T_LENS
+Z_RIM = Z_LENS_F                    # tube front rim flush with the lens front
 Z_MAIN_R = -T_MAIN
 Z_PLATE_IN = Z_MAIN_R - GAP_BACK
 Z_TUBE_B = Z_PLATE_IN - T_PLATE     # tube back rim
 Z_BACK = Z_TUBE_B - T_PLATE
-Z_FRONT = Z_RIM + T_BEZ_REAR + 2 * T_GASKET + T_LENS + T_BEZEL
+Z_FRONT = Z_RIM + T_GASKET + T_BEZEL
 TUBE_LEN = Z_RIM - Z_TUBE_B
 
 # ------------------------------------------------------------------------------------------ drawing
 S = 13.0                       # px per mm
 X0, Y0 = 120, 40               # left margin, top margin
-W = int(X0 + 46 * S + 330)
+W = int(X0 + 46 * S + 420)
 H = int(Y0 + (Z_FRONT - Z_BACK) * S + 60)
 
 
@@ -77,24 +80,20 @@ def callout(r, z, s):
     text(xl, Y(z) + 4, s)
 
 
-# front unit (outside the tube rim)
-z = Z_RIM
-rect(30, z, R_TUBE_OUT, z + T_BEZ_REAR, '#9aa'); callout(44, z + T_BEZ_REAR / 2, f'bezel rear layer {T_BEZ_REAR:g}'); z += T_BEZ_REAR
-rect(30, z, R_TUBE_OUT, z + T_GASKET, '#444'); z += T_GASKET
-rect(0, z, 43.5, z + T_LENS, '#cde8f5'); callout(20, z + T_LENS / 2, f'lens {T_LENS:g} (gaskets {T_GASKET:g} each side)'); z += T_LENS
-rect(30, z, R_TUBE_OUT, z + T_GASKET, '#444'); z += T_GASKET
-rect(41.0, z, R_TUBE_OUT, z + T_BEZEL, '#777'); callout(44, z + T_BEZEL / 2, f'bezel ring {T_BEZEL:g}')
-
-# inside the tube, front
-rect(42.05, Z_DIF, 42.7, Z_RIM, '#9aa'); callout(42.4, (Z_DIF + Z_RIM) / 2, f'locating step {T_STEP:g} (only 0.65 wide outside the LEDs!)')
-rect(R_RING_IN, Z_BAR, 42.7, Z_DIF, '#f4f4f4'); callout(41, (Z_BAR + Z_DIF) / 2, f'diffuser {T_DIFF:g} (opal acrylic)')
-rect(R_RING_IN, Z_RING_F, R_LED - 1.2, Z_BAR, '#222'); rect(R_LED + 1.2, Z_RING_F, 42.7, Z_BAR, '#222')
-callout(41.5, (Z_RING_F + Z_BAR) / 2, f'light barrier {T_BARRIER:g} (cut-out per LED)')
+# front: bezel ring + gasket on the tube rim (outside the LED band), lens inside the tube on the light barrier
+rect(R_BEZEL_IN, Z_RIM + T_GASKET, R_TUBE_OUT, Z_FRONT, '#777'); callout(44, Z_RIM + T_GASKET + T_BEZEL / 2, f'bezel ring {T_BEZEL:g} (opening r {R_BEZEL_IN:g})')
+rect(R_BEZEL_IN, Z_RIM, R_TUBE_OUT, Z_RIM + T_GASKET, '#444'); callout(43.5, Z_RIM + T_GASKET / 2, f'gasket / VHB {T_GASKET:g}: bezel to lens edge and tube rim')
+rect(0, Z_BAR, R_LOC, Z_LENS_F, '#cde8f5'); callout(20, Z_BAR + T_LENS / 2, f'lens {T_LENS:g}, OD just under tube ID (centres the front)')
+rect(R_RING_IN, Z_BAR, R_LOC, Z_BAR + 0.25, '#eef'); callout(38.5, Z_BAR + 0.12, 'frosted ring on the lens back (diffuses the LEDs)')
+rect(R_RING_IN, Z_RING_F, R_LED - 1.2, Z_BAR, '#222'); rect(R_LED + 1.2, Z_RING_F, R_LOC, Z_BAR, '#222')
+callout(41.5, (Z_RING_F + Z_BAR) / 2, f'light barrier {T_BARRIER:g} (cut-out per LED) = display-lens gap')
 rect(R_LED - LED_W / 2, Z_RING_F, R_LED + LED_W / 2, Z_RING_F + LED_H, '#e33')
 rect(R_RING_IN, Z_RING_B, R_RING_OUT, Z_RING_F, '#2a7d2a'); callout(R_RING_OUT, (Z_RING_B + Z_RING_F) / 2, f'ring board {T_RING:g} (LEDs 0.65 on front)')
-rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441'); callout(R_J8 + 1, Z_RING_B / 2, f'J8/J1 Samtec SMM + TMM, mated {STACK_J8:g}')
+rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60'); callout(R_J8 + 1, Z_RING_B - 0.6, f'J8/J1 Samtec SMM + TMM, mated {STACK_J8:g} (cut-out in both spacers)')
 rect(0, Z_DISP_B, R_GLASS, Z_DISP_F, '#334'); text(X(12), Y((Z_DISP_B + Z_DISP_F) / 2) + 4, f'display {T_DISP:g}', color='#fff')
-rect(8, 0, 34, SPACER, '#bbb'); text(X(14), Y(SPACER / 2) + 4, f'display spacer {SPACER:.2f}')
+rect(R_RING_IN, SPACER, R_RING_OUT, Z_RING_B, '#666'); callout(R_RING_OUT, (SPACER + Z_RING_B) / 2 - 0.4, f'upper spacer ring {SPACER_UP:.2f} (under the ring board)')
+rect(0, 0, R_RING_OUT, SPACER, '#888'); callout(R_RING_OUT, SPACER / 2, f'lower spacer disc {SPACER:.2f} (display + ring)')
+rect(R_J8 - 1.0, 0, R_J8 + 1.0, Z_RING_B, '#d9a441', '#a60')
 
 # main board and behind it
 rect(0, Z_MAIN_R, R_BOARD, 0, '#2a7d2a'); callout(R_BOARD, -T_MAIN / 2, f'main board {T_MAIN:g}, Ø{2 * R_BOARD:g}')
@@ -118,7 +117,7 @@ for z0, z1, s in ((Z_TUBE_B, Z_RIM, f'tube {TUBE_LEN:.1f}'), (Z_BACK, Z_FRONT, f
     line(xd - 4, Y(z0), xd + 4, Y(z0), '#06c'); line(xd - 4, Y(z1), xd + 4, Y(z1), '#06c')
     items.append(('vtext', xd - 6, (Y(z0) + Y(z1)) / 2, s))
     xd += 22
-text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10.', 11)
+text(X(0), H - 18, 'Gauge stack, half section (front at top). z = 0 is the main board front. mm. Rev A draft 2026-12-10 (v2).', 11)
 
 
 def svg():

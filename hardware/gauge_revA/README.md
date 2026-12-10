@@ -312,23 +312,32 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 - **Not serviceable once closed** (opening means cutting the bond). So the gauge **must take firmware updates over
   CAN from the brain** (gauge bootloader); SWD (TC2030) is for bring-up before closing.
 
-**Stack (proposed 2026-12-10, not decided):** drawing `concepts/stack_revA.svg` (from `concepts/gen_stack.py`;
-change the numbers at its top and re-run). z = 0 at the main board's front face:
+**Stack (proposed 2026-12-10, v2 after review; not decided):** drawing `concepts/stack_revA.svg` (from
+`concepts/gen_stack.py`; change the numbers at its top and re-run). z = 0 at the main board's front face:
 | z (mm) | What |
 |---|---|
-| 0 → 6.48 | J8/J1 Samtec SMM socket + TMM header, mated board-to-board height 6.48 (samtec.com/products/smm) |
+| 0 → 4.12 | **lower spacer disc** (≈ 4 mm sheet + thin tape) under the display and the ring board; cut-outs for J8 and the FPC |
+| 4.12 → 8.08 | display (3.96): front level with the ring board front |
+| 4.12 → 6.48 | **upper spacer ring** (2.36) under the ring board, r 37.6–42.0, J8 cut-out: the ring board is supported, not hung on J8 |
+| 0 → 6.48 | J8/J1 Samtec SMM socket + TMM header, mated 6.48 (samtec.com/products/smm) |
 | 6.48 → 8.08 | ring board (1.6) |
-| 0 → 4.12 → 8.08 | display spacer 4.12 (4 mm sheet + thin tape) under the 3.96 mm display: display front level with the ring board front |
-| 8.08 → 10.08 | light barrier 1.0 (LEDs are 0.65) + diffuser 1.0 |
-| 10.08 → 12.08 | locating step 2.0 → tube front rim at 12.08 |
-| 12.08 → 21.08 | outside the tube: bezel rear layer 2, gasket 1, lens 2.5, gasket 1, bezel ring 2.5 |
+| 8.08 → 10.08 | **light barrier** 2.0, black, one cut-out per LED; also the display-to-lens air gap |
+| 10.08 → 12.58 | **lens** 2.5, OD just under the tube ID (it and the barrier centre the front unit); **frosted ring on its back** over the LED band diffuses the LEDs (no separate diffuser) |
+| 12.58 | tube front rim, flush with the lens front |
+| 12.58 → 16.08 | gasket / VHB 1 + bezel ring 2.5, both r ≥ 41.0 so nothing opaque covers the LEDs (LED edge r 40.05) |
 | 0 → −1.6 → −13.6 | main board, then 12 mm to the back plate (rear parts ≤ 2.5, gland nut, wire bends, FPC fold) |
 | −13.6 → −16.6 | back plate (inner disc inside the tube, outer disc flush) |
-- Gives a **tube ≈ 27 mm long** and **≈ 38 mm overall** (bezel front to back plate), plus the gland outside.
-- Samtec's per-part drawings (insulator heights, TMM post lengths) couldn't be downloaded automatically; the 6.48 mm
-  mated height is from Samtec's SMM page (TMM-1xx-xx-x-S-SM with SMM-1xx-02). Confirm on the SMM/TMM prints.
-- Open points in this stack: the aluminium locating step is only ~0.65 mm wide outside the LED band; the display sits
-  ~7 mm behind the lens; the 12 mm rear gap is a guess until the gland is picked.
+- Gives a **tube ≈ 28 mm long** and **≈ 33 mm overall** (bezel front to back plate), plus the gland outside.
+- Changed from v1 (2026-12-10 review): bezel rear layer and the inner gaskets dropped (they covered the LEDs);
+  separate diffuser dropped (frosted lens edge instead); aluminium locating step dropped (lens/barrier OD locate);
+  spacer extended to carry the ring board.
+- The whole column (lens → barrier → ring board → spacers → main board → standoffs → back plate) is solid, so the
+  tube length must match it: the 1 mm gasket's compression takes the tolerance (or shim the standoffs).
+- The bezel ring is now only ~3.4 mm wide (r 41.0–44.45): the indicator labels move to the lens (laser-engraved
+  or frosted on its back, with the LED ring).
+- Samtec's per-part drawings couldn't be downloaded automatically; the 6.48 mm mated height is from Samtec's SMM
+  page (TMM-1xx-xx-x-S-SM with SMM-1xx-02). Confirm on the SMM/TMM prints. The 12 mm rear gap is a guess until
+  the gland is picked.
 
 ## Open
 
