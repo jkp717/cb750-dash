@@ -288,9 +288,9 @@ def face_night():
 
 
 # ---------------------------------------------------------------- 5. Dense tach ring + separate warning LEDs
-# RPM bar: N addressable 2020 LEDs over -118..+118 deg. Warnings: 4 + 4 discrete LEDs in the lower arcs either
+# RPM bar: N addressable 1515 LEDs over -108..+108 deg (shortened from 118 on 2026-12-10 for J8 and the sensor). Warnings: 4 + 4 discrete LEDs in the lower arcs either
 # side of the panel chin (chin occupies about +/-23 deg around the bottom).
-N_TACH, T0, T1 = 45, -118, 118
+N_TACH, T0, T1 = 45, -108, 108
 TACH_LED_R = 1.0 * S                       # 2.0 mm package
 WARN_SPLIT = [
     (-134, "◀", "#2bff6a"), (-143, "N", "#2bff6a"), (-152, "OIL", "#ff2a1f"),

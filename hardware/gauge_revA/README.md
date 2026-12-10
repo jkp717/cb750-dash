@@ -40,8 +40,8 @@ Concept renders: `concepts/` (SVG, true scale 5 px = 1 mm; regenerate with `conc
 LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'clock, so nothing goes there.
 
 **RPM bar**
-- About **45 addressable RGB LEDs** in 2.0 mm packages (WS2812-2020 class, ~3.7 mm pitch) over the top **236°**
-  (−118° … +118° from 12 o'clock). 1.5 mm parts would allow ~60; 45 is the working number.
+- **45 addressable RGB LEDs** (XL-1515RGBC-2812B, 1.5 mm, ~3.4 mm pitch) over the top **216°** (−108° … +108° from
+  12 o'clock). Shortened from ±118° on 2026-12-10 to free a ~15 mm slot on each side for J8 and the light sensor.
 - Rev-light behaviour in the style of SimHub dashes, all as settings: colour ramp (green → yellow → red), fill style
   (left-to-right, or both ends toward the top), shift stages (e.g. 90 % / 95 % of the shift RPM), whole-bar flash past
   the shift point, brightness.
@@ -66,18 +66,25 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
 - Every indicator is **also shown on screen**, so a chain fault or a screen fault alone never hides a warning.
 - Everything else (battery, phone, clock not synced, gauge/brain faults, maintenance) is shown **on screen** only.
 
-## Ring board (decided 2026-12-08)
+## Ring board (decided 2026-12-08; schematic drawn 2026-12-10 in `../ring_revA/`)
 
 - **C-shaped PCB**, open at 6 o'clock (panel chin and FPC pass through the gap), mounted in front of the main board at
-  about the display's front plane, so the LEDs sit next to the glass. Keeps both boards single-sided (hand reflow).
-  Ring width ~4–6 mm, wider where it hides under the bezel lip.
+  about the display's front plane, so the LEDs sit next to the glass.
+- **Width 4.4 mm** (r 37.6–42.0 mm: display glass r 37.07 + 0.5 mm, tube inside r 42.8 − 0.8 mm). LED row at r ≈ 39.3 mm.
+  Ends at about ±154° (the panel chin starts at ±155° at the LED radius).
+- **LEDs: Xinglight XL-1515RGBC-2812B** (LCSC/JLCPCB C48586673, WS2812B-compatible, 1.5 × 1.5 × 0.65 mm), one 100 nF
+  0402 each. **Ring board assembled by JLCPCB** (all addressable LEDs there are Extended parts: one-off loading fee).
+  LED pin numbers in the schematic are **provisional** until checked against the datasheet.
+- **Slots:** J1 (mates with the gauge's J8) in the right slot (~+121°, between the RPM end at +108° and the right turn
+  LED at +134°); VEML7700 in the left slot (~−121°).
 - **One addressable chain, 51 LEDs:** the 6 indicators first (nearest the MCU), then the 45 RPM LEDs. A failed RPM LED
   can't affect the indicators; only a fault in the data line or one of the first six LEDs can, and the screen mirrors
   every indicator for that case.
-  - Chain order: TBD at layout (e.g. left group then right group, then the RPM bar from one end).
+  - Chain order (2026-12-10): J1 → right turn, high beam, oil temperature → left turn, neutral, oil pressure → RPM
+    bar from −108° to +108° → DOUT back to J1. The last RPM LED sits next to J1, so the DOUT return is short; the long
+    run is the one data hop from the right indicators to the left ones (over the top).
   - Update time ~51 × 24 bit × 1.25 µs + reset ≈ 2 ms: far faster than the 50 Hz RPM data.
-  - Optional: route the last LED's DOUT back to the main board to detect a broken chain ("LED fault" on screen).
-    Costs one wire; decide at schematic.
+  - The last LED's DOUT returns to the main board (J8 pin 4) to detect a broken chain ("LED fault" on screen).
 - **Ambient light sensor (VEML7700) on the ring board**, facing forward through a window in the bezel. Drives backlight
   and LED dimming.
 - **Interconnect (changed 2026-12-09):** one **board-to-board connector**, Samtec 2.0 mm single row, 7 pins: TMM header
@@ -278,8 +285,8 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
    positions. Pick the gland, vent and mounting point (bracket shape).
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
-4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
-   assemble the ring-board LEDs, using LEDs from their regular stock (lower cost), so hand-solderability doesn't limit the size.
+4. ~~LED part choice~~ Done 2026-12-10: XL-1515RGBC-2812B, JLCPCB-assembled ring board. Still to do: get the
+   datasheet (LCSC C48586673) and confirm the pin numbers and pads; daylight brightness check on the bench.
 5. Ring board mounting and the gap to the main board; it sets the Samtec SMM socket height and TMM pin length for J8.
 6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet), and
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).

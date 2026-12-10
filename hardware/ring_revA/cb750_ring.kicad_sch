@@ -1,0 +1,79 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "99318bda-df3d-5505-a9cc-4ea50cb0ce00")
+	(paper "A3")
+	(title_block
+		(title "CB750K LED ring board - Top level")
+		(date "2026-12-10")
+		(rev "A")
+		(company "1982 CB750K cafe racer - custom gauge system")
+		(comment 1 "Draft for review")
+		(comment 2 "Sheet 1")
+	)
+	(lib_symbols)
+	(text "LED ring board Rev A (draft). Mates with the gauge board (J8). Decisions: ../gauge_revA/README.md, section Ring board."
+		(exclude_from_sim no)
+		(at 40 40 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "d7adc719-31a8-5cc9-8e33-942ed4b701b7")
+	)
+	(sheet
+		(at 60 100)
+		(size 34.29 41.91)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4ebb7123-1d2f-50db-9348-2fa48aa03ed8")
+		(property "Sheetname" "LEDs, light sensor, link to the gauge"
+			(at 60 99.2884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ring.kicad_sch"
+			(at 60 142.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "cb750_ring"
+				(path "/99318bda-df3d-5505-a9cc-4ea50cb0ce00"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
