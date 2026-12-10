@@ -18,7 +18,7 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 
 | Area | Decision | Date |
 |---|---|---|
-| Housing | **Shell TBD** (AutoMeter 5204 rejected 2026-12-10: slit cup, can't be sealed). **Custom 2D stacked aluminium bezel and lens** (see "Housing" below). | 2026-12-10 |
+| Housing | **3.5" × 0.065" aluminium tube** shell, **2D stacked aluminium bezel and lens** and back plate, clamped by tie rods with flat gaskets (see "Housing" below). AutoMeter 5204 rejected (slit cup). | 2026-12-10 |
 | Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
 | Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
 | LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
@@ -119,7 +119,7 @@ LED bar-ends fit within F3 = 3 A with margin. Still measure the chosen bar-ends'
 is fine at 4 A.
 - LED data from the U599 by SPI or timer + DMA, through the 5 V buffer above.
 - Light barrier between the LED ring and the display edge (probably part of the printed bezel), plus a diffuser.
-- Ring board outer diameter ≈ 82 mm (target; final value from the housing shell, see "Housing").
+- Ring board outer diameter ≈ 82 mm (fits the 3.5" tube, 85.6 mm inside; see "Housing").
 
 ## MCU pin check (2026-12-09)
 
@@ -219,45 +219,64 @@ netlist (`sch export netlist --format kicadsexpr`) and run `tools/checknet.py <n
 generator writes the JSON to `%TEMP%`). `tools/snapgrid.py <sheet>` moves parts placed off the 1.27 mm grid back onto
 it (re-run both checks afterwards).
 
-## Housing (bezel decided 2026-12-10; shell TBD)
+## Housing (decided 2026-12-10)
 
-**Shell: TBD.** Wanted: straight wall (no flare), solid (no slit), sealable, ≲ 94 mm outside diameter, ~82 mm or more
-inside, shallow (the stack behind the bezel is roughly 25–35 mm). **AutoMeter 5204 rejected (2026-12-10):** the steel cup
-has a slit down its length (it's a clamp sleeve), so it can't be sealed, and its front flares out.
+Everything is flat 2D parts (laser, waterjet or 2D router) plus one cut tube: **no 3D printing, no 3D CNC**. Recesses,
+grooves and locating steps come from stacking layers with different cut-outs.
 
-The bezel side doesn't depend on the shell:
-- **Custom bezel and lens, all flat 2D parts** (decided 2026-12-10): no 3D printing and no 3D CNC. Every part is cut
-  from sheet (laser, waterjet or 2D router); recesses and grooves come from stacking layers with different cut-outs.
-  Stack, front to back:
-  | Layer | Material | Job |
-  |---|---|---|
-  | Bezel ring | 2–3 mm aluminium, black anodized, laser-engraved labels | Visible front; retains the lens; VEML7700 window |
-  | Gasket | 1 mm EPDM / silicone, or laser-cut 3M VHB | Seals lens to bezel |
-  | Lens | 2–3 mm hard-coated polycarbonate (or cast acrylic), laser-cut disc | Window over display and LED ring |
-  | Gasket | as above | Seals the lens behind |
-  | Bezel rear layer | aluminium | Tapped holes for the board standoffs (covered by the front layers, so nothing shows) |
-  | Light barrier + diffuser | Black acrylic / Delrin / FR4 ring with one cut-out per LED; thin opal acrylic ring | Stops LED light bleeding into the display and between LEDs; diffuses the LEDs |
-- **Edge radius:** a slight round-over on the bezel's front edge, cut with a wood router (carbide bit) after laser
-  cutting. Order: laser cut → round-over → deburr → anodize → laser-engrave labels (engraving goes through the
-  anodize). Light passes, a sharp carbide bit, a little lubricant (WD-40), and the ring screwed to a fixture through
-  its holes rather than held by hand.
-- **Bonded front unit:** bezel ring, gaskets, lens and rear layer bonded into one sealed unit with a **flexible**
-  adhesive (laser-cut 3M VHB, or MS polymer). Not epoxy (polycarbonate, aluminium and steel expand differently; a
-  rigid joint cracks or stresses the lens in the sun). Not cyanoacrylate near the lens (its fumes fog and craze
-  polycarbonate/acrylic).
-- **Electronics hang from the front unit** on short standoffs screwed into the rear layer's tapped holes: main board,
-  display and ring board at fixed spacing, which sets the J8 Samtec SMM/TMM heights. No separate carrier.
-- **Front unit to shell: removable bead of neutral-cure silicone** around the shell rim (holds, seals, can be cut with
-  a knife to open the gauge). Neutral cure only: acetoxy (vinegar-smell) silicone releases acetic acid that corrodes
-  electronics. Clean (and on a coated shell, scuff) the rim; the bond is only as good as the surface.
-- **Consequence for firmware:** the gauge is awkward to open, so it must take **firmware updates over CAN from the
-  brain** (gauge bootloader), not only over SWD (TC2030 stays for bring-up). Ties into the open OTA decision.
+**Shell: 3.5" × 0.065" aluminium tube** (intercooler / turbo piping, usually 6061): 88.9 mm outside, 1.65 mm wall,
+85.6 mm inside. Cut square to length, both ends faced flat (lathe, or sanded on a flat surface), deburred, black
+anodized. Length ≈ 35–45 mm (the stack behind the bezel is roughly 25–35 mm). Check the real outside diameter and wall
+with the supplier before drawing the plates.
+- Rejected: **3" tube** (72.9 mm inside: smaller than the 74.1 mm display glass, no room for the LED ring);
+  **NPS 3 Sch 40 pipe** (77.9 mm inside); **NPS 3-1/2** (101.6 mm outside, too big); **AutoMeter 5204** cup (slit down
+  its length, so it can't be sealed; flared front). NPS 3 Sch 10 aluminium pipe (82.8 mm inside, 3 mm wall) would also
+  fit if the tube is a problem.
+- Board target: main board and ring board **≈ 82 mm** (3.6 mm clearance to the tube's inside diameter).
 
+**Front: bonded bezel and lens unit.** Stack, front to back:
+| Layer | Material | Job |
+|---|---|---|
+| Bezel ring | 2–3 mm aluminium, 88.9 mm (flush with the tube), black anodized, laser-engraved labels | Visible front; retains the lens; VEML7700 window |
+| Gasket | 1 mm EPDM / silicone, or laser-cut 3M VHB | Seals lens to bezel |
+| Lens | 2–3 mm hard-coated polycarbonate (or cast acrylic), laser-cut disc | Window over display and LED ring |
+| Gasket | as above | Seals the lens behind |
+| Bezel rear layer | aluminium, 88.9 mm | Tapped holes for the tie rods (covered by the front layers, so nothing shows) |
+| Locating step | aluminium disc just under 85.6 mm | Drops into the tube and centres the front |
+| Light barrier + diffuser | Black acrylic / Delrin / FR4 ring with one cut-out per LED; thin opal acrylic ring | Stops LED light bleeding into the display and between LEDs; diffuses the LEDs |
+- **Bonded** into one sealed unit with a **flexible** adhesive (laser-cut 3M VHB, or MS polymer). Not epoxy
+  (polycarbonate and aluminium expand differently; a rigid joint cracks or stresses the lens in the sun). Not
+  cyanoacrylate near the lens (its fumes fog and craze polycarbonate/acrylic).
+- **Edge radius:** a slight round-over on the bezel's front edge with a wood router (carbide bit) after laser cutting.
+  Order: laser cut → round-over → deburr → anodize → laser-engrave labels (engraving goes through the anodize). Light
+  passes, a sharp carbide bit, a little lubricant (WD-40), and the ring screwed to a fixture through its holes rather
+  than held by hand.
+
+**Back plate:** ~3 mm aluminium, black anodized, two stacked layers: an outer disc at 88.9 mm (flush with the tube)
+and an inner locating disc just under 85.6 mm that drops into the tube. Carries:
+- **Cable gland** for the ~13 incoming wires (J2 from the brain 4, bar-ends 2 × 3, button pod 3): IP68, M16 or M20,
+  nylon or nickel-plated brass, with a **multi-hole seal insert** (one hole per cable). A flange-mount sealed connector
+  (e.g. Deutsch DTM receptacle) is the alternative if the gauge should unplug; ties into the open harness-connector
+  decision.
+- **Pressure-equalising membrane vent** (screw-in, M8 or M12). A sealed case breathes with every heat cycle; without a
+  vent it pumps damp air past the seals and fogs the lens.
+- **Mounting bracket:** laser-cut aluminium, bolted to the back plate (on two tie-rod nuts or two separate studs with
+  sealing washers). Shape TBD for the mounting point (headlight ears, top yoke or handlebar clamp).
+
+**Closing it: tie-rod sandwich, no glue on the tube.** 3–4 M3 stainless threaded rods (or long standoffs) inside the
+tube, screwed into the bezel rear layer's tapped holes, out through the back plate with bonded sealing washers and
+acorn nuts. Tightening the nuts clamps the front unit and the back plate onto the tube ends.
+- **Flat gaskets** (1 mm EPDM / silicone sheet, laser cut) on both tube rims, a little wider than the 1.65 mm wall.
+- **Electronics ride on the rods:** spacers on the rods hold the main board and the ring board at fixed heights, which
+  sets the board gap and the J8 Samtec SMM/TMM heights. No separate carrier.
+- **Serviceable:** undo the acorn nuts and the gauge opens, with full access including SWD (TC2030).
+- **Firmware updates over CAN from the brain** are still wanted (no need to open the gauge on the bike), but no longer
+  a hard requirement.
 
 ## Open
 
-1. Choose the housing shell (see "Housing"). Sets board diameter, standoffs, bezel/lens outside diameter and ring
-   width.
+1. Buy the 3.5" × 0.065" tube and confirm its outside diameter and wall; then draw the plates, gaskets and rod
+   positions. Pick the gland, vent and mounting point (bracket shape).
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
 4. LED part choice (2020 vs 1515 vs 3535; larger package for the indicators?). Option (2026-12-09): have JLCPCB
@@ -267,4 +286,4 @@ The bezel side doesn't depend on the shell:
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
    Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT, Samtec SMM-107 / TMM-107 (IO sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
-   Updates must arrive **over CAN from the brain** (gauge bootloader): the bonded housing makes SWD access awkward.
+   Updates over CAN from the brain (gauge bootloader) preferred, so the gauge needn't be opened on the bike.

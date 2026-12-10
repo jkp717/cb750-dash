@@ -45,7 +45,7 @@
 | Supplier swaps (2026-12-04) | BAT54S → onsemi SBAT54SLT1G; F2 → Bel 0ZCK0010AF2G; U12 → Nexperia 74LVC14APW,118 | All drop-in; schematic MPNs updated. |
 | Gauge MCU | STM32U599VJT6 (LQFP-100, internal LDO variant), built-in FDCAN, LTDC + NeoChrom GPU, TouchGFX; 16 MHz HSE, no LSE | 24-bit LTDC fits on LQFP-100; pin map in `../gauge_revA/README.md` (2026-12-09). Confirm in CubeMX once the gauge `.ioc` exists. |
 | Display | DLC DLC-T2.8CHR#1 (full reference: `hardware/gauge_revA/display_DLC-T2.8CHR1.md`): 2.8" round IPS, 480×480, 1000 nits, 24-bit RGB, ST7701S driver set up over 3-wire SPI, 40-pin 0.5 mm FPC | FPC connector: Hirose FH12-40S-0.5SH(55) (or FH12A top-contact). Backlight 2×4 LEDs, 120 mA at about 12 V, TPS61169 boost from 5 V. |
-| Gauge housing | **Shell TBD** (AutoMeter 5204 rejected 2026-12-10: slit cup can't be sealed). Custom 2D stacked aluminium bezel and lens. Details in `../gauge_revA/README.md` "Housing". |
+| Gauge housing | **3.5" × 0.065" aluminium tube** with 2D stacked aluminium bezel/lens and back plate, tie-rod clamped with flat gaskets; cable gland and vent in the back plate (decided 2026-12-10). Details in `../gauge_revA/README.md` "Housing". |
 
 ---
 
