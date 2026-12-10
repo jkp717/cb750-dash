@@ -18,7 +18,7 @@ Josh solders both boards by hand with hot air, so every part must be easy to pla
 
 | Area | Decision | Date |
 |---|---|---|
-| Housing | **3.5" × 0.065" aluminium tube** shell, **2D stacked aluminium bezel and lens** and back plate, clamped by tie rods with flat gaskets (see "Housing" below). AutoMeter 5204 rejected (slit cup). | 2026-12-10 |
+| Housing | **3.5" × 0.065" aluminium tube** shell, **2D stacked aluminium bezel and lens** and back plate, **bonded** to the tube ends (no tie rods; see "Housing" below). AutoMeter 5204 rejected (slit cup). | 2026-12-10 |
 | Display | DLC DLC-T2.8CHR#1, 2.8" round 480×480 (reference: `display_DLC-T2.8CHR1.md`). Rectangular/square panels in a round window rejected: ~55 mm visible circle vs ~71 mm. | 2026-12-08 |
 | Face LEDs | **RPM LED bar + 6 indicator LEDs** in the ring between the display glass and the bezel (below) | 2026-12-08 |
 | LED ring board | **Separate C-shaped ring PCB** in front of the main board carrying all face LEDs and the ambient light sensor. **One addressable chain, indicators first.** (below) | 2026-12-08 |
@@ -241,7 +241,7 @@ with the supplier before drawing the plates.
 | Gasket | 1 mm EPDM / silicone, or laser-cut 3M VHB | Seals lens to bezel |
 | Lens | 2–3 mm hard-coated polycarbonate (or cast acrylic), laser-cut disc | Window over display and LED ring |
 | Gasket | as above | Seals the lens behind |
-| Bezel rear layer | aluminium, 88.9 mm | Tapped holes for the tie rods (covered by the front layers, so nothing shows) |
+| Bezel rear layer | aluminium, 88.9 mm | Stiffens the front unit; bonding face onto the tube rim |
 | Locating step | aluminium disc just under 85.6 mm | Drops into the tube and centres the front |
 | Light barrier + diffuser | Black acrylic / Delrin / FR4 ring with one cut-out per LED; thin opal acrylic ring | Stops LED light bleeding into the display and between LEDs; diffuses the LEDs |
 - **Bonded** into one sealed unit with a **flexible** adhesive (laser-cut 3M VHB, or MS polymer). Not epoxy
@@ -260,18 +260,17 @@ and an inner locating disc just under 85.6 mm that drops into the tube. Carries:
   decision.
 - **Pressure-equalising membrane vent** (screw-in, M8 or M12). A sealed case breathes with every heat cycle; without a
   vent it pumps damp air past the seals and fogs the lens.
-- **Mounting bracket:** laser-cut aluminium, bolted to the back plate (on two tie-rod nuts or two separate studs with
-  sealing washers). Shape TBD for the mounting point (headlight ears, top yoke or handlebar clamp).
+- **Mounting bracket:** laser-cut aluminium, bolted to the back plate (on two studs with sealing washers). Shape TBD for the mounting point (headlight ears, top yoke or handlebar clamp).
 
-**Closing it: tie-rod sandwich, no glue on the tube.** 3–4 M3 stainless threaded rods (or long standoffs) inside the
-tube, screwed into the bezel rear layer's tapped holes, out through the back plate with bonded sealing washers and
-acorn nuts. Tightening the nuts clamps the front unit and the back plate onto the tube ends.
-- **Flat gaskets** (1 mm EPDM / silicone sheet, laser cut) on both tube rims, a little wider than the 1.65 mm wall.
-- **Electronics ride on the rods:** spacers on the rods hold the main board and the ring board at fixed heights, which
-  sets the board gap and the J8 Samtec SMM/TMM heights. No separate carrier.
-- **Serviceable:** undo the acorn nuts and the gauge opens, with full access including SWD (TC2030).
-- **Firmware updates over CAN from the brain** are still wanted (no need to open the gauge on the bike), but no longer
-  a hard requirement.
+**Closing it: glued, no tie rods** (decided 2026-12-10). Tie rods were dropped: inside the tube the only space outside
+the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would have to break the LED row.
+- **Front unit and back plate are bonded to the tube ends** with a flexible adhesive (laser-cut 3M VHB ring, or MS
+  polymer / neutral-cure silicone), which also seals. Not epoxy (thermal expansion), not cyanoacrylate near the lens.
+- **Electronics hang from the back plate:** standoffs from the back plate to the main board, placed behind the display
+  area (the main board's rear side has room). The ring board rides on J8 and is held forward by the light-barrier
+  layer of the front unit. Stack heights (display spacer, J8 Samtec heights) TBD.
+- **Not serviceable once closed** (opening means cutting the bond). So the gauge **must take firmware updates over
+  CAN from the brain** (gauge bootloader); SWD (TC2030) is for bring-up before closing.
 
 ## Open
 
@@ -286,4 +285,4 @@ acorn nuts. Tightening the nuts clamps the front unit and the back plate onto th
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).
    Also BTS7200-2EPAXUMA1, 74AHCT1G125GV, PESD5V0S2BT, Samtec SMM-107 / TMM-107 (IO sheet).
 7. Firmware update layout with the external flash (internal dual-bank A/B for code; graphics in the W25Q128).
-   Updates over CAN from the brain (gauge bootloader) preferred, so the gauge needn't be opened on the bike.
+   Updates **must** arrive over CAN from the brain (gauge bootloader): the housing is glued shut.
