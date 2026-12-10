@@ -74,7 +74,10 @@ LEDs at r ≈ 39 mm. The panel's chin and FPC block about ±27° around 6 o'cloc
   Ends at about ±154° (the panel chin starts at ±155° at the LED radius).
 - **LEDs: Xinglight XL-1515RGBC-2812B** (LCSC/JLCPCB C48586673, WS2812B-compatible, 1.5 × 1.5 × 0.65 mm), one 100 nF
   0402 each. **Ring board assembled by JLCPCB** (all addressable LEDs there are Extended parts: one-off loading fee).
-  LED pin numbers in the schematic are **provisional** until checked against the datasheet.
+  Pinout and land pattern checked against the datasheet (2026-12-10; local copy in `../ring_revA/datasheets/`):
+  1 DO, 2 GND, 3 DI, 4 VDD; footprint `custom:Xinglight_XL-1515RGBC-WS2812B` (4 × 0.6 mm pads, 1.2 × 0.9 mm
+  centres). KiCad's SK6812 EC15 pattern does **not** fit (0.9 × 0.9 mm). 5 mA per colour: 51 LEDs at full white
+  ≈ 0.8 A.
 - **Slots:** J1 (mates with the gauge's J8) in the right slot (~+121°, between the RPM end at +108° and the right turn
   LED at +134°); VEML7700 in the left slot (~−121°).
 - **One addressable chain, 51 LEDs:** the 6 indicators first (nearest the MCU), then the 45 RPM LEDs. A failed RPM LED
@@ -281,12 +284,12 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 
 ## Open
 
-1. Buy the 3.5" × 0.065" tube and confirm its outside diameter and wall; then draw the plates, gaskets and rod
-   positions. Pick the gland, vent and mounting point (bracket shape).
+1. Buy the 3.5" × 0.065" tube and confirm its outside diameter and wall; then draw the plates and gaskets.
+   Pick the gland, vent and mounting point (bracket shape).
 2. Confirm the display VDD (3.3 V assumed) with DLC.
 3. ~~Check the two unclear dimensions on the display drawing~~ Done 2026-12-09 (`display_DLC-T2.8CHR1.md`).
-4. ~~LED part choice~~ Done 2026-12-10: XL-1515RGBC-2812B, JLCPCB-assembled ring board. Still to do: get the
-   datasheet (LCSC C48586673) and confirm the pin numbers and pads; daylight brightness check on the bench.
+4. ~~LED part choice~~ Done 2026-12-10: XL-1515RGBC-2812B, JLCPCB-assembled ring board; pins and pads checked
+   against the datasheet. Still to do: daylight brightness check on the bench.
 5. Ring board mounting and the gap to the main board; it sets the Samtec SMM socket height and TMM pin length for J8.
 6. Check Mouser stock for STM32U599VJT6, the NX3225GA-16.000M crystal and BLM18AG601SN1D (MCU sheet), and
    TPS61169DCKR, LPS4018-103MRB, PMEG6010CEH, FH12-40S-0.5SH(55) (display sheet).

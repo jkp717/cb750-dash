@@ -24,8 +24,8 @@ gg.DATE = '2026-12-10'
 gg.FORCE = FORCE
 
 # ---------------------------------------------------------------------------------------------- symbols
-# XL-1515RGBC-2812B (Xinglight, LCSC C48586673): WS2812B-compatible, 1.5 x 1.5 x 0.65 mm.
-# PIN NUMBERS PROVISIONAL (WS2812B-2020 order: 1 DOUT, 2 GND, 3 DIN, 4 VDD) until checked against the datasheet.
+# XL-1515RGBC-2812B (Xinglight, LCSC C48586673): WS2812B-compatible, 1.55 x 1.5 x 0.65 mm.
+# Pins per the datasheet (page 11): 1 DO, 2 GND, 3 DI, 4 VDD. 5 mA per colour (15 mA per LED at full white).
 gg.LIB['XL-1515RGBC'] = gg.box_sym('XL-1515RGBC', 'D', 10.16, 7.62, left=[('3', 'DIN')], right=[('1', 'DOUT')],
                                    top=[('4', 'VDD')], bottom=[('2', 'GND')])
 # VEML7700 (Vishay datasheet Rev. 1.8, 28-Nov-2024): 1 SCL, 2 VDD, 3 GND, 4 SDA; I2C address 0x10 (fixed)
@@ -34,7 +34,7 @@ gg.LIB['VEML7700'] = gg.box_sym('VEML7700', 'U', 12.7, 7.62, left=[('4', 'SDA'),
 gg.LIB['HDR_1x07'] = gg.box_sym('HDR_1x07', 'J', 7.62, 20.32, right=[(str(i), str(i)) for i in range(1, 8)])
 
 FP = dict(
-    LED1515='LED_SMD:LED_SK6812_EC15_1.5x1.5mm',
+    LED1515='custom:Xinglight_XL-1515RGBC-WS2812B',
     C0402='Capacitor_SMD:C_0402_1005Metric', C0603='Capacitor_SMD:C_0603_1608Metric',
     R0402='Resistor_SMD:R_0402_1005Metric',
     VEML='custom:Vishay_VEML7700-TT',
@@ -65,7 +65,7 @@ def ring_sheet():
     s.text('LED ring board Rev A. C-shaped, ~4.4 mm wide (r 37.6-42.0 mm), in front of the gauge main board around the\n'
            'display glass, inside the 3.5 in tube. Assembled by JLCPCB (LEDs are an Extended part). Decisions: ../gauge_revA/README.md.\n'
            'Chain: J1 -> 6 indicators (right group, then left group) -> RPM bar from -108 deg to +108 deg -> DOUT back to J1.\n'
-           'LED pin numbers are PROVISIONAL (WS2812B-2020 order) until checked against the XL-1515RGBC-2812B datasheet.',
+           'LED current 5 mA per colour: 51 LEDs at full white ~0.8 A from +5V_LED.',
            20, 15)
 
     # J1 + bulk + sensor (top band)

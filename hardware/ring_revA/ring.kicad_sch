@@ -1313,7 +1313,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "LED ring board Rev A. C-shaped, ~4.4 mm wide (r 37.6-42.0 mm), in front of the gauge main board around the\ndisplay glass, inside the 3.5 in tube. Assembled by JLCPCB (LEDs are an Extended part). Decisions: ../gauge_revA/README.md.\nChain: J1 -> 6 indicators (right group, then left group) -> RPM bar from -108 deg to +108 deg -> DOUT back to J1.\nLED pin numbers are PROVISIONAL (WS2812B-2020 order) until checked against the XL-1515RGBC-2812B datasheet."
+	(text "LED ring board Rev A. C-shaped, ~4.4 mm wide (r 37.6-42.0 mm), in front of the gauge main board around the\ndisplay glass, inside the 3.5 in tube. Assembled by JLCPCB (LEDs are an Extended part). Decisions: ../gauge_revA/README.md.\nChain: J1 -> 6 indicators (right group, then left group) -> RPM bar from -108 deg to +108 deg -> DOUT back to J1.\nLED current 5 mA per colour: 51 LEDs at full white ~0.8 A from +5V_LED."
 		(exclude_from_sim no)
 		(at 20 15 0)
 		(effects
@@ -4595,7 +4595,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5233,7 +5233,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 62.23 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5871,7 +5871,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 101.6 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6509,7 +6509,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 142.24 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7147,7 +7147,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 181.61 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7785,7 +7785,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 222.25 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8423,7 +8423,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 261.62 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9061,7 +9061,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 302.26 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9699,7 +9699,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 341.63 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10337,7 +10337,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 382.27 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10975,7 +10975,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11613,7 +11613,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 62.23 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12251,7 +12251,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 101.6 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12889,7 +12889,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 142.24 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13527,7 +13527,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 181.61 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14165,7 +14165,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 222.25 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14803,7 +14803,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 261.62 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15441,7 +15441,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 302.26 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16079,7 +16079,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 341.63 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16717,7 +16717,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 382.27 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17355,7 +17355,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17993,7 +17993,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 62.23 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18631,7 +18631,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 101.6 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19269,7 +19269,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 142.24 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19907,7 +19907,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 181.61 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20545,7 +20545,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 222.25 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21183,7 +21183,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 261.62 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21821,7 +21821,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 302.26 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22459,7 +22459,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 341.63 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23097,7 +23097,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 382.27 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23735,7 +23735,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24373,7 +24373,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 62.23 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25011,7 +25011,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 101.6 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25649,7 +25649,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 142.24 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26287,7 +26287,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 181.61 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26925,7 +26925,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 222.25 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27563,7 +27563,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 261.62 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28201,7 +28201,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 302.26 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28839,7 +28839,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 341.63 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29477,7 +29477,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 382.27 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30115,7 +30115,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30753,7 +30753,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 62.23 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31391,7 +31391,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 101.6 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32029,7 +32029,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 142.24 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32667,7 +32667,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 181.61 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33305,7 +33305,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 222.25 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33943,7 +33943,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 261.62 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34581,7 +34581,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 302.26 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35219,7 +35219,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 341.63 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35857,7 +35857,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 382.27 223.52 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36495,7 +36495,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_SK6812_EC15_1.5x1.5mm"
+		(property "Footprint" "custom:Xinglight_XL-1515RGBC-WS2812B"
 			(at 21.59 255.27 0)
 			(show_name no)
 			(do_not_autoplace no)
