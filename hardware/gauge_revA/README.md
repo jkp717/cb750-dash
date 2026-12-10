@@ -312,6 +312,24 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
 - **Not serviceable once closed** (opening means cutting the bond). So the gauge **must take firmware updates over
   CAN from the brain** (gauge bootloader); SWD (TC2030) is for bring-up before closing.
 
+**Stack (proposed 2026-12-10, not decided):** drawing `concepts/stack_revA.svg` (from `concepts/gen_stack.py`;
+change the numbers at its top and re-run). z = 0 at the main board's front face:
+| z (mm) | What |
+|---|---|
+| 0 → 6.48 | J8/J1 Samtec SMM socket + TMM header, mated board-to-board height 6.48 (samtec.com/products/smm) |
+| 6.48 → 8.08 | ring board (1.6) |
+| 0 → 4.12 → 8.08 | display spacer 4.12 (4 mm sheet + thin tape) under the 3.96 mm display: display front level with the ring board front |
+| 8.08 → 10.08 | light barrier 1.0 (LEDs are 0.65) + diffuser 1.0 |
+| 10.08 → 12.08 | locating step 2.0 → tube front rim at 12.08 |
+| 12.08 → 21.08 | outside the tube: bezel rear layer 2, gasket 1, lens 2.5, gasket 1, bezel ring 2.5 |
+| 0 → −1.6 → −13.6 | main board, then 12 mm to the back plate (rear parts ≤ 2.5, gland nut, wire bends, FPC fold) |
+| −13.6 → −16.6 | back plate (inner disc inside the tube, outer disc flush) |
+- Gives a **tube ≈ 27 mm long** and **≈ 38 mm overall** (bezel front to back plate), plus the gland outside.
+- Samtec's per-part drawings (insulator heights, TMM post lengths) couldn't be downloaded automatically; the 6.48 mm
+  mated height is from Samtec's SMM page (TMM-1xx-xx-x-S-SM with SMM-1xx-02). Confirm on the SMM/TMM prints.
+- Open points in this stack: the aluminium locating step is only ~0.65 mm wide outside the LED band; the display sits
+  ~7 mm behind the lens; the 12 mm rear gap is a guess until the gland is picked.
+
 ## Open
 
 1. Buy the 3.5" × 0.065" tube and confirm its outside diameter and wall; then draw the plates and gaskets.
