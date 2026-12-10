@@ -269,7 +269,7 @@ def route_cells(board):
             side = 1 if polar(p.GetPosition())[1] > a_c else -1
             pos = pt(R_CAP, a_c + side * math.degrees(VIA_OFF / R_CAP))
             R.track(p.GetPosition(), R.via(pos, p.GetNet()), W_PWR, p.GetNet())
-    # data links between neighbouring LEDs of the same group (the hops between groups are autorouted)
+    # data links between neighbouring LEDs of the same group (the hops between groups are in route_long)
     groups = [leds[0:3], leds[3:6], leds[6:]]
     for g in groups:
         for a_ref, b_ref in zip(g, g[1:]):
