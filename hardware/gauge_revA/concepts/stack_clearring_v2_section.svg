@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1514" height="673" viewBox="0 0 1514 673" font-family="Segoe UI, Arial, sans-serif"><rect width="1514" height="673" fill="#fff"/>
+<polygon points="869.6,50.0 964.6,50.0 964.6,97.5 869.6,97.5" fill="#777" stroke="#333" stroke-width="0.6"/>
+<polygon points="869.6,97.5 964.6,97.5 964.6,116.5 869.6,116.5" fill="#444" stroke="#333" stroke-width="0.6"/>
+<polygon points="120.0,116.5 929.4,116.5 929.4,164.0 120.0,164.0" fill="#cde8f5" stroke="#333" stroke-width="0.6"/>
+<polygon points="786.3,159.8 832.5,159.8 832.5,164.0 786.3,164.0" fill="#000" stroke="#000" stroke-width="0.6"/>
+<polygon points="866.7,159.8 929.4,159.8 929.4,164.0 866.7,164.0" fill="#000" stroke="#000" stroke-width="0.6"/>
+<polygon points="832.5,159.8 866.7,159.8 866.7,164.0 832.5,164.0" fill="#fffbe0" stroke="#999" stroke-width="0.6"/>
+<polygon points="120.0,173.5 824.3,173.5 824.3,248.7 120.0,248.7" fill="#334" stroke="#333" stroke-width="0.6"/>
+<polygon points="786.3,173.5 824.3,173.5 824.3,178.3 786.3,178.3" fill="#000" stroke="#000" stroke-width="0.6"/>
+<text x="348.0" y="215.1" font-size="11" text-anchor="start" fill="#fff">display 3.96  (active to r 35.07, black border to 37.07)</text>
+<polygon points="747.0,267.7 927.5,267.7 927.5,164.0 880.0,164.0 880.0,248.7 868.6,248.7 868.6,164.0 830.6,164.0 830.6,248.7 747.0,248.7" fill="#d8f4ff" stroke="#000" stroke-width="2.2"/>
+<polyline points="830.6,267.7 868.6,267.7" fill="none" stroke="#ffd24a" stroke-width="3.2"/>
+<polyline points="830.6,164.0 868.6,164.0" fill="none" stroke="#ffd24a" stroke-width="3.2"/>
+<polyline points="849.6,263.9 849.6,165.9" fill="none" stroke="#f60" stroke-width="1.2" stroke-dasharray="5 3"/>
+<polygon points="120.0,267.7 830.6,267.7 830.6,298.1 120.0,298.1" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
+<polygon points="868.6,267.7 918.0,267.7 918.0,298.1 868.6,298.1" fill="#2a7d2a" stroke="#333" stroke-width="0.6"/>
+<polygon points="823.0,286.7 876.2,286.7 876.2,326.6 823.0,326.6" fill="#e33" stroke="#333" stroke-width="0.6"/>
+<polygon points="234.0,298.1 329.0,298.1 329.0,345.6 234.0,345.6" fill="#555" stroke="#333" stroke-width="0.6"/>
+<polygon points="424.0,298.1 500.0,298.1 500.0,345.6 424.0,345.6" fill="#555" stroke="#333" stroke-width="0.6"/>
+<polygon points="633.0,298.1 737.5,298.1 737.5,345.6 633.0,345.6" fill="#555" stroke="#333" stroke-width="0.6"/>
+<polygon points="576.0,298.1 604.5,298.1 604.5,526.1 576.0,526.1" fill="#c8b273" stroke="#333" stroke-width="0.6"/>
+<polygon points="310.0,421.6 462.0,421.6 462.0,526.1 310.0,526.1" fill="#888" stroke="#333" stroke-width="0.6"/>
+<text x="315.7" y="478.6" font-size="10" text-anchor="start" fill="#fff">gland nut</text>
+<polygon points="120.0,526.1 931.3,526.1 931.3,554.6 120.0,554.6" fill="#9aa" stroke="#333" stroke-width="0.6"/>
+<polygon points="120.0,554.6 964.6,554.6 964.6,583.1 120.0,583.1" fill="#9aa" stroke="#333" stroke-width="0.6"/>
+<polygon points="933.2,116.5 964.6,116.5 964.6,554.6 933.2,554.6" fill="#444" stroke="#333" stroke-width="0.6"/>
+<polyline points="946.5,73.8 994.0,73.8 1030.0,73.8" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="77.8" font-size="11" text-anchor="start" fill="#111">bezel ring 2.5, flush with the tube; r 39.45-44.45 = 5.00 wide</text>
+<polyline points="937.0,107.0 994.0,107.0 1030.0,107.0" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="111.0" font-size="11" text-anchor="start" fill="#111">gasket / VHB 1: bezel to lens edge and tube rim</text>
+<polyline points="500.0,135.5 994.0,135.5 1030.0,135.5" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="139.5" font-size="11" text-anchor="start" fill="#111">lens 2.5, inside the tube, sits on the ring top</text>
+<polyline points="815.4,161.9 994.0,161.9 1030.0,161.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="165.9" font-size="11" text-anchor="start" fill="#111">lens back mask: black; LED window r 37.5-39.3</text>
+<polyline points="830.6,168.8 994.0,168.8 1030.0,180.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="184.9" font-size="11" text-anchor="start" fill="#111">finger top flush with the lens back, 0.5 above the display glass; inner face black</text>
+<polyline points="849.6,222.1 994.0,222.1 1030.0,225.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="229.9" font-size="11" text-anchor="start" fill="#111">clear resin finger r 37.4-39.4, one per LED; slots 0.6 between</text>
+<polyline points="927.5,206.9 994.0,206.9 1030.0,206.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="210.9" font-size="11" text-anchor="start" fill="#111">outer web r 40-42.5: joins the fingers, centres the ring in the tube</text>
+<polyline points="785.0,258.2 994.0,258.2 1030.0,258.2" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="262.2" font-size="11" text-anchor="start" fill="#111">base flange 1 = display ledge (from r 33)</text>
+<polyline points="918.0,282.9 994.0,282.9 1030.0,282.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="286.9" font-size="11" text-anchor="start" fill="#111">main board 1.6, Ø84; light hole at r 38.4</text>
+<polyline points="876.2,312.4 994.0,312.4 1030.0,312.4" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="316.4" font-size="11" text-anchor="start" fill="#111">reverse-mount addressable LED on the rear, through the hole (e.g. SK6812MINI-E)</text>
+<polyline points="604.5,450.1 994.0,450.1 1030.0,450.1" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="454.1" font-size="11" text-anchor="start" fill="#111">standoff 12 + foam/wave washer (takes the length tolerance)</text>
+<polyline points="918.0,540.4 994.0,540.4 1030.0,540.4" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="544.4" font-size="11" text-anchor="start" fill="#111">back plate inner disc 1.5</text>
+<polyline points="956.0,568.9 994.0,568.9 1030.0,568.9" fill="none" stroke="#888" stroke-width="1.0"/>
+<text x="1034.0" y="572.9" font-size="11" text-anchor="start" fill="#111">back plate outer disc 1.5</text>
+<polyline points="120.0,40.0 120.0,593.1" fill="none" stroke="#c00" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="124.0" y="36.0" font-size="10" text-anchor="start" fill="#c00">centre line</text>
+<polyline points="80.0,554.6 80.0,116.5" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="76.0,554.6 84.0,554.6" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="76.0,116.5 84.0,116.5" fill="none" stroke="#06c" stroke-width="1.0"/>
+<text x="74.0" y="335.6" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 74.0 335.6)">tube 23.1</text>
+<polyline points="102.0,583.1 102.0,50.0" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="98.0,583.1 106.0,583.1" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="98.0,50.0 106.0,50.0" fill="none" stroke="#06c" stroke-width="1.0"/>
+<text x="96.0" y="316.6" font-size="11" text-anchor="middle" fill="#06c" transform="rotate(-90 96.0 316.6)">overall 28.1</text>
+<polyline points="869.6,32.0 964.6,32.0" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="869.6,28.0 869.6,36.0" fill="none" stroke="#06c" stroke-width="1.0"/>
+<polyline points="964.6,28.0 964.6,36.0" fill="none" stroke="#06c" stroke-width="1.0"/>
+<text x="917.1" y="26.0" font-size="11" text-anchor="middle" fill="#06c">bezel 5.00</text>
+<text x="120.0" y="627.0" font-size="11" text-anchor="start" fill="#111">Clear light-guide ring variant (straight), half section through an LED (front at top). z = 0 is the main board front. mm. Concept, not decided (2026-12-11).</text>
+<text x="120.0" y="645.0" font-size="11" text-anchor="start" fill="#111">This (straight): tube 23.1, overall 28.1, bezel 5.00, display to lens 0.5.   lip: tube 23.6, overall 28.6, bezel 6.45, gap 1.0.   v5 ring board: tube 27.7, overall 32.7, bezel 3.45, gap 0.5.</text>
+<text x="120.0" y="663.0" font-size="11" text-anchor="start" fill="#111">Heavy black outline = black coat. Yellow = sanded clear faces (LED entry, frosted exit). Grey = turning face. Orange dashes = light path.</text>
+</svg>
