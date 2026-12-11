@@ -357,8 +357,9 @@ the display is the ring board's 4.4 mm band (r 37.6–42.0 mm), so rods would ha
   C-ring that carries the display and guides the light. Two variants, both from `concepts/gen_stack_clearring.py`:
   - v1 `stack_clearring_section.svg` / `_front.svg`: lip over the display's dead border; bezel 6.45 mm, tube ≈ 23.6,
     but the display sits 1.0 mm behind the lens.
-  - **v2 (proposed after v1)** `stack_clearring_v2_section.svg` / `_front.svg`: no lip, straight fingers r 37.4–39.4
-    beside the display, windows r 37.5–39.3; bezel 5.0 mm (r 39.45–44.45), display 0.5 mm behind the lens, tube ≈ 23.1. The front view also shows the open question of whether the display chin fits
+  - **v2 (proposed after v1)** `stack_clearring_v2_section.svg` / `_front.svg`: no lip; a **comb** (base flange + one
+    straight finger per LED, r 37.4–42.5, no outer web; 0.6 mm slots open at the outer edge and 0.5 mm into the flange
+    so neighbouring LEDs don't bleed), clear exit r 37.4–39.4, windows r 37.5–39.3; bezel 5.0 mm (r 39.45–44.45), display 0.5 mm behind the lens, tube ≈ 23.1. The front view also shows the open question of whether the display chin fits
   the tube (it doesn't if the chin is a plain 33 mm rectangle).
 - Samtec's per-part drawings couldn't be downloaded automatically; the 6.48 mm mated height is from Samtec's SMM
   page (TMM-1xx-xx-x-S-SM with SMM-1xx-02). Confirm on the SMM/TMM prints. The 12 mm rear gap is a guess until

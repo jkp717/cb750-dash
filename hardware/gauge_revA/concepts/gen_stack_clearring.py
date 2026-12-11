@@ -64,7 +64,9 @@ LIP = True
 GAP_STRAIGHT = 0.5
 VARIANTS = {
     'lip': dict(LIP=True),
-    'straight': dict(LIP=False, R_FIN_OUT=39.4, R_WEB_IN=40.0, R_LED=38.4, R_HOLE=1.0,
+    # v2 is a comb: base flange + one finger per LED from r 37.4 out to the ring OD, slots open at the outer edge
+    # and 0.5 into the flange; no outer web. R_FIN_OUT here is only the outer edge of the clear exit face.
+    'straight': dict(LIP=False, R_FIN_OUT=39.4, R_WEB_IN=None, R_LED=38.4, R_HOLE=1.0,
                      R_WIN_IN=37.5, R_WIN_OUT=39.3, R_BEZEL_IN=39.45),
 }
 BASE = {k: globals()[k] for k in ('LIP', 'R_FIN_OUT', 'R_WEB_IN', 'R_LED', 'R_HOLE', 'R_WIN_IN', 'R_WIN_OUT', 'R_BEZEL_IN')}
@@ -244,8 +246,8 @@ def section():
                 (R_LIP_IN, Z_LIP_B), (R_FIN_IN, Z_LIP_B), (R_FIN_IN, T_BASE), (R_LEDGE_IN, T_BASE)]
         exit_face = (R_LIP_IN, R_FIN_OUT - CHAMFER)
     else:
-        ring = [(R_LEDGE_IN, 0), (R_RING_OUT, 0), (R_RING_OUT, Z_TOP), (R_WEB_IN, Z_TOP), (R_WEB_IN, T_BASE),
-                (R_FIN_OUT, T_BASE), (R_FIN_OUT, Z_TOP), (R_FIN_IN, Z_TOP), (R_FIN_IN, T_BASE), (R_LEDGE_IN, T_BASE)]
+        ring = [(R_LEDGE_IN, 0), (R_RING_OUT, 0), (R_RING_OUT, Z_TOP), (R_FIN_IN, Z_TOP), (R_FIN_IN, T_BASE),
+                (R_LEDGE_IN, T_BASE)]
         exit_face = (R_FIN_IN, R_FIN_OUT)
     c.poly(P(ring), '#d8f4ff', '#000', 2.2)          # black coat drawn as the heavy outline
     # uncoated faces: entry (over the LED) and exit (top, frosted)
@@ -260,8 +262,13 @@ def section():
     else:
         c.line(P([(R_LED, 0.2), (R_LED, Z_TOP - 0.1)]), '#f60', 1.2, True)
         callout(R_FIN_IN, Z_TOP - GAP_LENS / 2, f'finger top flush with the lens back, {GAP_LENS:g} above the display glass; inner face black', 22)
-    callout((R_FIN_IN + R_FIN_OUT) / 2, 2.4, f'clear resin finger r {R_FIN_IN:g}-{R_FIN_OUT:g}, one per LED; slots {SLOT:g} between', 10)
-    callout(R_RING_OUT, 3.2, f'outer web r {R_WEB_IN:g}-{R_RING_OUT:g}: joins the fingers, centres the ring in the tube', 22)
+    if LIP:
+        callout((R_FIN_IN + R_FIN_OUT) / 2, 2.4, f'clear resin finger r {R_FIN_IN:g}-{R_FIN_OUT:g}, one per LED; slots {SLOT:g} between', 10)
+        callout(R_RING_OUT, 3.2, f'outer web r {R_WEB_IN:g}-{R_RING_OUT:g}: joins the fingers, centres the ring in the tube', 22)
+    else:
+        callout((R_FIN_IN + R_RING_OUT) / 2 + 1.0, 2.4, f'comb finger r {R_FIN_IN:g}-{R_RING_OUT:g}, one per LED; outer ends centre it in the tube', 10)
+        callout((R_FIN_IN + R_RING_OUT) / 2 + 1.5, Z_TOP - 0.05, f'top under the bezel coated black; clear exit only r {R_FIN_IN:g}-{R_FIN_OUT:g}', 4)
+        callout(R_RING_OUT - 0.3, T_BASE * 0.75, f'slots {SLOT:g} between fingers, open at the outer edge, 0.5 into the flange', 22)
     callout(35.0, T_BASE / 2, f'base flange {T_BASE:g} = display ledge (from r {R_LEDGE_IN:g})', 40)
 
     # main board with the light hole, LED on the rear
@@ -308,7 +315,7 @@ def section():
     c.text(X(0), c.h - 28, f'This ({VARIANT}): tube {TUBE_LEN:.1f}, overall {OVERALL:.1f}, bezel {BEZEL_W:.2f}, display to lens {GAP_LENS:.1f}.   '
            + (f'{other}: tube {o["tube"]}, overall {o["overall"]}, bezel {o["bezel"]}, gap {o["gap"]}.   ' if o else '')
            + f'v5 ring board: tube {V5["tube"]}, overall {V5["overall"]}, bezel {V5["bezel"]}, gap {V5["gap"]}.', 11)
-    c.text(X(0), c.h - 10, 'Heavy black outline = black coat. Yellow = sanded clear faces (LED entry, frosted exit). Grey = turning face. Orange dashes = light path.', 11)
+    c.text(X(0), c.h - 10, 'Heavy black outline = black coat. Yellow = sanded clear faces (LED entry, frosted exit).' + (' Grey = turning face.' if LIP else '') + ' Orange dashes = light path.', 11)
     return c
 
 
@@ -359,7 +366,7 @@ def front():
     for a in fingers:   # finger slots: halfway to the neighbour, 0.6 wide
         for side in (-1, 1):
             da = math.degrees((3.4 / 2) / R_LED) * side
-            c.line([pol(a + da, R_FIN_IN), pol(a + da, R_FIN_OUT)], '#0af', 0.8)
+            c.line([pol(a + da, R_FIN_IN), pol(a + da, R_FIN_OUT if LIP else R_RING_OUT)], '#0af', 0.8)
     for a in fingers:
         t = math.radians(a)
         cx, cy = R_LED * math.sin(t), R_LED * math.cos(t)
@@ -384,7 +391,8 @@ def front():
         (pol(134, r_mid), '6 indicator windows ±134 / 143 / 152° (symbols cut in the mask)', '#333'),
         (pol(SENSOR_ANG, r_mid), f'light sensor window {SENSOR_ANG:g}° (own finger or a plain hole)', '#333'),
         (pol(75, R_LED), f'hidden: LEDs at r {R_LED:g} on the main board rear (red)', '#e33'),
-        (pol(95, R_RING_OUT), f'hidden: clear C-ring r {R_FIN_IN:g}-{R_RING_OUT:g}, ends ±{RING_END:g}°, finger slots (blue)', '#08c'),
+        (pol(95, R_RING_OUT), (f'hidden: clear C-ring r {R_FIN_IN:g}-{R_RING_OUT:g}, ends ±{RING_END:g}°, finger slots (blue)' if LIP else
+                                 f'hidden: clear comb r {R_FIN_IN:g}-{R_RING_OUT:g}, ends ±{RING_END:g}°, slots to the edge (blue)'), '#08c'),
         (pol(110, R_GLASS), f'hidden: display glass r {R_GLASS:g} (dashed)', '#579'),
         (F(CHIN_HALF_W, -CHIN_BOTTOM), f'display chin + FPC, ASSUMED rectangle: corners at r {r_corner:.1f} > tube ID r {R_TUBE_IN:g}', '#d00'),
     ]
