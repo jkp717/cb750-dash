@@ -153,4 +153,4 @@ Issues and pull requests are welcome. Design notes and open questions live in th
 ## License
 
 [MIT](LICENSE), for the firmware and the hardware design files. ST's drivers and middleware under
-`firmware/cb750_brain/Drivers`, `Middlewares` and `Utilities` keep their own licenses (see the license files there).
+`firmware/cb750_brain/Drivers`, `Middlewares` and `Utilities` keep ST's own license terms (in their file headers and `LICENSE.txt` files).
