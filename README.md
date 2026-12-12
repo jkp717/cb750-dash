@@ -55,19 +55,9 @@ The full design; see [Project status](#project-status) for what is built so far.
 
 ## How it works
 
-```mermaid
-flowchart TB
-    IN["<b>Bike wiring</b><br/>ignition coil · wheel sensor<br/>neutral · oil · lamps<br/>oil temp sender"]
-    PH["<b>iPhone</b><br/>calls · texts · clock"]
-    BR["<b>Brain</b><br/>STM32WB15<br/>under the tank<br/>inputs · warnings · FRAM"]
-    GA["<b>Gauge</b><br/>STM32U599<br/>in the cockpit<br/>graphics · buttons"]
-    OUT["<b>Outputs</b><br/>round display · LED ring<br/>bar-end lights"]
-
-    IN --> BR
-    PH <-->|Bluetooth LE| BR
-    BR <-->|"CAN bus (4 wires)"| GA
-    GA --> OUT
-```
+<p align="center">
+  <img src="docs/how-it-works.png" alt="How it works: bike wiring and the iPhone feed the brain, which talks over CAN to the gauge, which drives the display, LED ring and bar-end lights" width="420">
+</p>
 
 - **Brain:** an STM32WB15 Bluetooth module in a sealed aluminium tube. It reads every input, does the warning
   logic, keeps the odometer and settings in FRAM and talks to the phone. A CAN-FD controller sends the bike's state
@@ -93,6 +83,7 @@ flowchart TB
 ## Repository layout
 
 ```
+docs/                     README images (how-it-works.mmd is the diagram source)
 firmware/                 Brain firmware (STM32CubeIDE project + hand-written modules)
   app/                    Hardware-independent modules: inputs, storage, warnings, BLE, CAN
   cb750_brain/            CubeIDE / CubeMX project for the STM32WB1MMC module
