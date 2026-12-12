@@ -10,6 +10,7 @@
   <img alt="MCU: STM32WB15 + STM32U599" src="https://img.shields.io/badge/MCU-STM32WB15%20%2B%20STM32U599-03234B">
   <img alt="KiCad 10" src="https://img.shields.io/badge/hardware-KiCad%2010-314CB0">
   <img alt="Bus: CAN 500 kbps" src="https://img.shields.io/badge/bus-CAN%20500%20kbps-informational">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
 </p>
 
 ---
@@ -151,4 +152,5 @@ Issues and pull requests are welcome. Design notes and open questions live in th
 
 ## License
 
-No license has been chosen yet.
+[MIT](LICENSE), for the firmware and the hardware design files. ST's drivers and middleware under
+`firmware/cb750_brain/Drivers`, `Middlewares` and `Utilities` keep their own licenses (see the license files there).
