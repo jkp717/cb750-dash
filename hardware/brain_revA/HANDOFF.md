@@ -39,7 +39,7 @@
 | AUX_IO | J1-10 → PA2. 0–3.3 V analog, or logic up to 12 V (clamped). Output only ~0.3 mA. | Spare. |
 | Immobilizer | Removed | Not wanted. |
 | Enclosure | Hammond 1455D801, board in the **lowest slot**; 3D-printed end plates (ASA, PC or nylon) | The antenna end must face a plastic end plate. |
-| Wiring | No board connectors. J1 = 14-wire 22 AWG pigtail soldered to pads (cable-tie slots) to a sealed inline connector. J2 = 4 wires 20 AWG. | Headers are too tall for the enclosure. |
+| Wiring | No board connectors: soldered pigtails (cable-tie slots) to inline **Deutsch DTM** connectors. J1 = 14 wires 22 AWG, split over two DTM connectors (split TBD). J2 = 4 wires 20 AWG on a 4-pin DTM. | Headers are too tall for the enclosure. |
 | Supplier swaps (2026-12-04) | BAT54S → onsemi SBAT54SLT1G; F2 → Bel 0ZCK0010AF2G; U12 → Nexperia 74LVC14APW,118 | Drop-in; schematic MPNs updated. |
 
 ---
@@ -189,7 +189,7 @@ Module list and status: `../../firmware/README.md`. CAN messages: `../../firmwar
 ### Where the old design spec is out of date
 The Docs design spec predates the finished hardware; where it disagrees, **this file wins**:
 - Immobilizer removed (spec: DNP relay and PIN unlock).
-- Soldered pigtails to an inline sealed connector (spec: Deutsch DT on the box).
+- Soldered pigtails to inline Deutsch DTM connectors (spec: Deutsch DT on the box).
 - Gauge feed fuse is a soldered NANO2 3 A, F3 (spec: ATM blade).
 - Battery voltage read on the brain's VIN_RP (spec: the gauge feed).
 - Oil temp sender: AEM 30-2012 in a tee at the oil-pressure-switch port (spec: dipstick sender).
@@ -199,7 +199,7 @@ The Docs design spec predates the finished hardware; where it disagrees, **this 
 
 ## 11. Open items
 
-1. Choose the inline harness connector: sealed Deutsch DTM vs. unsealed 2.8 mm (earlier candidates: Molex MX150, JAE MX23A). Check stock, confirm 22 AWG.
+1. Deutsch DTM harness connectors: decide how J1's 14 wires split over the two connectors, and check the contacts accept 22 AWG.
 2. AUX pin use: ignition sense vs. oil pressure sensor.
 3. Bench-test the Hall speed sensor at 5 V.
 4. Measure the LED bar-end current and confirm F3 = 3 A (the budget in `../gauge_revA/README.md` says it holds).

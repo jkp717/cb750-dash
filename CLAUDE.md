@@ -60,5 +60,5 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 - P2P Server demo service stays until the brain has its own GATT service (see `firmware/README.md`, "Not done
   yet": disabling it alone in CubeMX deletes `app_ble.c`).
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
-- Open decisions: OTA/phone-app approach; harness connector type (sealed Deutsch DTM vs. unsealed
-  2.8 mm); AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.
+- Harness connectors: Deutsch DTM (J2 4-pin; J1's 14 wires over two connectors, split TBD).
+- Open decisions: OTA/phone-app approach; AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.

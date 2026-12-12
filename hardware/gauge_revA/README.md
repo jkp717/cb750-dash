@@ -211,8 +211,8 @@ acrylic) on a flexible gasket / VHB ring; layers and sizes in "Stack".
 
 **Back plate:** ~3 mm aluminium, black anodized, two layers: outer disc 88.9 mm, inner locating disc just under
 85.6 mm. Carries:
-- **Cable gland** for ~13 wires (J2 4, bar-ends 2 × 3, button pod 3): IP68, M16 or M20, multi-hole seal insert. A
-  flange-mount sealed connector (e.g. Deutsch DTM) is the alternative if the gauge should unplug.
+- **Cable gland** for ~13 wires (J2 4, bar-ends 2 × 3, button pod 3): IP68, M16 or M20, multi-hole seal insert. The brain
+  link (J2) unplugs at its 4-pin Deutsch DTM; a flange-mount DTM receptacle here is the alternative.
 - **Pressure-equalising membrane vent** (M8 or M12); without it heat cycles pump damp air in and fog the lens.
 - **Mounting bracket:** laser-cut aluminium on two studs with sealing washers. Shape TBD (headlight ears, top yoke
   or handlebar clamp).
