@@ -56,30 +56,17 @@ The full design; see [Project status](#project-status) for what is built so far.
 ## How it works
 
 ```mermaid
-flowchart LR
-    subgraph Bike
-        C[Ignition coil]
-        S[Wheel Hall sensor]
-        W[Neutral · oil · high beam · turn switches]
-        T[Oil temp sender]
-    end
-    P[iPhone]
-    subgraph Brain["Brain (under the tank)"]
-        B[STM32WB15<br>BLE + inputs]
-        F[(FRAM<br>odometer, settings)]
-    end
-    subgraph Gauge["Gauge (cockpit)"]
-        G[STM32U599<br>graphics]
-        D[2.8&quot; round display]
-        L[LED ring<br>RPM bar + indicators]
-    end
-    E[Bar-end lights]
+flowchart TB
+    IN["<b>Bike wiring</b><br/>ignition coil · wheel sensor<br/>neutral · oil · lamps<br/>oil temp sender"]
+    PH["<b>iPhone</b><br/>calls · texts · clock"]
+    BR["<b>Brain</b><br/>STM32WB15<br/>under the tank<br/>inputs · warnings · FRAM"]
+    GA["<b>Gauge</b><br/>STM32U599<br/>in the cockpit<br/>graphics · buttons"]
+    OUT["<b>Outputs</b><br/>round display · LED ring<br/>bar-end lights"]
 
-    C & S & W & T --> B
-    B <--> F
-    P <-- BLE --> B
-    B <-- "CAN, 4-wire cable" --> G
-    G --> D & L & E
+    IN --> BR
+    PH <-->|Bluetooth LE| BR
+    BR <-->|"CAN bus (4 wires)"| GA
+    GA --> OUT
 ```
 
 - **Brain:** an STM32WB15 Bluetooth module in a sealed aluminium tube. It reads every input, does the warning
