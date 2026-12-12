@@ -43,7 +43,6 @@ Reference values for the gauge board. Sources are in `display/` (local only, git
 - The FPC carries a small component near the panel (drawn as a black square on the front view, ~3 mm from the
   glass). Keep the fold clear of it.
 
-
 ## FPC connector — Hirose FH12-40S-0.5SH(55) (checked 2026-12-09)
 
 Source: Hirose drawing EDC3-150229-11 (`display/FH12_40S_0.5SH_55_CL05860527755_2d.pdf`, local).
@@ -143,7 +142,5 @@ FF 77 01 00 00 00
 29                       ; display on
 ```
 
-**Note on 3Ah (COLMOD):** DLC's sequence sets **0x66 = 18-bit/pixel**. The ST7701S default is 0x70 (24-bit). If the
-gauge wires all 24 data lines, send **0x77** (24-bit) instead; if it uses 18-bit wiring (the fallback in HANDOFF
-if the U599 LQFP-100 can't do 24-bit LTDC), keep 0x66. Which data pins carry the 6 bits per colour in 18-bit mode depends on the MDT setting:
-check ST7701S spec Table 12 (page 73) before wiring.
+**COLMOD (3Ah):** DLC's sequence sets 0x66 (18-bit/pixel). The gauge wires all 24 data lines (24-bit LTDC), so send
+**0x77** instead.
