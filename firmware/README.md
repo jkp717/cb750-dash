@@ -7,12 +7,12 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 
 | Path | What |
 |---|---|
-| `docs/cubemx_checklist.md` | How to generate the STM32CubeIDE project (done on the desktop). |
+| `docs/` | `can_protocol.md` (brain ↔ gauge CAN), `cubemx_checklist.md` (CubeMX settings and BLE stack install). |
 | `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `ble_glue.c`, `bringup_hw_stm32.c`; hooks in the `USER CODE` blocks of `main.c`, `rtc.c` and `STM32_WPAN/App/app_ble.c`. |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
 | `bringup/` | Bring-up firmware for a new board (separate `Debug_Bringup` build configuration, symbol `BRINGUP`): automatic checks, live input monitor, LED result code. Procedure in `bringup/CHECKLIST.md`. |
-| `tests/` | Host unit tests with a fake port (emulated FRAM). `make -C tests` (add `SAN=` on MinGW). |
+| `tests/` | Host unit tests with a fake port (emulated FRAM, flash, CAN). `make -C tests` (add `SAN=` on MinGW). |
 
 ## Modules (app/)
 
@@ -39,25 +39,21 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 
 ## Not done yet
 
-- Firmware-update frames (0x140-0x142) detailed design.
-- Test `port_stm32.c`, `app_main.c`, `bringup_hw_stm32.c` and `ble_glue.c` (in `cb750_brain/Core/Src`) on a
-  board (written; not yet run). First iPhone test: pairs with a plain Pair prompt, ANCS alerts reach the gauge,
-  the clock is set, a forgotten pairing can pair again.
-- BLE leftovers:
-  - Per-board BLE root keys (IR/ER): generate them from the RNG at first boot, keep them in FRAM and pass them
-    to the stack at init. The CubeMX defaults are public and identical on every board. Low risk meanwhile:
-    privacy is off and LE Secure Connections doesn't derive the link key from ER.
-  - The generated P2P Server demo service is still registered (harmless: its handlers are empty stubs, but a
-    phone can see it). **Decided 2026-12-07:** keep it until the brain gets a service of its own (e.g. the OTA
-    service), then remove it in CubeMX by switching to **Custom Template** with that service.
-    **Don't** just set Custom P2P Server = Disabled: with no other service CubeMX deletes `app_ble.c` and all
-    its USER CODE. Custom Template with zero services doesn't compile either (empty enum in `custom_stm.h`,
-    and its pairing `case`s duplicate ours in `BLUE_EVT`; move ours out when switching).
-- Bootloader / OTA.
-  - **Decision pending:** what sends a brain update from the phone. ANCS alerts and the clock need no app, but
-    uploading firmware over BLE does. The options are a dedicated iOS app of our own or a general-purpose BLE tool
-    from the App Store (clunkier, but nothing to write). SWD always works on the bench, but the brain is sealed in
-    its enclosure on the bike. Decide before designing the BLE update service.
+- Firmware-update frames (0x140–0x142): detailed design.
+- First run on a board of `port_stm32.c`, `app_main.c`, `bringup_hw_stm32.c` and `ble_glue.c`. First iPhone test:
+  pairs with a plain Pair prompt, ANCS alerts reach the gauge, the clock is set, a forgotten pairing can pair again.
+- Per-board BLE root keys (IR/ER): generate from the RNG at first boot, keep in FRAM, pass to the stack at init.
+  The CubeMX defaults are public and the same on every board. Low risk meanwhile: privacy is off and LE Secure
+  Connections doesn't derive the link key from ER.
+- Remove the generated P2P Server demo service (harmless, empty handlers, but visible to a phone). Decided
+  2026-12-07: keep it until the brain has a service of its own (e.g. OTA), then switch CubeMX to **Custom
+  Template** with that service. Don't just disable Custom P2P Server: with no other service CubeMX deletes
+  `app_ble.c` and its USER CODE. Custom Template with zero services doesn't compile either (empty enum in
+  `custom_stm.h`, and its pairing `case`s duplicate ours in `BLUE_EVT`; move ours out when switching).
+- Bootloader / OTA. **Decision pending:** what sends a brain update from the phone. ANCS and the clock need no
+  app, but a BLE firmware upload does: our own iOS app, or a general-purpose BLE tool from the App Store (clunkier,
+  nothing to write). SWD works on the bench, but the brain is sealed on the bike. Decide before designing the BLE
+  update service.
 
 ## Placeholders to confirm
 

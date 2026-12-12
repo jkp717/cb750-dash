@@ -1,6 +1,7 @@
 # Brain Rev A — wiring
 
-The two pigtails that leave the brain: **J1** to the bike harness and **J2** to the gauge.
+The two pigtails that leave the brain: **J1** to the bike harness (14 wires on two inline Deutsch DTM connectors,
+split TBD) and **J2** to the gauge (4-pin Deutsch DTM).
 Pin numbers are the board pad numbers. The KiCad schematic is the source of truth; if this file
 disagrees with it, the schematic wins.
 

@@ -1,203 +1,117 @@
-# CubeMX / STM32CubeIDE setup checklist — CB750 brain (STM32WB1MMC)
+# CubeMX settings — CB750 brain (STM32WB1MMC)
 
-Do this on the desktop. Result: a CubeIDE project `cb750_brain` inside this repo
-(`firmware/cb750_brain/`), with the `.ioc` committed. Hand-written application code
-lives in `firmware/app/` and is added to the project's source/include paths.
+The settings in `cb750_brain/cb750_brain.ioc`, with the reasons. Use this to check the `.ioc` or to rebuild it.
+Pin, clock and peripheral changes go in the `.ioc` (standalone STM32CubeMX; CubeIDE 2.x no longer includes it)
+and in this file. Code between `USER CODE BEGIN/END` survives regeneration.
 
-Sources checked: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), HANDOFF.md section 7.
+Sources: DS13258 Rev 10 (STM32WB15CC), DS14096 Rev 8 (STM32WB1MMC), `hardware/brain_revA/HANDOFF.md` section 7.
 
----
+## Project
 
-## 0. Before starting
+- Empty **STM32WB1MMCHx** project in CubeMX (not an ST example: those are for the Nucleo and our pins differ).
+  Toolchain STM32CubeIDE; one `.c/.h` pair per peripheral; keep user code on regeneration.
+- Open it in CubeIDE with a workspace folder **outside** the repo.
+- If BLE won't start, compare RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settings with ST's
+  `Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer/BLE_p2pServer.ioc` (look, don't copy).
 
-- [ ] Install STM32CubeIDE (current), **STM32CubeMX** (standalone; CubeIDE 2.x no longer includes it) and, in CubeMX,
-  the **STM32CubeWB** firmware package (Help → Manage embedded software packages → STM32WB → newest version).
-- [ ] Install **STM32CubeProgrammer** (needed for FUS + BLE stack on CPU2).
-- [ ] Have a TC2030-IDC cable + ST-LINK for later (not needed to generate code).
-- [ ] Run the host tests once: `make -C firmware/tests` (add `SAN=` on MinGW/MSYS2). They must pass before the app code goes into the project.
+## Clocks and power
 
-## 1. Create the project
+Enable RCC HSE and LSE (Crystal/Ceramic Resonator) and the RTC first, or the Clock tab greys their muxes out.
+- HSE 32 MHz and LSE 32.768 kHz crystals (in the module). Not bypass. **Don't touch HSE tuning** (DS14096).
+- SYSCLK = PLL from HSE → **64 MHz**; HCLK1/APB1/APB2 64 MHz; HCLK2 (CPU2) and HCLK4 32 MHz.
+- RTC clock = LSE, RF wakeup = LSE, SMPS clock = HSE.
+- **SMPS on:** STM32_WPAN → Generic parameters → `CFG_USE_SMPS` = Enabled. DS14096 §3.1: the module's SMPS
+  parts are always on; ST's B-WB1M-WPAN1 examples leave it off, don't copy them. `Init_Smps()` sets 1.4 V, which
+  caps RF output at +3.7 dBm (we use −0.15 dBm).
+- VBAT: tied to 3V3, no backup. Defaults.
 
-**Do not start from an example project.** Create a new, empty project for the module in standalone
-**STM32CubeMX**, then open it in CubeIDE. CubeIDE 2.x no longer has the chip setup built in; on an older CubeIDE
-the settings below are the same. Why not an example: the WB15 examples are for the Nucleo board, CubeMX won't
-move them onto the module cleanly, and our pins are different anyway. Turning on STM32_WPAN in section 10
-generates the same BLE and sequencer code the example has.
+## Debug / system
 
-- [ ] In CubeMX: **File → New Project** → MCU/MPU Selector → search **STM32WB1MMC** → pick the module
-  (shown as STM32WB1MMCHx; the board's part is STM32WB1MMCH6TR, the TR is just tape-and-reel packaging)
-  → Start Project.
-- [ ] Project Manager → Project: name `cb750_brain`, location this repo's `firmware/` folder,
-  **Toolchain / IDE = STM32CubeIDE**. Firmware package: the CubeWB version you installed (write it down).
-- [ ] Project Manager → Code Generator: **"Generate peripheral initialization as a pair of .c/.h files per peripheral"** ON;
-  "Keep user code when re-generating" ON.
-- [ ] Do sections 2–10, then **Generate Code**.
-- [ ] Open it in CubeIDE: **File → Open Projects from File System…** (or File → Import → General → Existing Projects
-  into Workspace) → pick `firmware/cb750_brain`. Use a workspace folder **outside** the repo so CubeIDE's
-  `.metadata` doesn't end up in it.
-- [ ] Later changes to pins or peripherals: edit `cb750_brain.ioc` in CubeMX and regenerate; code between
-  `USER CODE BEGIN/END` markers is kept.
+- SYS → Debug: **Serial Wire** (PA13, PA14). No SWO on this module. Timebase: SysTick.
+- Free pins: analog ("Set all free pins as analog").
 
-Only if a setting is unclear or the BLE won't start: open ST's example
-`Projects/NUCLEO-WB15CC/Applications/BLE/BLE_p2pServer/BLE_p2pServer.ioc` (in the CubeWB package folder) in a
-second CubeMX window and compare its RCC, HSEM/IPCC/RF/RTC and STM32_WPAN settings. Look, don't copy the project.
+## Pins
 
-## 2. Clocks and power (module specifics)
-
-The Clock Configuration tab greys out any clock source or mux whose peripheral is off. Switch these on first in
-**Pinout & Configuration**:
-- [ ] System Core → **RCC**: High Speed Clock (HSE) = **Crystal/Ceramic Resonator**; Low Speed Clock (LSE) =
-  **Crystal/Ceramic Resonator**.
-- [ ] Timers → **RTC**: tick **Activate Clock Source** and **Activate Calendar** (see section 9). Until this is on,
-  the RTC Clock Mux is greyed out.
-- [ ] If the RF wakeup or SMPS clock muxes are grey, come back to them after STM32_WPAN and RF are on (section 10).
-
-Then, on the Clock Configuration tab:
-- [ ] **HSE 32 MHz crystal** (in the module). Not bypass. **Do not touch HSE tuning** (HSETUNE is loaded by hardware; DS14096).
-- [ ] **LSE 32.768 kHz crystal** (in the module). Not bypass.
-- [ ] SYSCLK = PLL from HSE → **64 MHz**. HCLK1/APB1/APB2 = 64 MHz. HCLK2 (CPU2) = 32 MHz. HCLK4/HCLKS = 32 MHz.
-  (If CubeMX insists on something else for BLE, use that and note SYSCLK for the SPI/TIM math below.)
-- [ ] RTC clock = LSE. RF wakeup clock = LSE. SMPS clock = HSE.
-- [x] **SMPS: enabled** (DS14096 §3.1: the module's SMPS components are fixed at 4 MHz, always ON, "the only
-  available configuration"; ST's own B-WB1M-WPAN1 examples leave it at 0, don't copy them). Set in
-  STM32_WPAN → Configuration → Generic parameters → **CFG_USE_SMPS = Enabled**; the generated `app_conf.h`
-  then has `CFG_USE_SMPS` = 1 (done 2026-12-07). The generated `Init_Smps()` sets 1.4 V, which caps RF output at
-  +3.7 dBm (we use −0.15 dBm).
-- [ ] VBAT: no backup supply (tied to 3V3). Leave defaults.
-
-## 3. Debug / system
-
-- [ ] SYS → Debug: **Serial Wire** (PA13 SWDIO, PA14 SWCLK). SWO is not available on this module.
-- [ ] SYS → Timebase: keep SysTick.
-
-## 4. Pin configuration
-
-| Pin | Label (User Label) | CubeMX mode | Settings |
+| Pin | Label | Mode | Settings |
 |---|---|---|---|
-| PA0 | SPEED_N | TIM2_CH1 | Input capture, see section 5 |
-| PA1 | RPM | TIM2_CH2 | Input capture, see section 5 |
-| PA2 | AUX_IO | ADC1_IN7 | Analog (spare; leave analog for now) |
+| PA0 | SPEED_N | TIM2_CH1 | Input capture |
+| PA1 | RPM | TIM2_CH2 | Input capture |
+| PA2 | AUX_IO | ADC1_IN7 | Analog (spare) |
 | PA3 | OILT_SENSE | ADC1_IN8 | Analog |
-| PA4 | CAN_CS | GPIO_Output | Push-pull, **initial level High**, no pull, speed Medium |
-| PA5 | SPI_SCK | SPI1_SCK | |
-| PA6 | SPI_MISO | SPI1_MISO | |
-| PA7 | SPI_MOSI | SPI1_MOSI | |
-| PA8 | TURN_L_N | GPIO_EXTI8 | Rising + falling edge, no pull |
-| PA9 | VIN_SENSE | **ADC1_IN4** | Analog |
+| PA4 | CAN_CS | GPIO_Output | Push-pull, **initial High**, no pull, Medium |
+| PA5 / PA6 / PA7 | SPI_SCK / SPI_MISO / SPI_MOSI | SPI1 | |
+| PA8 | TURN_L_N | GPIO_EXTI8 | Rising + falling, no pull |
+| PA9 | VIN_SENSE | ADC1_IN4 | Analog |
 | PA10 | NEUTRAL | GPIO_Input | No pull (polled) |
 | PA11 | OIL_LOW | GPIO_Input | No pull (polled) |
-| PA12 | CAN_INT | GPIO_EXTI12 | Falling edge, no pull (10 k external pull-up) |
-| PA13 | SWDIO | SYS | |
-| PA14 | SWCLK | SYS | |
-| PB0 | STATUS_LED | GPIO_Output | Push-pull, initial Low, **speed Low** (RF-sensitive pin; slow toggling only) |
-| PB1 | — | Analog / reset state | Do not assign (RF-sensitive) |
-| PB2 | — | Analog / reset state | Do not assign (RF-sensitive) |
-| PB4 | FRAM_CS | GPIO_Output | Push-pull, **initial High**, no pull, speed Medium |
-| PB5 | FLASH_CS | GPIO_Output | Push-pull, **initial High**, no pull, speed Medium |
-| PB6 | UART_TX | USART1_TX | See section 7 |
-| PB7 | TURN_R_N | GPIO_EXTI7 | Rising + falling edge, no pull |
-| PB8 | HIBEAM_N | GPIO_Input | No pull (**polled** — see note) |
+| PA12 | CAN_INT | GPIO_EXTI12 | Falling, no pull (10 k external) |
+| PA13 / PA14 | SWDIO / SWCLK | SYS | |
+| PB0 | STATUS_LED | GPIO_Output | Push-pull, initial Low, **speed Low** (RF-sensitive) |
+| PB1, PB2 | — | reset state | Don't assign (RF-sensitive) |
+| PB4 | FRAM_CS | GPIO_Output | Push-pull, **initial High**, no pull, Medium |
+| PB5 | FLASH_CS | GPIO_Output | Push-pull, **initial High**, no pull, Medium |
+| PB6 | UART_TX | USART1_TX | See USART1 |
+| PB7 | TURN_R_N | GPIO_EXTI7 | Rising + falling, no pull |
+| PB8 | HIBEAM_N | GPIO_Input | No pull (polled) |
 
-Notes:
-- **EXTI line clash:** PA8 and PB8 both map to EXTI8, so only one can interrupt. Turn L (PA8) gets the interrupt because
-  its edges are forwarded to the gauge; high beam (PB8) is polled. Neutral and oil-low are polled too (debounced in software).
-- All digital inputs are driven push-pull by the 74LVC14, so no internal pulls.
-- Corrections to HANDOFF.md section 7: ADC channels are PA2 = IN7, PA3 = IN8 (as expected) but **PA9 = IN4** (not IN16).
-  VREFINT = ADC1_IN13.
-- Any unused pins: leave as analog (CubeMX: Project Manager → "Set all free pins as analog" ON).
+- PA8 and PB8 share EXTI8: turn L gets the interrupt (its edges go to the gauge at once); high beam is polled.
+- The 74LVC14 drives all digital inputs push-pull, so no internal pulls.
 
-## 5. TIM2 (32-bit) — speed and RPM capture
+## TIM2 (32-bit): speed and RPM capture
 
-- [ ] Clock source: internal. **Prescaler 63** (64 MHz / 64 = **1 µs tick**). Counter period **0xFFFFFFFF**. Up-counting.
-- [ ] CH1 (PA0, SPEED_N): Input Capture direct mode, **rising edge** (SPEED_N goes high at the magnet), prescaler DIV1,
-  input filter **8** (start here; tune at bring-up).
-- [ ] CH2 (PA1, RPM): Input Capture direct mode, **falling edge** (start of spark), prescaler DIV1, input filter **8**.
-- [ ] NVIC: TIM2 global interrupt ON.
-- (Edge blanking, timeouts and averaging are done in software.)
+- Internal clock, **prescaler 63** (1 µs tick), period 0xFFFFFFFF, up-counting. NVIC TIM2 on.
+- CH1 (speed): direct, **rising edge**, DIV1, filter 8. CH2 (RPM): direct, **falling edge** (start of spark), DIV1, filter 8.
+- Blanking, timeouts and averaging are in software.
 
-## 6. ADC1
+## ADC1
 
-- [ ] Channels: **IN4** (VIN_SENSE, PA9), **IN8** (OILT_SENSE, PA3), **IN7** (AUX_IO, PA2), **Vrefint** (IN13).
-- [ ] Resolution 12-bit, right aligned. Scan mode (sequencer fully configurable), 4 conversions in the order above.
-- [ ] Continuous conversion ON, DMA continuous requests ON. Overrun: data overwritten.
-- [ ] Sampling time: longest available (e.g. 160.5 or 247.5 cycles) on all channels — sources are 18 k (VIN divider)
-  and ~1–2 k behind 100 nF, so speed is not a concern.
-- [ ] DMA: ADC1 → DMA1 channel, peripheral-to-memory, **circular**, half-word to half-word, memory increment ON.
-- [ ] Analog watchdog 1 on IN4 (VIN_SENSE): leave configured with its interrupt off. Not used (no brownout save;
-  the odometer is saved every 100 ms while it changes).
-- [ ] Run ADC calibration in code before start (`HAL_ADCEx_Calibration_Start`).
+- Scan of 4: **IN4** (VIN), **IN8** (oil temp), **IN7** (AUX), **VREFINT** (IN13), in that order. 12-bit, right aligned.
+- Continuous, DMA continuous requests, overrun overwrites. Sampling 160.5 cycles (high-impedance sources).
+- DMA1 channel, circular, half-word, memory increment.
+- Analog watchdog 1 on IN4 configured with its interrupt off (unused; no brownout save).
+- Calibration runs in code (`HAL_ADCEx_Calibration_Start`).
 
-## 7. USART1 — debug log (TX only on PB6)
+## USART1: debug log, TX only on PB6
 
-There is no RX pin available (both USART1_RX options, PA10 and PB7, are used as inputs).
-- [ ] Mode: **Single Wire (Half-Duplex)** — this assigns only the TX pin. Move it to **PB6** if CubeMX picks PA9.
-- [ ] 115200 8N1, no flow control.
-- [ ] After generation, check the MSP GPIO init for PB6 is **AF push-pull** (not open-drain); fix in the USER CODE section if needed.
-  Code will call `HAL_HalfDuplex_EnableTransmitter()` once at start.
-- [ ] Optional: DMA TX (USART1_TX → DMA1, normal mode) so logging doesn't block. Can add later.
+No RX pin is free (PA10 and PB7 are inputs). Mode **Single Wire (Half-Duplex)** on PB6, 115200 8N1. PB6 must be
+AF push-pull. `port_stm32.c` calls `HAL_HalfDuplex_EnableTransmitter()` at start.
 
-## 8. SPI1 — shared bus (CAN controller, FRAM, flash)
+## SPI1: shared bus (CAN controller, FRAM, flash)
 
-- [ ] Mode: Full-Duplex Master. **Hardware NSS: disabled** (three GPIO chip selects).
-- [ ] Frame 8-bit, MSB first, **CPOL Low, CPHA 1 Edge** (mode 0).
-- [ ] Baud prescaler **/8 → 8 MHz** at 64 MHz APB2 for bring-up (later /4 = 16 MHz; MCP2518FD max is 17 MHz).
-- [ ] CRC calculation off. NSS pulse off.
-- [ ] DMA (optional now, useful later for flash/OTA): SPI1_RX and SPI1_TX on DMA1, normal mode, byte width.
-- [ ] NVIC: SPI1 global interrupt ON if DMA is used.
+- Full-duplex master, **hardware NSS off** (three GPIO chip selects), 8-bit, MSB first, mode 0.
+- Prescaler **/8 → 8 MHz** (/4 = 16 MHz later; MCP2518FD max 17 MHz). CRC off.
+- DMA: SPI1_RX and SPI1_TX on DMA1, normal, byte. NVIC SPI1 on.
 
-## 9. Other peripherals
+## Other peripherals
 
-- [ ] **RTC**: activate clock source + calendar. (Time is set from the phone; no backup supply.)
-- [ ] **CRC**: leave OFF. FRAM record CRCs use the portable software CRC-32 in `app/util/crc32.c`, so the host tests and the board give the same result.
-- [ ] **IWDG**: leave OFF for bring-up; enabled later.
-- [ ] **HSEM, IPCC, RNG, RF**: activate (required by the wireless stack; CubeMX asks for them when STM32_WPAN is turned on).
-- [ ] Leave LPUART1, I2C1, TIM1, LPTIM, COMP, TSC unused.
+- **RTC:** clock source + calendar on (time comes from the phone).
+- **CRC:** off. FRAM records use the software CRC-32 in `app/util/crc32.c` so host tests and the board agree.
+- **IWDG:** off for now; enable later.
+- **HSEM, IPCC, RNG, RF:** on (the wireless stack needs them).
 
-## 10. STM32_WPAN middleware (BLE)
+## STM32_WPAN (BLE)
 
-- [ ] Enable STM32_WPAN → BLE. CubeMX will ask for HSEM, IPCC, RF and RTC (section 9) and adds the sequencer (`UTIL_SEQ`).
-- [ ] BLE application type: **P2P Server** (or the custom template) — it gets advertising/bonding working first.
-  (Removing P2P later: see the BLE leftovers in `firmware/README.md`; disabling it alone deletes `app_ble.c`.)
-  ANCS and CTS are GATT **client** code that will be written by hand afterwards.
-- [ ] Device name: set both **LOCAL_NAME** (advertised name) and **GAP Device Name** to `CB750`.
-- [ ] Pairing parameters:
+- BLE on; CubeMX adds the sequencer. Application type **P2P Server** for now. To remove it later see
+  "Not done yet" in `firmware/README.md` (disabling it alone deletes `app_ble.c`).
+- **LOCAL_NAME** and **GAP Device Name**: `CB750`.
 
-  | Parameter | Set to | Why |
-  |---|---|---|
-  | `CFG_BONDING_MODE` | **1** (bonding on) | The iPhone must stay paired for ANCS. |
-  | `CFG_ENCRYPTION_KEY_SIZE_MAX` / `_MIN` | leave **16 / 8** | iPhones always use 16. |
-  | `CFG_SC_SUPPORT` | **enabled and mandatory** | Every iPhone that runs ANCS supports it. If pairing ever fails, try "enabled but optional". |
-  | `CFG_BLE_IR`, `CFG_BLE_ER` | leave the defaults | These root keys should be unique per board, but anything set here ends up in the public repo. The firmware will generate them per board at first boot instead (see `firmware/README.md`). |
-  | `CFG_KEYPRESS_NOTIFICATION_SUPPORT` | **0** (off) | The board has no keypad. |
+| Parameter | Value | Why |
+|---|---|---|
+| `CFG_BONDING_MODE` | 1 | The iPhone must stay paired for ANCS. |
+| `CFG_ENCRYPTION_KEY_SIZE_MAX` / `_MIN` | 16 / 8 (default) | iPhones use 16. |
+| `CFG_SC_SUPPORT` | enabled and mandatory | Every ANCS iPhone supports it. If pairing ever fails, try "optional". |
+| `CFG_BLE_IR`, `CFG_BLE_ER` | defaults | Anything set here lands in the public repo; per-board keys are a firmware to-do. |
+| `CFG_KEYPRESS_NOTIFICATION_SUPPORT` | 0 | No keypad. |
 
-- [ ] IO capability (**No input/no output**, "Just Works") and MITM protection (**not required**) are not in this
-  CubeMX screen. They are `CFG_IO_CAPABILITY` and `CFG_MITM_PROTECTION` in the generated `app_conf.h`, and they get
-  set in code with the BLE glue. Without them the default asks for a yes/no confirmation the board can't give,
-  so pairing will fail until that's done. That's expected for now.
-- [ ] Note the flash/RAM the generated project reserves for CPU2 (`flash` origin/length in the linker script and
-  `SRAM2` sections) — we'll size the app and bootloader from that.
+IO capability (No Input/No Output) and MITM (not required) aren't on this screen: the `USER CODE` block in
+`STM32_WPAN/App/app_ble.c` overrides the generated values.
 
-## 11. CPU2 wireless stack (one time, STM32CubeProgrammer over SWD)
+## CPU2 wireless stack (once per board, STM32CubeProgrammer over SWD)
 
-- [ ] In the CubeWB package: `Projects/STM32_Copro_Wireless_Binaries/STM32WB1x/`. Read `Release_Notes.html` there.
-- [ ] Update **FUS** first if needed, then install a BLE stack. Choose the smallest variant that supports
-  **GATT client + bonding/Secure Connections as peripheral** (needed for ANCS/CTS). Use the "full" stack unless the
-  release notes confirm the smaller one supports GATT client.
-- [ ] Use the **install address from the release notes table for that exact binary** (it differs per stack/version).
-- [ ] Record the stack name, version and install address in this repo (README) — it sets the app's flash budget.
-
-**Chosen (CubeWB V1.25.0 release notes, checked 2026-12-05):** `stm32wb1x_BLE_Stack_full_fw.bin` at
-**0x08022800**. The light stack is peripheral + GATT *server* only (no GATT client, so no ANCS/CTS). FUS:
-`stm32wb1x_FUS_fw.bin` at 0x08040000 if "Read FUS infos" shows an old version (steps 4-5 of the release notes).
-The table addresses assume a fresh part (SFSA = 0x8C); on a part that already has a stack, follow the release
-notes' adjustment rule. The linker script stops CPU1 flash at 0x08022800 (138 KB).
-After installing, read the option bytes: **SFSA must be 0x45** (0x08000000 + 0x45 × 2 KB = 0x08022800).
-If it differs, update `FLASH LENGTH` in `cb750_brain/STM32WB1MMCHX_FLASH.ld`.
-
-## 12. Generate and commit
-
-- [ ] Generate code, build once (blank app must compile).
-- [ ] Commit the `.ioc`, `Core/`, `Drivers/`, `STM32_WPAN/`, `Middlewares/`, `Utilities/`, linker script, and
-  `.project`/`.cproject`. Do not commit `Debug/`, `Release/`, `Debug_Bringup/` or `.settings/` user files.
-- [x] `Debug_Bringup` build configuration (`firmware/bringup/README.md`), added 2026-12-07.
-- [ ] Push to GitHub.
+- **Full stack** `stm32wb1x_BLE_Stack_full_fw.bin` (CubeWB V1.25.0) at **0x08022800**. The light stack has no GATT
+  client, so no ANCS/CTS.
+- Update FUS first if "Read FUS infos" shows an old version (`stm32wb1x_FUS_fw.bin` at 0x08040000; release notes
+  steps 4–5). The table addresses assume a fresh part (SFSA = 0x8C); on a part with a stack already, follow the
+  release notes' adjustment rule.
+- Afterwards **SFSA must be 0x45** (0x08000000 + 0x45 × 2 KB = 0x08022800). The linker script ends CPU1 flash there
+  (138 KB); if SFSA differs, change `FLASH LENGTH` in `cb750_brain/STM32WB1MMCHX_FLASH.ld`.

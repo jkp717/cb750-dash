@@ -2,8 +2,7 @@
 
 Work through this list in order on each new board. Use one copy of the table at the end per board and fill it in
 as you go.
-Pins and test points are from `hardware/brain_revA/WIRING.md` (J1/J2 wiring) and `HANDOFF.md` sections 6 and 9:
-Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9:
+Pins and test points are from `hardware/brain_revA/WIRING.md` and `HANDOFF.md` sections 6 and 9:
 - J1 = harness pigtail, J2 = gauge pigtail, J3 = SWD (Tag-Connect TC2030).
 - TP1 VIN_RP, TP2 +5V, TP3 +3V3, TP4/TP12 GND, TP5 UART_TX, TP10 CANH, TP11 CANL.
 
@@ -40,9 +39,8 @@ Pins and test points are from `hardware/brain_revA/HANDOFF.md`, sections 6 and 9
 
 - [ ] Connect the ST-LINK to J3. In STM32CubeProgrammer, connect under reset. The target should read about 3.3 V
   and the device should be detected as STM32WB1x.
-- [ ] Install FUS (if old) and `stm32wb1x_BLE_Stack_full_fw.bin` at **0x08022800** on CPU2 (`docs/cubemx_checklist.md`
-  section 11). Then read the option bytes: **SFSA = 0x45**. The BLE check (step 4, check 9)
-  fails without it.
+- [ ] Install FUS (if old) and `stm32wb1x_BLE_Stack_full_fw.bin` at **0x08022800** on CPU2 (`../docs/cubemx_checklist.md`,
+  "CPU2 wireless stack"). Then read the option bytes: **SFSA = 0x45**. Check 9 (BLE) fails without it.
 
 ## 4. Flash the bring-up firmware and read the report
 
