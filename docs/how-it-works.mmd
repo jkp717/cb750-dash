@@ -1,0 +1,11 @@
+flowchart TB
+    IN["<b>Bike wiring</b><br/>ignition coil · wheel sensor<br/>neutral · oil · lamps<br/>oil temp sender"]
+    PH["<b>iPhone</b><br/>calls · texts · clock"]
+    BR["<b>Brain</b><br/>STM32WB15<br/>under the tank<br/>inputs · warnings · FRAM"]
+    GA["<b>Gauge</b><br/>STM32U599<br/>in the cockpit<br/>graphics · buttons"]
+    OUT["<b>Outputs</b><br/>round display · LED ring<br/>bar-end lights"]
+
+    IN --> BR
+    PH <-->|Bluetooth LE| BR
+    BR <-->|"CAN bus (4 wires)"| GA
+    GA --> OUT
