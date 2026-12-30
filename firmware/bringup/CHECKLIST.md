@@ -143,11 +143,6 @@ them; a pad that's open shows up as one check or input that doesn't respond, and
 
 ST-LINK, J2 and all inputs disconnected.
 
-**C4 on the bench:** if the 330 µF 50 V part isn't fitted yet, steps 1–2 run fine without C4 at the 50 mA limit,
-or with a temporary **100 µF 25 V** (+ to the VIN_FILT pad, the L1 side; short leads). Keep the supply ≤ 16 V
-(every step here does) and note it in the board record. **Not on the bike:** D1 lets transients up to ~39 V
-through, so C4 must be ≥ 50 V, ideally the designed 330 µF, before the board goes on the bike.
-
 - [ ] Bench supply at 0 V with a **50 mA** current limit, + to J1-1 and − to J1-2.
 - [ ] Raise the voltage in steps (3, 6, 9, 12 V), watching the current. It may sit at the limit for a moment after
   each step while C4 charges. If it **stays** at the limit, switch off and go back to step 1. 5 V and 3.3 V appear
@@ -331,7 +326,6 @@ The brain is one terminated end of the bus, so the adapter (or the gauge) must p
 | Item | Board 1 | Board 2 |
 |---|---|---|
 | Date / serial | | |
-| C4 fitted (part; temporary?) | | |
 | Idle current at 12 V (no firmware) | | |
 | TP1 / TP2 / TP3 | | |
 | Report: all PASS? (list WARN/FAIL) | | |
