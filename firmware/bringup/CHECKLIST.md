@@ -30,6 +30,13 @@ Net names are the schematic's.
   LEDs D2 and D5, Q1 tab. D3 is bidirectional (no polarity).
 - [ ] No pigtail strands bridging neighbouring J1 or J2 pads.
 
+**Where the points are.** A circle marks each pad used below. J1 pad numbers are next to each pad. The bottom view
+is seen from below, so it's mirrored: J1 is on the right.
+
+![Top: power and connector probe points](img/power_top.jpg)
+
+![Bottom: power and connector probe points](img/power_bottom.jpg)
+
 **Rails to GND** (resistance, black on TP4). The big capacitors make readings climb for a few seconds: climbing is
 fine, a reading that stays below ~10 Ω is a short.
 
@@ -106,6 +113,13 @@ editor and press `` ` `` (highlight net).
 | 40, 42 | PB1, PB2 | not connected | Nothing to probe; a bridge to a neighbour is harmless |
 
 All other pads (1–5, 8, 15, 17, 19, 21, 24, 31, 43–77) are GND.
+
+On the images, one probe point is shown per pad per side, and the circle marks the end of a passive that's on the
+net. Pads 22, 23, 34, 35, 28 and 38 can only be reached from the bottom.
+
+![Top: U4 probe points](img/u4_top.jpg)
+
+![Bottom: U4 probe points](img/u4_bottom.jpg)
 
 Bridges join only neighbouring pads (0.5 mm pitch around the edge). Resistance mode: **below ~10 Ω is a bridge**.
 Two nets that both have 10 k pull-ups read about 20 kΩ between them, which is fine.

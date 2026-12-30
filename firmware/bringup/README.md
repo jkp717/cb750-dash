@@ -17,6 +17,7 @@ The step-by-step procedure and expected readings are in **[CHECKLIST.md](CHECKLI
 | `bringup.c/.h` | The checks, the report, the LED codes and the live monitor. Portable: uses `app/port.h`, the app drivers and `bringup_hw.h`. |
 | `bringup_hw.h` | Extra board hooks the bring-up needs: LED, clock status and LSE measurement, ADC pass, raw pin levels, TIM2 counter, BLE stack state, and the `main.c` glue. |
 | `CHECKLIST.md` | Bring-up procedure and board record. |
+| `img/` | Probe-point maps used in `CHECKLIST.md` step 1, made by `img/make_probe_maps.py` from KiCad renders (instructions at the top of the script). Re-run it if the PCB changes. |
 
 The portable part is covered by the host tests (`make -C ../tests`). They use emulated FRAM, flash and CAN
 loopback, plus a fake `bringup_hw`.
