@@ -52,7 +52,8 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 
 ## Status (update as things change)
 
-- No board yet. All firmware is written but **not run on hardware**.
+- First brain board soldered (2026-12-30); bring-up starting (`firmware/bringup/CHECKLIST.md`). All firmware is
+  written but **not run on hardware** yet.
 - Debug builds clean with the BLE glue and SMPS on (2026-12-07: 0 errors, 0 warnings; text 87432,
   data 2409, bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).

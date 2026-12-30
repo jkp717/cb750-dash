@@ -20,20 +20,87 @@ Pins and test points are from `hardware/brain_revA/WIRING.md` and `HANDOFF.md` s
 
 ## 1. Before power (board unpowered)
 
-- [ ] Inspect the board: no solder bridges on U4 (module), U5 (MCP2518FD), U12 (74LVC14) or the regulators.
-  D1 and the electrolytics must be the right way round.
-- [ ] Resistance from J1-1 to GND is not a short (should be > 1 kΩ once it settles).
-- [ ] Resistance from TP2 (5 V) to GND and from TP3 (3.3 V) to GND is not a short.
+Net names are the schematic's.
+
+**Inspect** (a loupe helps):
+- [ ] No solder bridges on U2 (LMR36006, VQFN-HR: the riskiest part, check between its pads and the exposed pads),
+  U12 (74LVC14, TSSOP), U5 (MCP2518FD), U1 (LM74700, SOT-23-6) and U3 (AP2112K).
+- [ ] U4 (module, LGA): pads can't be seen, so look for solder balls squeezed out at the edges. Pin 1 the right way.
+- [ ] Polarity: C4 330 µF (stripe = −), D1 SMA6F24A (unidirectional, cathode band toward F1 / VIN_F), D15 zener,
+  LEDs D2 and D5, Q1 tab. D3 is bidirectional (no polarity).
+- [ ] No pigtail strands bridging neighbouring J1 or J2 pads.
+
+**Rails to GND** (resistance, black on TP4). The big capacitors make readings climb for a few seconds: climbing is
+fine, a reading that stays below ~10 Ω is a short.
+
+| Measure | Net | Expect |
+|---|---|---|
+| J1-1 to GND | VIGN_IN | High, climbing past 1 kΩ (C4 charges through Q1's body diode) |
+| TP1 to GND | VIN_RP | As J1-1 |
+| C4 + to GND | VIN_FILT | As J1-1 |
+| L2 pad on U2's side to GND | U2 switch node | Not a short |
+| TP2 to GND | +5V | Hundreds of Ω or more, climbing |
+| TP3 to GND | +3V3 | Lowest of the rails (about 10 ICs), but well above 10 Ω and steady or climbing |
+| J1-12 to GND | SENS_5V | As +5V (through the F2 PTC) |
+| J2-1 to GND | GAUGE_12V | Open (only D3 on it) |
+
+- [ ] All rails as in the table.
+
+**Rail to rail** (a bridge between rails doesn't show to GND). None should read near 0 Ω:
+- [ ] TP1 to TP2 (VIN_RP to 5 V).
+- [ ] TP2 to TP3 (5 V to 3.3 V). A short here puts 5 V on every 3.3 V chip.
+- [ ] C4 + to the U2 switch node (U2 VIN to SW).
+- [ ] J1-1 to TP2 and J1-1 to TP3.
+
+**Paths that should conduct:**
+
+| Measure | Expect |
+|---|---|
+| J1-1 to J2-1 | ~0 Ω (F3) |
+| J1-1 to TP1, diode mode, red on J1-1 | ~0.4–0.6 V (Q1 body diode); reversed: OL or climbing |
+| J1-2, J1-9, J2-2, TP4, TP12 to each other | ~0 Ω (all GND) |
+| TP10 to TP11 (CANH to CANL) | ~120 Ω (2 × 60.4 Ω split termination) |
+| TP10 and TP11 to GND | High (kΩ or more) |
+
+- [ ] All paths as in the table.
+
+**Normal readings that look like faults:**
+- J1-1 to GND in diode mode with red on GND: ~0.7 V. That is D1 (TVS) conducting forward.
+- Any rail with red on GND, black on the rail: 0.4–0.7 V from the chips' ESD diodes.
+
+**Neighbouring J1 pads:**
+- [ ] Each pair of neighbouring pads (1–2, 2–3, … and across the two rows) reads high, especially J1-3 (RPM+) to
+  its neighbours.
 
 ## 2. First power (no firmware)
 
-- [ ] Bench supply 12.0 V with a **50 mA** current limit, + to J1-1 and − to J1-2.
-- [ ] Current settles and the supply stays out of current limit. Record the current.
-- [ ] TP1 (VIN_RP) = supply minus about 0.0–0.1 V.
-- [ ] TP2 = 5.00 V ± 0.1 V.
-- [ ] TP3 = 3.30 V ± 0.05 V.
-- [ ] Nothing gets warm. Check by finger, or with a thermal camera if you have one.
+ST-LINK, J2 and all inputs disconnected.
+
+- [ ] Bench supply at 0 V with a **50 mA** current limit, + to J1-1 and − to J1-2.
+- [ ] Raise the voltage in steps (3, 6, 9, 12 V), watching the current. It may sit at the limit for a moment after
+  each step while C4 charges. If it **stays** at the limit, switch off and go back to step 1. 5 V and 3.3 V appear
+  once the buck starts, roughly 4–6 V in.
+- [ ] At 12.0 V the current settles out of current limit. Record it. Expect roughly **5–20 mA** (an estimate from
+  the parts: blank MCU, MCP2518FD oscillator, transceiver, D2). Near 50 mA is suspicious.
+- [ ] Measure with black on TP4:
+
+| Point | Expect |
+|---|---|
+| TP1 VIN_RP | Supply minus 0.0–0.1 V. ~0.5 V lower means the LM74700 isn't turning Q1 on (body diode only) |
+| TP2 +5V | 5.00 V ± 0.1 V |
+| TP3 +3V3 | 3.30 V ± 0.05 V |
+| TP8 PG_5V | High (~5 V, buck power-good) |
+| J1-12 SENS_5V | ~5.0 V |
+| J2-1 GAUGE_12V | Equal to the supply |
+| D2 power LED | On |
+
+- [ ] After about a minute nothing is warm: U1/Q1, U2, L2, U3, U4. Check by finger, or with a thermal camera if you
+  have one.
+- [ ] Sweep the supply 9 → 15 V: 5 V and 3.3 V stay steady and the current stays low.
 - [ ] Raise the current limit to 200 mA for the remaining steps.
+
+Don't test reverse polarity: D1 sits before the ideal diode, so reverse voltage just conducts through D1 until F1
+trips. It tells you nothing new and stresses D1. Don't put 12 V on any input before step 6.
 
 ## 3. SWD and the BLE stack (one time per board)
 
