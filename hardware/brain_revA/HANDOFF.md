@@ -206,6 +206,7 @@ The Docs design spec predates the finished hardware; where it disagrees, **this 
 5. Rev B: VBAT backup cell for the RTC?
 6. Update the BOM Sheets artifact (out of date: F3, J3, D3, immobilizer removal, TP6/TP7/C25/C26 deleted, supplier swaps).
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
+
 ## 12. Where things live
 
 - `cb750_brain.kicad_pro`: root sheet (overview + MCU pin map) and `power`, `mcu`, `can`, `inputs`, `conn` sheets; `cb750_brain.kicad_pcb`, `.kicad_dru`, `gerbers.zip` (the `gerbers/` folder is local only).
