@@ -20,20 +20,159 @@ Pins and test points are from `hardware/brain_revA/WIRING.md` and `HANDOFF.md` s
 
 ## 1. Before power (board unpowered)
 
-- [ ] Inspect the board: no solder bridges on U4 (module), U5 (MCP2518FD), U12 (74LVC14) or the regulators.
-  D1 and the electrolytics must be the right way round.
-- [ ] Resistance from J1-1 to GND is not a short (should be > 1 kΩ once it settles).
-- [ ] Resistance from TP2 (5 V) to GND and from TP3 (3.3 V) to GND is not a short.
+Net names are the schematic's.
+
+**Inspect** (a loupe helps):
+- [ ] No solder bridges on U2 (LMR36006, VQFN-HR: the riskiest part, check between its pads and the exposed pads),
+  U12 (74LVC14, TSSOP), U5 (MCP2518FD), U1 (LM74700, SOT-23-6) and U3 (AP2112K).
+- [ ] U4 (module, LGA): pads can't be seen, so look for solder balls squeezed out at the edges. Pin 1 the right way.
+- [ ] Polarity: C4 330 µF (stripe = −), D1 SMA6F24A (unidirectional, cathode band toward F1 / VIN_F), D15 zener,
+  LEDs D2 and D5, Q1 tab. D3 is bidirectional (no polarity).
+- [ ] No pigtail strands bridging neighbouring J1 or J2 pads.
+
+**Rails to GND** (resistance, black on TP4). The big capacitors make readings climb for a few seconds: climbing is
+fine, a reading that stays below ~10 Ω is a short.
+
+| Measure | Net | Expect |
+|---|---|---|
+| J1-1 to GND | VIGN_IN | High, climbing past 1 kΩ (C4 charges through Q1's body diode) |
+| TP1 to GND | VIN_RP | As J1-1 |
+| C4 + to GND | VIN_FILT | As J1-1 |
+| L2 pad on U2's side to GND | U2 switch node | Not a short |
+| TP2 to GND | +5V | Hundreds of Ω or more, climbing |
+| TP3 to GND | +3V3 | Lowest of the rails (about 10 ICs), but well above 10 Ω and steady or climbing |
+| J1-12 to GND | SENS_5V | As +5V (through the F2 PTC) |
+| J2-1 to GND | GAUGE_12V | Open (only D3 on it) |
+
+- [ ] All rails as in the table.
+
+**Rail to rail** (a bridge between rails doesn't show to GND). None should read near 0 Ω:
+- [ ] TP1 to TP2 (VIN_RP to 5 V).
+- [ ] TP2 to TP3 (5 V to 3.3 V). A short here puts 5 V on every 3.3 V chip.
+- [ ] C4 + to the U2 switch node (U2 VIN to SW).
+- [ ] J1-1 to TP2 and J1-1 to TP3.
+
+**Paths that should conduct:**
+
+| Measure | Expect |
+|---|---|
+| J1-1 to J2-1 | ~0 Ω (F3) |
+| J1-1 to TP1, diode mode, red on J1-1 | ~0.4–0.6 V (Q1 body diode); reversed: OL or climbing |
+| J1-2, J1-9, J2-2, TP4, TP12 to each other | ~0 Ω (all GND) |
+| TP10 to TP11 (CANH to CANL) | ~120 Ω (2 × 60.4 Ω split termination) |
+| TP10 and TP11 to GND | High (kΩ or more) |
+
+- [ ] All paths as in the table.
+
+**Normal readings that look like faults:**
+- J1-1 to GND in diode mode with red on GND: ~0.7 V. That is D1 (TVS) conducting forward.
+- Any rail with red on GND, black on the rail: 0.4–0.7 V from the chips' ESD diodes.
+
+**Neighbouring J1 pads:**
+- [ ] Each pair of neighbouring pads (1–2, 2–3, … and across the two rows) reads high, especially J1-3 (RPM+) to
+  its neighbours.
+
+**U4 (module) pads.** The LGA pads can't be seen, but every connected signal pad reaches a part pin or test point.
+Top = U4's side, bottom = the far side. To find which end of a passive is the net, click its pad in the KiCad PCB
+editor and press `` ` `` (highlight net).
+
+| Pad | Pin | Net | Probe at |
+|---|---|---|---|
+| 6, 7 | ANT_IN/OUT | RF | R11 (0402, top, next to U4). R11 joins them: don't test between them |
+| 9 | PA4 | CAN_CS | U5 pin 13 (top), R20 |
+| 10 | PA8 | TURN_L_N | U12 pin 8 (top) |
+| 11 | PA1 | RPM | U10 pin 4 (top), R31, C37 (bottom) |
+| 12 | PA6 | SPI_MISO | U6 pin 2, U7 pin 2 (top), U5 pin 12 |
+| 13 | PA2 | AUX_IO | R7, C17 (bottom), D16 pin 3 (top) |
+| 14 | PB8 | HIBEAM_N | U12 pin 6 |
+| 16, 18, 20 | VDDA, VBAT, VDD | +3V3 | TP3 (bottom) |
+| 22 | BOOT0 | BOOT0 | TP9 (bottom), R10 |
+| 23 | NRST | NRST | J3 pad 3, C23 (bottom, under U4) |
+| 25 | PB7 | TURN_R_N | U12 pin 10 |
+| 26 | PB5 | FLASH_CS | U7 pin 1, R14 (bottom) |
+| 27 | PB6 | UART_TX | TP5 (top, next to U4) |
+| 28 | PA3 | OILT_SENSE | R45, C46, D13 pin 3 (bottom) |
+| 29 | PA7 | SPI_MOSI | U6 pin 5, U7 pin 5, U5 pin 11 |
+| 30 | PA12 | CAN_INT | U5 pin 4, R21 (bottom) |
+| 32 | PA11 | OIL_LOW | U12 pin 4 |
+| 33 | PB4 | FRAM_CS | U6 pin 1, R13 (bottom) |
+| 34 | PA14 | SWCLK | J3 pad 4 (bottom) |
+| 35 | PA13 | SWDIO | J3 pad 2 (bottom) |
+| 36 | PA10 | NEUTRAL | U12 pin 2 |
+| 37 | PA0 | SPEED_N | U12 pin 12 |
+| 38 | PA9 | VIN_SENSE | R5, R6, C16 (bottom, far left) |
+| 39 | PA5 | SPI_SCK | U6 pin 6, U7 pin 6, U5 pin 10 |
+| 41 | PB0 | STATUS_LED | R12 (bottom), C24 (0402, top, under U4) |
+| 40, 42 | PB1, PB2 | not connected | Nothing to probe; a bridge to a neighbour is harmless |
+
+All other pads (1–5, 8, 15, 17, 19, 21, 24, 31, 43–77) are GND.
+
+Bridges join only neighbouring pads (0.5 mm pitch around the edge). Resistance mode: **below ~10 Ω is a bridge**.
+Two nets that both have 10 k pull-ups read about 20 kΩ between them, which is fine.
+- [ ] Signal to signal, left edge: 9–10, 10–11, 11–12, 12–13, 13–14.
+- [ ] Bottom edge: 22–23, 25–26, 26–27, 27–28, 28–29, 29–30.
+- [ ] Right edge: 32–33, 33–34, 34–35, 35–36, 36–37, 37–38, 38–39, 39–41.
+- [ ] Every signal probe point to GND (TP4). Not shorts: BOOT0 ~10 kΩ (R10), VIN_SENSE ~22 kΩ (R6), NRST climbs
+  (C23).
+- [ ] Every signal probe point to +3V3 (TP3), especially pads 13 and 14 next to the 3V3 pads. Not shorts:
+  OILT_SENSE ~1 kΩ (R44), the CS lines, CAN_INT and RPM ~10 kΩ (pull-ups).
+
+Open pads: diode mode, **red on GND (TP4)**, black on the probe point. A soldered pad shows the MCU's ESD diode,
+~0.5–0.7 V; OL or much higher means open. This only proves the U4 joint where U4 is the only chip on the net:
+- [ ] TP5 (UART_TX), J3 pads 2, 3, 4 (SWDIO, NRST, SWCLK), TP9 (BOOT0; R10 in parallel may shift it a little, compare).
+
+The other nets also have U5, U6, U7, U10, U12 or a BAT54S on them, so a meter can't tell. The firmware proves
+them; a pad that's open shows up as one check or input that doesn't respond, and that tells you which pad to reflow:
+
+| Pads | Proven by |
+|---|---|
+| VDD, GND, 34, 35, 23 | SWD connects (step 3) |
+| 16 VDDA | Check 2 |
+| 38 VIN_SENSE | Check 3 |
+| 39, 12, 29, 33 (SPI, FRAM_CS) | Check 4 |
+| 26 FLASH_CS | Check 5 |
+| 9 CAN_CS | Check 6 |
+| 30 CAN_INT | Check 7 |
+| 27 UART_TX | The report appears |
+| 41 STATUS_LED | LED on or blinking |
+| 6, 7 RF | Check 9 (BLE) |
+| 36, 32, 14, 10, 25, 37, 11, 28, 13 | Live monitor, steps 6–8 |
+| 22 BOOT0 | Diode test above, and the board boots the firmware on every reset and power cycle (an open BOOT0 tends to drop it into the ROM bootloader now and then) |
 
 ## 2. First power (no firmware)
 
-- [ ] Bench supply 12.0 V with a **50 mA** current limit, + to J1-1 and − to J1-2.
-- [ ] Current settles and the supply stays out of current limit. Record the current.
-- [ ] TP1 (VIN_RP) = supply minus about 0.0–0.1 V.
-- [ ] TP2 = 5.00 V ± 0.1 V.
-- [ ] TP3 = 3.30 V ± 0.05 V.
-- [ ] Nothing gets warm. Check by finger, or with a thermal camera if you have one.
+ST-LINK, J2 and all inputs disconnected.
+
+**C4 on the bench:** if the 330 µF 50 V part isn't fitted yet, steps 1–2 run fine without C4 at the 50 mA limit,
+or with a temporary **100 µF 25 V** (+ to the VIN_FILT pad, the L1 side; short leads). Keep the supply ≤ 16 V
+(every step here does) and note it in the board record. **Not on the bike:** D1 lets transients up to ~39 V
+through, so C4 must be ≥ 50 V, ideally the designed 330 µF, before the board goes on the bike.
+
+- [ ] Bench supply at 0 V with a **50 mA** current limit, + to J1-1 and − to J1-2.
+- [ ] Raise the voltage in steps (3, 6, 9, 12 V), watching the current. It may sit at the limit for a moment after
+  each step while C4 charges. If it **stays** at the limit, switch off and go back to step 1. 5 V and 3.3 V appear
+  once the buck starts, roughly 4–6 V in.
+- [ ] At 12.0 V the current settles out of current limit. Record it. Expect roughly **5–20 mA** (an estimate from
+  the parts: blank MCU, MCP2518FD oscillator, transceiver, D2). Near 50 mA is suspicious.
+- [ ] Measure with black on TP4:
+
+| Point | Expect |
+|---|---|
+| TP1 VIN_RP | Supply minus 0.0–0.1 V. ~0.5 V lower means the LM74700 isn't turning Q1 on (body diode only) |
+| TP2 +5V | 5.00 V ± 0.1 V |
+| TP3 +3V3 | 3.30 V ± 0.05 V |
+| TP8 PG_5V | High (~5 V, buck power-good) |
+| J1-12 SENS_5V | ~5.0 V |
+| J2-1 GAUGE_12V | Equal to the supply |
+| D2 power LED | On |
+
+- [ ] After about a minute nothing is warm: U1/Q1, U2, L2, U3, U4. Check by finger, or with a thermal camera if you
+  have one.
+- [ ] Sweep the supply 9 → 15 V: 5 V and 3.3 V stay steady and the current stays low.
 - [ ] Raise the current limit to 200 mA for the remaining steps.
+
+Don't test reverse polarity: D1 sits before the ideal diode, so reverse voltage just conducts through D1 until F1
+trips. It tells you nothing new and stresses D1. Don't put 12 V on any input before step 6.
 
 ## 3. SWD and the BLE stack (one time per board)
 
@@ -192,6 +331,7 @@ The brain is one terminated end of the bus, so the adapter (or the gauge) must p
 | Item | Board 1 | Board 2 |
 |---|---|---|
 | Date / serial | | |
+| C4 fitted (part; temporary?) | | |
 | Idle current at 12 V (no firmware) | | |
 | TP1 / TP2 / TP3 | | |
 | Report: all PASS? (list WARN/FAIL) | | |

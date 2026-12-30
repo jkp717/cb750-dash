@@ -206,6 +206,9 @@ The Docs design spec predates the finished hardware; where it disagrees, **this 
 5. Rev B: VBAT backup cell for the RTC?
 6. Update the BOM Sheets artifact (out of date: F3, J3, D3, immobilizer removal, TP6/TP7/C25/C26 deleted, supplier swaps).
 7. Order a TC2030-IDC cable + ST-LINK if not already owned.
+8. C4 (330 µF 50 V, 10 × 10 SMD) didn't fit on board 1 (2026-12-30). The PCB shows room around it, so find the cause
+   (part size, lead-to-pad mismatch, or a neighbouring part) and fix the footprint for Rev B if needed. Board 1 may
+   run on the bench with a temporary 100 µF 25 V; it needs a ≥ 50 V part before the bike (see the bring-up checklist).
 
 ## 12. Where things live
 
