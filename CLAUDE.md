@@ -56,8 +56,8 @@ also talks to an iPhone (ANCS notifications, CTS clock).
   2026-12-31: all nine automatic checks pass (CAN bus WARN, no bus partner yet); steps 5–11 still to do. Fixed on
   the way: U4 pad 39 (SPI_SCK) open, reflowed; ADC clock moved to synchronous PCLK/4; missing IPCC and RTC wake-up
   IRQ handlers. The application firmware (`Debug`) has not run on hardware yet.
-- Debug builds clean with the BLE glue and SMPS on (2026-12-07: 0 errors, 0 warnings; text 87432,
-  data 2409, bss 5043).
+- Debug builds clean with the BLE glue and SMPS on (2026-12-31, after the bring-up fixes: 0 errors, 0 warnings;
+  text 88812, data 2409, bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
 - `Debug_Bringup` configuration builds clean (2026-12-31: 0 errors, 0 warnings; text 81364, data 2409, bss 5811).
 - P2P Server demo service stays until the brain has its own GATT service (see `firmware/README.md`, "Not done
