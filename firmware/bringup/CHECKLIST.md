@@ -366,17 +366,19 @@ edges counted since reset. Every 5 s it also prints the CAN error counters (`CAN
 
 ## 6. Switch and lamp inputs
 
-| Do this | Expect |
-|---|---|
-| J1-5 (neutral) open | `N0` |
-| J1-5 to GND | `N1` |
-| J1-13 (oil pressure switch) open | `OIL0` |
-| J1-13 to GND | `OIL1` |
-| J1-6 (high beam) to +12 V | `HI1` (back to `HI0` when removed) |
-| J1-14 (turn L) to +12 V | `L1` |
-| J1-7 (turn R) to +12 V | `R1` |
-| J1-6 / 14 / 7 at 9 V and 15 V | Still reads 1 (the bike's voltage range) |
-| J1-14 and J1-7 switched at ~1.5 Hz | `L` / `R` follow the flashing |
+GND is J1-2 or J1-9 (net `GND`). +12 V is the bench supply's positive output.
+
+| Pin | Net | Do this | Expect |
+|---|---|---|---|
+| J1-5 | `NEUTRAL_IN` (neutral switch) | Open | `N0` |
+| J1-5 | `NEUTRAL_IN` | To GND | `N1` |
+| J1-13 | `OILP_IN` (oil pressure switch) | Open | `OIL0` |
+| J1-13 | `OILP_IN` | To GND | `OIL1` |
+| J1-6 | `HIBEAM_IN` (high beam) | To +12 V | `HI1` (back to `HI0` when removed) |
+| J1-14 | `TURNL_IN` (turn L) | To +12 V | `L1` |
+| J1-7 | `TURNR_IN` (turn R) | To +12 V | `R1` |
+| J1-6 / 14 / 7 | `HIBEAM_IN` / `TURNL_IN` / `TURNR_IN` | At 9 V and 15 V | Still reads 1 (the bike's voltage range) |
+| J1-14 and J1-7 | `TURNL_IN`, `TURNR_IN` | Switched at ~1.5 Hz | `L` / `R` follow the flashing |
 
 - [ ] All of the above, and **no other input changes** when one is switched (that would mean a short between
   adjacent pins).
