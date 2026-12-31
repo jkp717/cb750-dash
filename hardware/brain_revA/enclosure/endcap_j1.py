@@ -1,8 +1,9 @@
 """
 J1 end cap for the brain board in a Hammond 1455D801 tube (replaces Hammond's bezel + end plate).
 
-    python endcap_j1.py   -> endcap_j1_body.stl/.step, endcap_j1_top.stl/.step (print these)
-                             endcap_j1_assembly.step (both parts in place, for viewing)
+    python endcap_j1.py   -> endcap_j1_body.stl/.step, endcap_j1_top.stl/.step,
+                             endcap_j1_spacer.stl/.step (print these)
+                             endcap_j1_assembly.step (all three in place, for viewing)
 
 Needs CadQuery (pip install cadquery). All sizes in mm.
 
@@ -17,22 +18,24 @@ What it does:
   flange is too big for the space above the spacer, so the plate is thicker and the inner flange sits in
   a pocket inside it: outer web 1/16" thick with the 7/16" hole, the pocket, then an inner web with a hole
   the size of the grommet's bore. The screw holes are counterbored so the screws still reach as far.
-- Spacer that reaches into the tube and rests on the top of the PCB, spanning the full width between J1's
+- A separate spacer that sits inside the tube on the top of the PCB, against the cap's inner face, spanning the full width between J1's
   two cable-tie slots (its sides line up with the slots' inner edges), stopping short of the solder pads.
   Its top is a funnel: a half-pipe matching the grommet bore at the plate, opening out towards the pads,
-  with the trough bottom level with the bore bottom all the way. The wires lie in it; the cable tie goes
-  through the two slots and round the wires, the spacer and the board.
+  with the trough bottom level with the bore bottom all the way. The side walls have one flat top, as
+  high as the far end allows while leaving a rim. The wires lie in it; the cable tie goes
+  through the two slots and round the wires, the spacer and the board, which holds the spacer in place.
+  It is not joined to the cap, so the cap comes off without cutting the tie.
 - A lip on each side of the spacer, just past the far end of the tie slot, keeps the strap in place; the
   plate's inner face closes the near end, so each strap runs in a channel. The lips assume the board is
   pushed against the cap's inner face when it is tied.
-- Two parts, so the cap comes off the wires without de-pinning the plug: a C-shaped body (both tube
-  screws, the skirt, the spacer, the lower half of the grommet seat) and a removable top piece (the part
+- The cap is two parts, so it comes off the wires without de-pinning the plug: a C-shaped body (both tube
+  screws, the skirt, the lower half of the grommet seat) and a removable top piece (the part
   above the grommet's centre line, as wide as the grommet pocket). With the top piece out, the grommet
   lifts out of the body with the wires still in it; it does not need slitting. The top piece is a T:
   its crossbar along the top edge sits on shoulders of the body, and an M2.6 screw down through each end
-  of the crossbar threads straight into a pilot hole in the body (no inserts). A tongue on the top piece
-  runs all along the joint in a groove in the body, to help seal it and keep the faces flush.
-- "Inputs" engraved on the body's outer face, below the grommet.
+  of the crossbar threads straight into a pilot hole in the body (no inserts). The screw heads sit in
+  counterbores, below the top edge. A tongue on each vertical face of the top piece (the slot walls and
+  the crossbar ends) fits a groove in the body, to help seal the joint; the horizontal faces are plain.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
 local, see ../datasheets.md). Board sizes are from ../cb750_brain.kicad_pcb.
@@ -77,7 +80,7 @@ LIP_CLEAR = 0.2                               # strap channel: slot length + thi
 LIP_T = 0.9                                   # lip thickness along the tube
 LIP_OUT = 1.2                                 # lip sticks out this far from the spacer side (slot is 1.4 wide)
 FUNNEL_R_END = 8.0                            # trough radius at the spacer's far end (bore radius at the plate)
-FUNNEL_MIN_RIM = 0.9                          # the walls' top is lowered along the funnel to keep this rim
+FUNNEL_MIN_RIM = 0.9                          # rim left at the far end, where the funnel is widest
 
 # Grommet: common 5/16" ID x 5/8" OD for a 7/16" hole in 1/16" panel (e.g. Lawson 3430, Heyco and Essentra
 # equivalents). Measure yours, especially the flange thickness, and adjust.
@@ -87,29 +90,30 @@ GROMMET_PANEL_HOLE = 11.2                     # 7/16" (11.11) + print allowance
 GROMMET_PANEL_T = 1.6                         # 1/16"
 GROMMET_FLANGE_T = 3.2                        # each flange (assumed; overall height about 8 mm)
 GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: radial and axial
-INNER_WEB_T = 1.6                             # carries the spacer
+INNER_WEB_T = 2.6                             # thick enough that the plate takes the join screws' counterbores
 
 # Removable top piece (a T): everything above the grommet axis within the pocket's width (full depth,
 # top skirt included), plus a crossbar along the top edge that sits on shoulders of the body.
 TOP_HALF_W = None                             # set below: pocket radius, so the grommet lifts out
-BAR_HALF_W = 14.6                             # crossbar reaches this far either side of the grommet axis
+BAR_HALF_W = 16.0                             # crossbar reaches this far either side of the grommet axis
 BAR_Y0 = 7.0                                  # crossbar from here up to the top edge (5.55 tall)
 SPLIT_GAP = 0.1                               # clearance between top piece and body, each face
-# Tongue and groove all along the joint (slot walls, shoulders, crossbar ends), mid-plate: a tongue on the
-# top piece fits a groove in the body. All of it runs along Y or points down, so the top piece drops in.
+# Tongue and groove on the vertical faces only (slot walls, crossbar ends), mid-plate: a tongue on the top
+# piece fits a groove in the body. They all run along Y, so the top piece drops in.
 TONGUE_DEPTH = 1.0                            # from the top piece's face (0.9 into the body)
-TONGUE_Z = (2.55, 4.15)                       # 1.6 wide, centred on the plate thickness
-TONGUE_CLEAR = 0.15                           # groove clearance, each face
-# Join screws: M2.6 x 10 pan head (thread-forming, or a machine screw cutting its own thread), driven
-# down (-Y) from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness.
-# The heads sit on the top edge (about 2 mm proud); the plate is too thin to recess them.
+TONGUE_W = 1.6                                # centred on the plate thickness
+TONGUE_CLEAR = 0.25                           # groove clearance, each face (0.15 printed too tight)
+# Join screws: M2.6 x 10 round head Phillips (a machine screw cutting its own thread), driven down (-Y)
+# from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness. The heads
+# sit in counterbores in the crossbar, just below the top edge.
 JOIN_SCREW_X = [J1_CENTRE_X - 11.4, J1_CENTRE_X + 11.4]
+JOIN_SCREW_LEN = 10.0
 JOIN_CLEAR_D = 3.0                            # M2.6 clearance through the crossbar
 JOIN_PILOT_D = 2.2                            # M2.6 pilot in the body; about 1.9 for M2.3, 2.5 for M3
-JOIN_PILOT_BOTTOM_Y = 0.0                     # pilot depth: takes M2.6 x 10 (tip at Y 2.55) up to x 12
-
-LABEL = "Inputs"
-LABEL_POS = (J1_CENTRE_X, -10.0)              # body, below the grommet
+JOIN_HEAD_D, JOIN_HEAD_H = 5.0, 2.0           # round head (measure yours)
+JOIN_CBORE_D = JOIN_HEAD_D + 0.4
+JOIN_CBORE_DEPTH = JOIN_HEAD_H + 0.2          # head 0.2 below the top edge
+JOIN_PILOT_BOTTOM_Y = -2.0                    # takes M2.6 x 10 (tip at Y +0.35) or x 12
 
 # ---- Derived -------------------------------------------------------------------------------------
 SPACER_BOTTOM = PCB_TOP_Y + SPACER_SEAT_GAP
@@ -119,6 +123,9 @@ POCKET_D = GROMMET_OD + 2 * GROMMET_POCKET_CLEAR
 POCKET_T = GROMMET_FLANGE_T + GROMMET_POCKET_CLEAR
 PLATE_T = INNER_WEB_T + POCKET_T + GROMMET_PANEL_T
 TOP_HALF_W = POCKET_D / 2
+TONGUE_Z = (PLATE_T / 2 - TONGUE_W / 2, PLATE_T / 2 + TONGUE_W / 2)
+TOP_EDGE_Y = BEZEL_H / 2
+JOIN_SEAT_Y = TOP_EDGE_Y - JOIN_CBORE_DEPTH   # under the screw heads
 LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the cap's inner face
 
 # Board pushed against the cap's inner face (as tied): spacer ends 1.2 mm short of the pads, lips clear too.
@@ -130,7 +137,10 @@ for x in JOIN_SCREW_X:
     d = abs(x - J1_CENTRE_X)
     assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - SPLIT_GAP >= 1.5           # wall to the slot
     assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - TONGUE_DEPTH - TONGUE_CLEAR >= 0.8   # wall to the groove
-    assert BAR_HALF_W - d - JOIN_CLEAR_D / 2 >= 1.0                       # wall to the crossbar end
+    assert BAR_HALF_W - d - JOIN_CBORE_D / 2 >= 1.0                       # wall, counterbore to crossbar end
+    assert (PLATE_T - JOIN_CBORE_D) / 2 >= 1.0                            # walls, counterbore to the faces
+    assert JOIN_SEAT_Y - BAR_Y0 >= 2.0                                    # crossbar under the heads
+    assert JOIN_SEAT_Y - JOIN_SCREW_LEN - JOIN_PILOT_BOTTOM_Y >= 1.0      # pilot deeper than the screw
     # pilot clear of the tube screw's counterbore (centre at SCREW_X, SCREW_Y)
     assert abs(abs(x) - SCREW_X) > CSK_D / 2 + 0.2 + JOIN_PILOT_D / 2 + 1.0
 
@@ -155,15 +165,14 @@ def screw_holes():
 
 def funnel_spacer():
     """Spacer whose top is a funnel from the grommet bore (at Z = 0) out to the far end (Z = -SPACER_LEN).
-    Returns the solid and the wall-top height at the lips."""
+    Returns the solid and the wall-top height."""
     L, cx, r0 = SPACER_LEN, J1_CENTRE_X, GROMMET_ID / 2
     r_at = lambda z: r0 + (FUNNEL_R_END - r0) * (-z / L)       # trough radius, linear along the spacer
     half_w = SPACER_W / 2 - FUNNEL_MIN_RIM
 
-    def wall_top(z):                                            # highest wall that still leaves the rim
-        r = r_at(z)
-        h = r if r <= half_w else r - (r * r - half_w * half_w) ** 0.5
-        return min(TROUGH_Y + h, GROMMET_Y - SPLIT_GAP - 0.1)   # stay below the top piece
+    r = FUNNEL_R_END                                            # flat wall top: the highest the far end
+    flat_top = TROUGH_Y + (r if r <= half_w else r - (r * r - half_w * half_w) ** 0.5)   # allows with the rim
+    wall_top = lambda z: flat_top
 
     def rect_wire(z):
         top = wall_top(z)
@@ -189,7 +198,7 @@ def funnel_spacer():
 
 
 def build_whole():
-    """The cap in one piece, before splitting."""
+    """The cap (without the spacer) in one piece, before splitting."""
     # Plate (Z 0 .. PLATE_T) and skirt (Z -SKIRT_DEPTH .. 0), one outline.
     body = (
         cq.Workplane("XY")
@@ -205,9 +214,20 @@ def build_whole():
     )
     body = body.cut(skirt_pocket).cut(screw_holes())
 
-    # Spacer: from the tube end face (Z = 0) into the tube (towards -Z), resting on the board.
-    spacer, lip_top = funnel_spacer()
-    body = body.union(spacer)
+    # Grommet: bore in the inner web, pocket for the inner flange, panel hole in the outer web.
+    wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
+    bore = wp.workplane(offset=-0.01).circle(GROMMET_ID / 2).extrude(INNER_WEB_T + 0.02)
+    pocket = wp.workplane(offset=INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)
+    panel = wp.workplane(offset=INNER_WEB_T + POCKET_T - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
+    body = body.cut(bore).cut(pocket).cut(panel)
+    return body.faces(">Z").edges(cq.selectors.BoxSelector(
+        (J1_CENTRE_X - 6, GROMMET_Y - 6, PLATE_T - 0.1),
+        (J1_CENTRE_X + 6, GROMMET_Y + 6, PLATE_T + 0.1))).chamfer(0.3)
+
+
+def build_spacer():
+    """Spacer from the cap's inner face (Z = 0) into the tube (towards -Z), resting on the board."""
+    body, lip_top = funnel_spacer()
     for side in (-1, 1):
         lip = (
             cq.Workplane("XY")
@@ -218,63 +238,55 @@ def build_whole():
             .edges("|Z").fillet(0.3)
         )
         body = body.union(lip)
-
-    # Grommet: bore in the inner web, pocket for the inner flange, panel hole in the outer web.
-    wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
-    bore = wp.workplane(offset=-0.01).circle(GROMMET_ID / 2).extrude(INNER_WEB_T + 0.02)
-    pocket = wp.workplane(offset=INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)
-    panel = wp.workplane(offset=INNER_WEB_T + POCKET_T - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
-    body = body.cut(bore).cut(pocket).cut(panel)
-    body = body.faces(">Z").edges(cq.selectors.BoxSelector(
-        (J1_CENTRE_X - 6, GROMMET_Y - 6, PLATE_T - 0.1),
-        (J1_CENTRE_X + 6, GROMMET_Y + 6, PLATE_T + 0.1))).chamfer(0.3)
-
-    label = cq.Workplane("XY").workplane(offset=PLATE_T).center(*LABEL_POS).text(LABEL, 3.5, -0.4, kind="bold")
-    return body.cut(label)
+    return body
 
 
 def box(x0, x1, y0, y1, z0, z1):
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
 
 
-def top_region(g=0.0):
-    """Space taken by the top piece; g grows it (for the body's clearance cut)."""
-    cx, w = J1_CENTRE_X, TOP_HALF_W + g
-    slot = box(cx - w, cx + w, GROMMET_Y - g, 60, -60, 60)
-    bar = box(cx - BAR_HALF_W - g, cx + BAR_HALF_W + g, BAR_Y0 - g, 60, -60, 60)
+def top_region(gx=0.0, gy=None):
+    """Space taken by the top piece; gx grows it sideways and gy downwards (gy defaults to gx)."""
+    gy = gx if gy is None else gy
+    cx, w = J1_CENTRE_X, TOP_HALF_W + gx
+    slot = box(cx - w, cx + w, GROMMET_Y - gy, 60, -60, 60)
+    bar = box(cx - BAR_HALF_W - gx, cx + BAR_HALF_W + gx, BAR_Y0 - gy, 60, -60, 60)
     return slot.union(bar)
 
 
 def build():
-    """Returns (body, top), in place."""
+    """Returns (body, top, spacer), in place."""
     whole = build_whole()
     z0, z1, c = TONGUE_Z[0], TONGUE_Z[1], TONGUE_CLEAR
     band = box(-60, 60, -60, 60, z0, z1)
     groove_band = box(-60, 60, -60, 60, z0 - c, z1 + c)
-    tongue = whole.intersect(top_region(TONGUE_DEPTH).cut(top_region()).intersect(band))
-    groove = top_region(TONGUE_DEPTH + c).intersect(groove_band)
+    # Sideways growth only: tongues on the vertical faces, none on the shoulders.
+    tongue = whole.intersect(top_region(TONGUE_DEPTH, 0).cut(top_region()).intersect(band))
+    groove = top_region(TONGUE_DEPTH + c, SPLIT_GAP).intersect(groove_band)
     top = whole.intersect(top_region()).union(tongue)
     body = whole.cut(top_region(SPLIT_GAP)).cut(groove)
     z = PLATE_T / 2
     for x in JOIN_SCREW_X:
         clear = cq.Solid.makeCylinder(JOIN_CLEAR_D / 2, 20, cq.Vector(x, BAR_Y0 - 0.01, z), cq.Vector(0, 1, 0))
+        cbore = cq.Solid.makeCylinder(JOIN_CBORE_D / 2, 20, cq.Vector(x, JOIN_SEAT_Y, z), cq.Vector(0, 1, 0))
+        top = top.cut(cq.Workplane().add(cbore))
         pilot = cq.Solid.makeCylinder(JOIN_PILOT_D / 2, BAR_Y0 - JOIN_PILOT_BOTTOM_Y,
                                       cq.Vector(x, JOIN_PILOT_BOTTOM_Y, z), cq.Vector(0, 1, 0))
         top = top.cut(cq.Workplane().add(clear))
         body = body.cut(cq.Workplane().add(pilot))
-    return body, top
+    return body, top, build_spacer()
 
 
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
-    body, top = build()
-    for name, part in (("endcap_j1_body", body), ("endcap_j1_top", top)):
+    body, top, spacer = build()
+    for name, part in (("endcap_j1_body", body), ("endcap_j1_top", top), ("endcap_j1_spacer", spacer)):
         cq.exporters.export(part, str(here / f"{name}.step"))
         cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = part.val().BoundingBox()
         print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {part.val().Volume():.0f} mm^3, "
               f"solids {len(part.solids().vals())}")
-    cq.exporters.export(cq.Workplane().add(cq.Compound.makeCompound([body.val(), top.val()])),
+    cq.exporters.export(cq.Workplane().add(cq.Compound.makeCompound([body.val(), top.val(), spacer.val()])),
                         str(here / "endcap_j1_assembly.step"))
     print(f"funnel: bore radius {GROMMET_ID / 2:.2f} at the plate -> {FUNNEL_R_END} at the far end, rim at least {FUNNEL_MIN_RIM} mm")
     print(f"lips: strap channel {LIP_Z0:.1f} mm from the cap's inner face, {LIP_T} thick, stick out {LIP_OUT}")
