@@ -89,6 +89,12 @@ GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: ra
 INNER_WEB_T = 1.6                             # carries the spacer
 LABEL = "Inputs"
 
+# Grommet variant: the spacer top is a funnel. At the plate it is a half-pipe matching the grommet bore
+# (same radius and axis); towards the pads it opens out to nearly the spacer width with a flatter curve.
+# The trough bottom stays level with the bore bottom all the way, so the wires are supported throughout.
+FUNNEL_R_END = 8.0                            # trough radius at the spacer's far end
+FUNNEL_MIN_RIM = 0.9                          # the walls' top is lowered along the funnel to keep this rim
+
 # Board pushed against the cap's inner face (as tied): spacer ends 1.2 mm short of the pads, lips clear too.
 LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the cap's inner face
 assert PAD_EDGE_FROM_BOARD_END - SPACER_LEN >= 1.0
@@ -112,6 +118,39 @@ def screw_holes(plate_t):
                         .circle(CSK_D / 2 + 0.2).extrude(plate_t - PLATE_T + 0.01))
         cut = c if cut is None else cut.union(c)
     return cut
+
+
+def funnel_spacer(bottom, trough_y, axis_y):
+    """Spacer whose top is a funnel from the grommet bore (at Z = 0) out to the far end (Z = -SPACER_LEN).
+    Returns the solid and the wall-top height at the lips."""
+    L, cx, r0 = SPACER_LEN, J1_CENTRE_X, GROMMET_ID / 2
+    r_at = lambda z: r0 + (FUNNEL_R_END - r0) * (-z / L)       # trough radius, linear along the spacer
+    half_w = SPACER_W / 2 - FUNNEL_MIN_RIM
+
+    def wall_top(z):                                            # highest wall that still leaves the rim
+        r = r_at(z)
+        return trough_y + (r if r <= half_w else r - (r * r - half_w * half_w) ** 0.5)
+
+    def rect_wire(z):
+        top = wall_top(z)
+        return cq.Wire.makePolygon([cq.Vector(cx - SPACER_W / 2, bottom, z), cq.Vector(cx + SPACER_W / 2, bottom, z),
+                                    cq.Vector(cx + SPACER_W / 2, top, z), cq.Vector(cx - SPACER_W / 2, top, z)], close=True)
+    zs = [-L * i / 12 for i in range(13)]
+    outer = cq.Solid.makeLoft([rect_wire(z) for z in zs], True)
+    # Trough: loft between the bore circle and the wider end circle, bottoms on one level.
+    e = 0.3                                                     # run past both ends; keep the taper exact
+    circ = lambda z: cq.Wire.makeCircle(r_at(z), cq.Vector(cx, trough_y + r_at(z), z), cq.Vector(0, 0, 1))
+    trough = cq.Solid.makeLoft([circ(e), circ(-L - e)], True)
+    sp = cq.Workplane().add(outer).cut(cq.Workplane().add(trough))
+    # Round over the far end where the wires bend down to the pads: remove what lies outside a cylinder
+    # (axis across the tube) tangent to the trough bottom and the end face.
+    R = SPACER_EDGE_R
+    box = cq.Workplane("XY").box(SPACER_W + 1, axis_y - trough_y + R + 1, R + 0.1, centered=(True, False, False)) \
+        .translate((cx, trough_y - R, -L - 0.1))
+    cyl = cq.Workplane("YZ").workplane(offset=cx - SPACER_W / 2 - 1).center(trough_y - R, -L + R) \
+        .circle(R).extrude(SPACER_W + 2)
+    sp = sp.cut(box.cut(cyl))
+    return sp, wall_top(-(LIP_Z0 + LIP_T))
 
 
 def build(variant="slot"):
@@ -141,21 +180,25 @@ def build(variant="slot"):
     body = body.cut(skirt_pocket).cut(screw_holes(plate_t))
 
     # Spacer: from the tube end face (Z = 0) into the tube (towards -Z), resting on the board.
-    spacer = (
+    if variant == "grommet":
+        spacer, lip_top = funnel_spacer(spacer_bottom, spacer_top, grommet_y)
+    else:
+        lip_top = spacer_top
+        spacer = (
         cq.Workplane("XY")
         .center(J1_CENTRE_X, spacer_bottom + SPACER_H / 2)
         .rect(SPACER_W, SPACER_H)
         .extrude(-SPACER_LEN)
         .edges("<Z and >Y").fillet(SPACER_EDGE_R)
         .edges("|Z and >Y").fillet(0.5)
-    )
+        )
     body = body.union(spacer)
     for side in (-1, 1):
         lip = (
             cq.Workplane("XY")
             .workplane(offset=-LIP_Z0)
-            .center(J1_CENTRE_X + side * (SPACER_W / 2 + LIP_OUT / 2 - 0.25), spacer_bottom + SPACER_H / 2)
-            .rect(LIP_OUT + 0.5, SPACER_H)                       # 0.5 overlap into the spacer
+            .center(J1_CENTRE_X + side * (SPACER_W / 2 + LIP_OUT / 2 - 0.25), (spacer_bottom + lip_top) / 2)
+            .rect(LIP_OUT + 0.5, lip_top - spacer_bottom)        # 0.5 overlap into the spacer
             .extrude(-LIP_T)
             .edges("|Z").fillet(0.3)
         )
@@ -199,5 +242,6 @@ if __name__ == "__main__":
         cq.exporters.export(cap, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = cap.val().BoundingBox()
         print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {cap.val().Volume():.0f} mm^3")
+    print(f"funnel: bore radius {GROMMET_ID / 2:.2f} at the plate -> {FUNNEL_R_END} at the far end, rim at least {FUNNEL_MIN_RIM} mm")
     print(f"lips: strap channel {LIP_Z0:.1f} mm from the cap's inner face, {LIP_T} thick, stick out {LIP_OUT}")
     print(f"spacer {SPACER_W:.1f} wide x {SPACER_H:.1f} high x {SPACER_LEN:.1f} long, centre X {J1_CENTRE_X:+.2f}")

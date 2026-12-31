@@ -20,6 +20,11 @@ The J2-end (antenna) cap is not designed yet.
   - **Grommet:** standard rubber grommet, 5/16" ID × 5/8" OD, for a 7/16" hole in a 1/16" panel (e.g. Lawson 3430). The bore's bottom edge is level with the spacer top.
     - The grommet's inner flange won't fit above the spacer, so it sits in a pocket inside a thicker plate (6.5 mm). The plate has an outer web 1/16" thick with the 7/16" hole, the pocket, then a 1.6 mm inner web that carries the spacer.
     - The screw holes are counterbored, so the screws reach into the tube as far as in the slot variant.
+    - The spacer's top is a funnel that guides the wires into the grommet while supporting them.
+      - At the plate it is a half-pipe with the grommet bore's radius and axis.
+      - Towards the pads it opens out to a shallow trough nearly as wide as the spacer (radius 8 mm).
+      - The trough bottom stays level with the bore bottom all the way, and the far end is rounded where the wires bend down to the pads.
+      - The walls drop along the funnel to keep a rim of at least 0.9 mm. The lips rise to match the walls.
     - Fit the grommet before assembly: push the inner flange through the 7/16" hole from outside until it pops into the pocket.
     - The flange thickness (3.2 mm) is assumed. Measure your grommet and set `GROMMET_FLANGE_T` and the other `GROMMET_*` values.
     - 14 × 22 AWG make a bundle of about 5.5–7 mm, loose in the 7.9 mm bore. A grommet on loose wires keeps out splash and dirt, but water can wick between the wires. For a better seal, put a sleeve of heat shrink over the bundle where it passes through, to bring it up to about 8 mm.
