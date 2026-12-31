@@ -34,8 +34,9 @@ What it does:
   lifts out of the body with the wires still in it; it does not need slitting. The top piece is a T:
   its crossbar along the top edge sits on shoulders of the body, and an M2.6 screw down through each end
   of the crossbar threads straight into a pilot hole in the body (no inserts). The screw heads sit in
-  counterbores, below the top edge. A tongue on each vertical face of the top piece (the slot walls and
-  the crossbar ends) fits a groove in the body, to help seal the joint; the horizontal faces are plain.
+  counterbores, below the top edge. The vertical faces (the slot walls and the crossbar ends) are lap
+  joints: the outer half of the top piece reaches 1 mm further sideways and lies over a ledge on the
+  inner half of the body, so the joint line steps halfway through. The horizontal faces are plain.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
 local, see ../datasheets.md). Board sizes are from ../cb750_brain.kicad_pcb.
@@ -73,7 +74,7 @@ CSK_D = 5.9                                   # countersink (head 5.45)
 
 SPACER_W = TIE_SLOT_PITCH - TIE_SLOT_W         # 10.6: sides flush with the tie slots' inner edges
 SPACER_LEN = 6.0                              # from the tube end face into the tube
-SPACER_H = 3.0                                # trough bottom height above the board
+SPACER_H = 3.5                                # trough bottom height above the board (sets the grommet height)
 SPACER_SEAT_GAP = 0.05                        # spacer bottom just above the board top
 SPACER_EDGE_R = 1.2                           # round-over at the far end where the wires bend down to the pads
 LIP_CLEAR = 0.2                               # strap channel: slot length + this at the far end
@@ -98,11 +99,10 @@ TOP_HALF_W = None                             # set below: pocket radius, so the
 BAR_HALF_W = 16.0                             # crossbar reaches this far either side of the grommet axis
 BAR_Y0 = 7.0                                  # crossbar from here up to the top edge (5.55 tall)
 SPLIT_GAP = 0.1                               # clearance between top piece and body, each face
-# Tongue and groove on the vertical faces only (slot walls, crossbar ends), mid-plate: a tongue on the top
-# piece fits a groove in the body. They all run along Y, so the top piece drops in.
-TONGUE_DEPTH = 1.0                            # from the top piece's face (0.9 into the body)
-TONGUE_W = 1.6                                # centred on the plate thickness
-TONGUE_CLEAR = 0.25                           # groove clearance, each face (0.15 printed too tight)
+# Lap joint on the vertical faces only (slot walls, crossbar ends): the top piece's outer half (outside
+# mid-plate) reaches LAP_W further sideways over a ledge on the body's inner half. All the faces run
+# along Y, so the top piece still drops in. SPLIT_GAP clearance on every face of the lap.
+LAP_W = 1.0
 # Join screws: M2.6 x 10 round head Phillips (a machine screw cutting its own thread), driven down (-Y)
 # from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness. The heads
 # sit in counterbores in the crossbar, just below the top edge.
@@ -117,13 +117,13 @@ JOIN_PILOT_BOTTOM_Y = -2.0                    # takes M2.6 x 10 (tip at Y +0.35)
 
 # ---- Derived -------------------------------------------------------------------------------------
 SPACER_BOTTOM = PCB_TOP_Y + SPACER_SEAT_GAP
-TROUGH_Y = SPACER_BOTTOM + SPACER_H           # -3.32
+TROUGH_Y = SPACER_BOTTOM + SPACER_H           # -2.82
 GROMMET_Y = TROUGH_Y + GROMMET_ID / 2         # bore bottom level with the trough bottom
 POCKET_D = GROMMET_OD + 2 * GROMMET_POCKET_CLEAR
 POCKET_T = GROMMET_FLANGE_T + GROMMET_POCKET_CLEAR
 PLATE_T = INNER_WEB_T + POCKET_T + GROMMET_PANEL_T
 TOP_HALF_W = POCKET_D / 2
-TONGUE_Z = (PLATE_T / 2 - TONGUE_W / 2, PLATE_T / 2 + TONGUE_W / 2)
+LAP_Z = PLATE_T / 2                           # the lap's face
 TOP_EDGE_Y = BEZEL_H / 2
 JOIN_SEAT_Y = TOP_EDGE_Y - JOIN_CBORE_DEPTH   # under the screw heads
 LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the cap's inner face
@@ -136,7 +136,7 @@ assert J1_CENTRE_X + POCKET_D / 2 < SCREW_X - CSK_D / 2 - 1.0
 for x in JOIN_SCREW_X:
     d = abs(x - J1_CENTRE_X)
     assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - SPLIT_GAP >= 1.5           # wall to the slot
-    assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - TONGUE_DEPTH - TONGUE_CLEAR >= 0.8   # wall to the groove
+    assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - LAP_W - SPLIT_GAP >= 0.8   # wall to the lap
     assert BAR_HALF_W - d - JOIN_CBORE_D / 2 >= 1.0                       # wall, counterbore to crossbar end
     assert (PLATE_T - JOIN_CBORE_D) / 2 >= 1.0                            # walls, counterbore to the faces
     assert JOIN_SEAT_Y - BAR_Y0 >= 2.0                                    # crossbar under the heads
@@ -257,14 +257,12 @@ def top_region(gx=0.0, gy=None):
 def build():
     """Returns (body, top, spacer), in place."""
     whole = build_whole()
-    z0, z1, c = TONGUE_Z[0], TONGUE_Z[1], TONGUE_CLEAR
-    band = box(-60, 60, -60, 60, z0, z1)
-    groove_band = box(-60, 60, -60, 60, z0 - c, z1 + c)
-    # Sideways growth only: tongues on the vertical faces, none on the shoulders.
-    tongue = whole.intersect(top_region(TONGUE_DEPTH, 0).cut(top_region()).intersect(band))
-    groove = top_region(TONGUE_DEPTH + c, SPLIT_GAP).intersect(groove_band)
-    top = whole.intersect(top_region()).union(tongue)
-    body = whole.cut(top_region(SPLIT_GAP)).cut(groove)
+    g = SPLIT_GAP
+    # Sideways growth only: laps on the vertical faces, none on the shoulders.
+    flap = whole.intersect(top_region(LAP_W, 0).cut(top_region()).intersect(box(-60, 60, -60, 60, LAP_Z, 60)))
+    ledge_cut = top_region(LAP_W + g, g).intersect(box(-60, 60, -60, 60, LAP_Z - g, 60))
+    top = whole.intersect(top_region()).union(flap)
+    body = whole.cut(top_region(g)).cut(ledge_cut)
     z = PLATE_T / 2
     for x in JOIN_SCREW_X:
         clear = cq.Solid.makeCylinder(JOIN_CLEAR_D / 2, 20, cq.Vector(x, BAR_Y0 - 0.01, z), cq.Vector(0, 1, 0))

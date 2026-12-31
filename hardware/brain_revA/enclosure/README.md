@@ -21,7 +21,7 @@ The J2-end (antenna) cap is not designed yet.
   - The screw holes are counterbored, so the tube screws still reach as far into the tube.
 
 **Spacer** (a separate part, not joined to the cap):
-- 10.6 × 3 × 6 mm. It sits on the top of the board inside the tube, against the cap's inner face, and the cable tie holds it to the board. Because it isn't part of the cap, the cap comes off without cutting the tie.
+- 10.6 × 3.5 × 6 mm (trough bottom 3.5 mm above the board). It sits on the top of the board inside the tube, against the cap's inner face, and the cable tie holds it to the board. Because it isn't part of the cap, the cap comes off without cutting the tie.
   - It spans the full width between J1's two cable-tie slots, with its sides flush with the slots' inner edges, so each strap rises straight up against it.
   - It stops 1.2 mm short of the pads.
 - **Funnel:** the spacer's top guides the wires into the grommet while supporting them.
@@ -38,10 +38,10 @@ The J2-end (antenna) cap is not designed yet.
   - The pilot holes run down the middle of the plate's thickness and take screws up to 12 mm long.
   - The heads sit in 5.4 mm counterbores, 2.2 mm deep, so they end up about 0.2 mm below the top edge. This assumes a 5.0 mm × 2.0 mm head: measure yours and set `JOIN_HEAD_D` and `JOIN_HEAD_H`. The inner web was thickened by 1 mm to leave 1.15 mm walls either side of the counterbores.
   - For M2.3 or M3 screws, change `JOIN_PILOT_D` (about 1.9 mm for M2.3, 2.5 mm for M3) and `JOIN_CLEAR_D`.
-- **Tongue and groove:** only on the vertical faces, up both slot walls and up both ends of the crossbar. Each tongue on the top piece fits a groove in the body. The shoulders and the slot bottom are plain.
-  - They help seal the joint and keep the faces flush.
-  - The tongue is 1.6 mm wide, centred in the plate's thickness, and sticks out 1.0 mm. The groove has 0.25 mm clearance on each face. 0.15 mm printed too tight; adjust `TONGUE_CLEAR` for your printer.
-  - The tongues all run up and down, so the top piece drops straight in and lifts straight out.
+- **Lap joint:** only on the vertical faces, up both slot walls and up both ends of the crossbar. The outer half of the top piece reaches 1 mm further sideways and lies over a ledge on the inner half of the body, so the joint line steps halfway through the plate. The shoulders and the slot bottom are plain.
+  - It helps seal the joint: there is no straight path through.
+  - All the lap faces run up and down, so the top piece drops straight in and lifts straight out.
+  - From outside, the joint line on the face is 1 mm further out than the edge of the slot behind it.
 - 0.1 mm clearance to the body on every face.
 
 **Taking the cap off without de-pinning the plug:**
@@ -65,7 +65,7 @@ Things to check:
 
 **Printing.** ASA, PC or nylon. No supports are needed, but turn on bridging in the slicer:
 - Print the body and top piece with the outer face down. The inner web bridges over the grommet pocket.
-- The tongue and groove, and the top piece's screw counterbores, print as short sideways overhangs.
+- The top piece's screw counterbores print as short sideways overhangs.
 - Print the spacer with the board side down.
 
 **Checked against** Hammond's 1455D801 STEP and the KiCad board (`../cb750_brain.kicad_pcb`), with the board in the lowest slot and pushed against the cap:
