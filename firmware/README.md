@@ -40,8 +40,10 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 ## Not done yet
 
 - Firmware-update frames (0x140–0x142): detailed design.
-- First run on a board of `port_stm32.c`, `app_main.c`, `bringup_hw_stm32.c` and `ble_glue.c`. First iPhone test:
-  pairs with a plain Pair prompt, ANCS alerts reach the gauge, the clock is set, a forgotten pairing can pair again.
+- First iPhone test, rest of it. Done 2026-12-31 on the first board: the app runs, the iPhone pairs, ANCS and CTS
+  are found, and a call is forwarded as a phone alert. Still to check: the clock is actually set from CTS, alerts
+  reach the gauge over CAN, a forgotten pairing can pair again. (Texting yourself is no test: iOS raises no
+  notification for it. Call the phone from another one, with it locked.)
 - Per-board BLE root keys (IR/ER): generate from the RNG at first boot, keep in FRAM, pass to the stack at init.
   The CubeMX defaults are public and the same on every board. Low risk meanwhile: privacy is off and LE Secure
   Connections doesn't derive the link key from ER.
