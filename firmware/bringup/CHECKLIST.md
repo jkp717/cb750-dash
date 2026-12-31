@@ -185,16 +185,124 @@ trips. It tells you nothing new and stresses D1. Don't put 12 V on any input bef
 
 ## 3. SWD and the BLE stack (one time per board)
 
-- [ ] Connect the ST-LINK to J3. In STM32CubeProgrammer, connect under reset. The target should read about 3.3 V
-  and the device should be detected as STM32WB1x.
-- [ ] Install FUS (if old) and `stm32wb1x_BLE_Stack_full_fw.bin` at **0x08022800** on CPU2 (`../docs/cubemx_checklist.md`,
-  "CPU2 wireless stack"). Then read the option bytes: **SFSA = 0x45**. Check 9 (BLE) fails without it.
+CPU2 (the radio core) needs ST's BLE stack before any firmware can use BLE. It goes in once per board, over SWD, with
+STM32CubeProgrammer. Background: `../docs/cubemx_checklist.md`, "CPU2 wireless stack".
+
+**Before you start:**
+- **STM32CubeProgrammer 2.20.0 or newer** (Help → About). Older versions may fail to upgrade FUS or install the
+  V1.25.0 stack, or show STACK Version as `------`.
+- The binaries come with the CubeWB **V1.25.0** package that CubeMX/CubeIDE downloads:
+  `%USERPROFILE%\STM32Cube\Repository\STM32Cube_FW_WB_V1.25.0\Projects\STM32WB_Copro_Wireless_Binaries\STM32WB1x\`.
+  Don't use an older package (the V1.16.0 one has no FUS file and a stack at a different address). The addresses
+  below come from that folder's `Release_Notes.html`, column "stm32wb1x(320K)".
+
+**Connect:**
+- [ ] ST-LINK on J3. In STM32CubeProgrammer pick **ST-LINK**, Port **SWD**, Mode **Under reset**, Reset mode
+  **Hardware reset** (try Core reset if it won't connect). Click **Connect**. The target reads about 3.3 V and the
+  device shows as STM32WB1x.
+
+**FUS (the installer on CPU2):**
+- [ ] Open **Firmware Upgrade Services** (left toolbar). Click **Start FUS**, then **Read FUS infos**.
+- [ ] If FUS Version is **v1.x**: File path `stm32wb1x_FUS_fw.bin`, Start address **0x08040000**. Tick
+  **Verify download**, leave **First install** unticked. Click **Firmware Upgrade** and wait (the connection may
+  drop). Reconnect under reset, **Start FUS**, **Read FUS infos**: it must now read **v2.2.0**. The full stack only
+  installs on FUS v2.
+- [ ] FUS Version: ________ (after any upgrade)
+
+The default address the tool fills in (0x080D0000) is for the 1 MB STM32WB55; it doesn't exist on this 320 KB
+part. Always type the address from the release notes. "FUS Operator" is the programmer's own version, not the
+chip's.
+
+**BLE stack:**
+- [ ] If **Read FUS infos** shows a STACK Version already installed, click **Delete Firmware** first.
+  0x08022800 assumes a fresh part (SFSA = 0x8C); for any other case see the address rule in `Release_Notes.html`.
+- [ ] File path `stm32wb1x_BLE_Stack_full_fw.bin` (**full**, not `full_extended` or `light`: the light stack has
+  no GATT client, so no ANCS/CTS). Start address **0x08022800**. Tick **Verify download** and **Start stack after
+  upgrade**. Leave **First install** and **Anti-Rollback** unticked. Click **Firmware Upgrade** and wait for
+  success.
+
+**Option bytes** (read only; change nothing except the boot bits below if needed):
+- [ ] Open **Option Bytes** (left toolbar), click **Read**.
+- [ ] **SFSA = 0x45** (0x08000000 + 0x45 × 2 KB = 0x08022800). FUS sets this when it accepts the stack, so it's the
+  proof the install worked. If STACK Version still reads `------`, that's the programmer's display, not the chip.
+  If SFSA isn't 0x45, change `FLASH LENGTH` in `../cb750_brain/STM32WB1MMCHX_FLASH.ld` to SFSA × 2 KB. You can't
+  write SFSA yourself; only CPU2 can.
+- [ ] **RDP = 0xAA** (level 0, no read protection).
+- [ ] Boot: **nSWBOOT0 ticked** (the BOOT0 pin decides; R10 holds it low, so the chip boots from flash). If
+  nSWBOOT0 is unticked, **nBOOT0 must be ticked**, or the board boots into the ROM bootloader and the firmware never
+  runs. Either fix it by ticking nSWBOOT0 (factory setting) and clicking **Apply**.
+- [ ] SFSA: ________ nSWBOOT0 / nBOOT0: ____ / ____
+
+Don't change RDP or the security option bytes: some settings on this part can't be undone.
+
+Check 9 (BLE) in step 4 is the real test that the stack runs. **Disconnect** STM32CubeProgrammer before step 4,
+because only one program can use the ST-LINK at a time.
 
 ## 4. Flash the bring-up firmware and read the report
 
-- [ ] Wire the USB-serial adapter: its RX to **TP5** and its GND to TP4. Terminal at **115200 8N1**.
-- [ ] Build the `Debug_Bringup` configuration (see `README.md` in this folder) and flash it over SWD.
-- [ ] Reset. Checks 1-8 print at once; check 9 (BLE) and the RESULT line follow within a few seconds, then the live monitor starts.
+The bring-up firmware is the normal `cb750_brain` project built with the preprocessor symbol **`BRINGUP`**. The
+symbol swaps the application for the checks in `bringup.c` (details in `README.md` in this folder). The project
+already has a build configuration, **`Debug_Bringup`**, with the symbol set.
+
+**Get the latest code:**
+- [ ] In a terminal: `cd C:\dev\cb750-dash`, `git pull`. `git status` should say "up to date with 'origin/main'"
+  and show no changes under `firmware/`.
+- [ ] In CubeIDE, right-click **cb750_brain → Properties → Resource**: Location must be
+  `C:\dev\cb750-dash\firmware\cb750_brain` (not another copy). Close, then right-click the project → **Refresh**
+  (F5).
+
+**Check the BRINGUP symbol:**
+- [ ] Right-click **cb750_brain → Properties → C/C++ Build → Settings**. Set **Configuration** (top of the
+  dialog) to **Debug_Bringup**.
+- [ ] **Tool Settings → MCU/MPU GCC Compiler → Preprocessor → Define symbols (-D)** lists `BRINGUP` along with
+  `DEBUG`, `USE_HAL_DRIVER` and `STM32WB1Mxx`. Click **Apply and Close**.
+- [ ] Switch the Configuration drop-down to **Debug** and check that `BRINGUP` is **not** listed there. The
+  normal firmware must never have it.
+
+If `Debug_Bringup` is missing (for example the project was re-imported without its `.cproject`), recreate it:
+**Project → Build Configurations → Manage → New**, name it **Debug_Bringup**, "Copy settings from: Existing
+configuration: Debug", then add `BRINGUP` with the **+** icon in Define symbols as above. Don't name it
+`BRINGUP`: Eclipse refuses because the output folder would clash with the `bringup` source folder.
+
+**Build:**
+- [ ] Click the arrow next to the hammer and choose **Debug_Bringup** (this also makes it the active
+  configuration).
+- [ ] **Project → Clean** (this project only), then build. The Console ends with **0 errors** and a size line
+  (`text data bss`), and the file `Debug_Bringup/cb750_brain.elf` exists. `text` + `data` must stay under 138 KB
+  (141,312 bytes; the CPU2 stack starts above that).
+- [ ] Size line: text ________ data ________ bss ________
+
+**Flash** (either way works; don't use full chip erase in either, it's not needed):
+
+*From CubeIDE (also lets you debug):*
+- [ ] **Run → Debug Configurations**. Select (or create, with right-click on **STM32 C/C++ Application → New**) a
+  configuration for cb750_brain:
+  - **Main** tab: C/C++ Application `Debug_Bringup/cb750_brain.elf`, Build configuration **Debug_Bringup**.
+  - **Debugger** tab: Debug probe **ST-LINK (ST-LINK GDB server)**, Interface **SWD**, Reset behaviour
+    **Connect under reset**.
+  - Name it `cb750_brain Debug_Bringup` so it's not confused with the normal one.
+- [ ] Click **Debug**. CubeIDE programs the board and stops at `main()`. Press **Resume** (F8) to run. To leave the
+  firmware running without the debugger, click **Terminate** and power cycle the board, or use **Run** instead of
+  **Debug** in the same dialog.
+
+*From STM32CubeProgrammer:*
+- [ ] Connect (as in step 3), open **Erasing & Programming** (left toolbar). File path:
+  `C:\dev\cb750-dash\firmware\cb750_brain\Debug_Bringup\cb750_brain.elf` (an .elf carries its own address, so
+  leave Start address as it is). Tick **Verify programming** and **Run after programming**. Click **Start
+  Programming**, then **Disconnect**.
+
+Programming only erases the CPU1 sectors it writes. The BLE stack above 0x08022800 is protected by SFSA and stays
+installed.
+
+**Run:**
+- [ ] Wire the USB-serial adapter: its RX to **TP5** and its GND to TP4. Open a terminal (PuTTY, Tera Term, or the
+  CubeIDE terminal) on the adapter's COM port at **115200 8N1**.
+- [ ] Reset (power cycle or the ST-LINK reset). Checks 1-8 print at once; check 9 (BLE) and the RESULT line follow
+  within a few seconds, then the live monitor starts. The first line shows the build time: it should match your
+  build.
+
+When bring-up is done, flash the normal firmware the same way with the **Debug** configuration
+(`Debug/cb750_brain.elf`).
 
 Example report:
 
