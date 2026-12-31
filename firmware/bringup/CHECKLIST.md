@@ -188,6 +188,15 @@ trips. It tells you nothing new and stresses D1. Don't put 12 V on any input bef
 CPU2 (the radio core) needs ST's BLE stack before any firmware can use BLE. It goes in once per board, over SWD, with
 STM32CubeProgrammer. Background: `../docs/cubemx_checklist.md`, "CPU2 wireless stack".
 
+> **Two traps (both hit on the first board):**
+> - **Start FUS and Read FUS infos leave CPU2 running FUS**, and it stays in FUS across resets and power cycles.
+>   The firmware then never starts BLE (check 9 fails, no other error). Always finish this step with
+>   **Start Wireless Stack**, and don't click Start FUS or Read FUS infos after it.
+> - **Every FUS operation over SWD (Start FUS, Read FUS infos, Firmware Upgrade, Start Wireless Stack) loads
+>   the programmer's own helper ("FUS Operator") into CPU1 flash at 0x08000000**, over the start of whatever
+>   firmware is there. The board then shows no LED and no UART output. Do all FUS work first, then flash the
+>   firmware (step 4). The BLE stack and option bytes aren't touched.
+
 **Before you start:**
 - **STM32CubeProgrammer 2.20.0 or newer** (Help → About). Older versions may fail to upgrade FUS or install the
   V1.25.0 stack, or show STACK Version as `------`.
@@ -235,8 +244,14 @@ chip's.
 
 Don't change RDP or the security option bytes: some settings on this part can't be undone.
 
-Check 9 (BLE) in step 4 is the real test that the stack runs. **Disconnect** STM32CubeProgrammer before step 4,
-because only one program can use the ST-LINK at a time.
+**Start the stack (last FUS action):**
+- [ ] Back in **Firmware Upgrade Services**, click **Start Wireless Stack** and wait for success. From here on,
+  don't click Start FUS or Read FUS infos (they put CPU2 back in FUS).
+- [ ] **Disconnect** STM32CubeProgrammer: only one program can use the ST-LINK at a time.
+
+Check 9 (BLE) in step 4 is the real test that the stack runs. If it fails with "not advertising after 5 s" and
+nothing else, CPU2 is most likely still in FUS: repeat **Start Wireless Stack**, then flash the firmware again
+(step 4), since that operation overwrote it.
 
 ## 4. Flash the bring-up firmware and read the report
 
@@ -331,7 +346,7 @@ What each check means, with its LED blink code (the LED blinks this many times i
 | 6 | CAN ctrl | MCP2518FD reset, 40 MHz oscillator ready, SPI register test, RAM init, internal loopback frame | 40 MHz crystal, PA4 chip select, U5 supply. The log line says which stage failed. |
 | 7 | CAN INT | nINT (PA12) goes low when the loopback frame arrives | PA12 trace and its 10 k pull-up |
 | 8 | CAN bus | Test frame 0x150 is acknowledged (transmit error count stays 0). **WARN (not FAIL) when nothing else is on the bus.** | Transceiver, J2-3/4, termination, see step 8 |
-| 9 | BLE | The wireless stack starts and advertises (as **CB750**, the normal name) within 5 s of the other checks finishing. The LED blinks at 1 Hz while it waits. | CPU2 stack installed (step 3), RF parts near U4 |
+| 9 | BLE | The wireless stack starts and advertises (as **CB750**, the normal name) within 5 s of the other checks finishing. The LED blinks at 1 Hz while it waits. | CPU2 stack installed **and started** (step 3, "Start Wireless Stack"; CPU2 left in FUS fails this check silently), RF parts near U4 |
 
 - [ ] All checks PASS. CAN bus may show WARN if no adapter is connected yet.
 - [ ] VIN in the report is within ±0.2 V of the meter reading at J1-1. Repeat at 13.5 V and 14.5 V.
