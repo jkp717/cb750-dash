@@ -66,6 +66,10 @@ Enable RCC HSE and LSE (Crystal/Ceramic Resonator) and the RTC first, or the Clo
 ## ADC1
 
 - Scan of 4: **IN4** (VIN), **IN8** (oil temp), **IN7** (AUX), **VREFINT** (IN13), in that order. 12-bit, right aligned.
+- **Clock Prescaler: Synchronous clock mode divided by 4** (`ADC_CLOCK_SYNC_PCLK_DIV4`): PCLK2 64 MHz / 4 =
+  16 MHz. Not the asynchronous HSI clock: on the first board, calibration hung (ADCAL stuck at 1) on the async
+  clock and completed at once on PCLK (bring-up, 2026-12-31). Divide by 4 rather than 2 keeps f_ADC at 16 MHz,
+  well inside the datasheet limit.
 - Continuous, DMA continuous requests, overrun overwrites. Sampling 160.5 cycles (high-impedance sources).
 - DMA1 channel, circular, half-word, memory increment.
 - Analog watchdog 1 on IN4 configured with its interrupt off (unused; no brownout save).

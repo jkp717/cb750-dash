@@ -324,7 +324,7 @@ What each check means, with its LED blink code (the LED blinks this many times i
 | # | Check | Pass when | If it fails, look at |
 |---|---|---|---|
 | 1 | Clocks | Both crystals run; the 32.768 kHz crystal is within ±500 ppm | 32 MHz HSE and 32.768 kHz LSE crystals and their load caps, CubeMX RCC settings |
-| 2 | VDDA 3V3 | 3.20–3.40 V, measured inside the MCU | AP2112K, TP3 with a meter |
+| 2 | VDDA 3V3 | 3.20–3.40 V, measured inside the MCU | AP2112K, TP3 with a meter. "ADC read failed" on checks 2 and 3: ADC calibration didn't finish; the ADC clock must be synchronous PCLK/4 (`../docs/cubemx_checklist.md`, ADC1) |
 | 3 | VIN | 9–16 V. **Also check it against your meter at J1-1: within ±0.2 V.** | 100 k / 22 k divider and its 100 nF cap, PA9 |
 | 4 | FRAM | ID correct; write, read back and restore at 0x7F00–0x7FFF | FM25V02A FRAM, PB4 chip select, SPI1 lines (PA5/PA6/PA7) |
 | 5 | Flash | JEDEC ID correct; erase, program and read back the last 4 KB sector (reserved for this test, left erased) | W25Q128, PB5 chip select |
