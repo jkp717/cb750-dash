@@ -30,7 +30,8 @@ What it does:
   above the grommet's centre line, as wide as the grommet pocket). With the top piece out, the grommet
   lifts out of the body with the wires still in it; it does not need slitting. The top piece is a T:
   its crossbar along the top edge sits on shoulders of the body, and an M2.6 screw down through each end
-  of the crossbar threads straight into a pilot hole in the body (no inserts).
+  of the crossbar threads straight into a pilot hole in the body (no inserts). A tongue on the top piece
+  runs all along the joint in a groove in the body, to help seal it and keep the faces flush.
 - "Inputs" engraved on the body's outer face, below the grommet.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
@@ -94,6 +95,11 @@ TOP_HALF_W = None                             # set below: pocket radius, so the
 BAR_HALF_W = 14.6                             # crossbar reaches this far either side of the grommet axis
 BAR_Y0 = 7.0                                  # crossbar from here up to the top edge (5.55 tall)
 SPLIT_GAP = 0.1                               # clearance between top piece and body, each face
+# Tongue and groove all along the joint (slot walls, shoulders, crossbar ends), mid-plate: a tongue on the
+# top piece fits a groove in the body. All of it runs along Y or points down, so the top piece drops in.
+TONGUE_DEPTH = 1.0                            # from the top piece's face (0.9 into the body)
+TONGUE_Z = (2.55, 4.15)                       # 1.6 wide, centred on the plate thickness
+TONGUE_CLEAR = 0.15                           # groove clearance, each face
 # Join screws: M2.6 x 10 pan head (thread-forming, or a machine screw cutting its own thread), driven
 # down (-Y) from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness.
 # The heads sit on the top edge (about 2 mm proud); the plate is too thin to recess them.
@@ -123,6 +129,7 @@ assert J1_CENTRE_X + POCKET_D / 2 < SCREW_X - CSK_D / 2 - 1.0
 for x in JOIN_SCREW_X:
     d = abs(x - J1_CENTRE_X)
     assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - SPLIT_GAP >= 1.5           # wall to the slot
+    assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - TONGUE_DEPTH - TONGUE_CLEAR >= 0.8   # wall to the groove
     assert BAR_HALF_W - d - JOIN_CLEAR_D / 2 >= 1.0                       # wall to the crossbar end
     # pilot clear of the tube screw's counterbore (centre at SCREW_X, SCREW_Y)
     assert abs(abs(x) - SCREW_X) > CSK_D / 2 + 0.2 + JOIN_PILOT_D / 2 + 1.0
@@ -241,8 +248,13 @@ def top_region(g=0.0):
 def build():
     """Returns (body, top), in place."""
     whole = build_whole()
-    top = whole.intersect(top_region())
-    body = whole.cut(top_region(SPLIT_GAP))
+    z0, z1, c = TONGUE_Z[0], TONGUE_Z[1], TONGUE_CLEAR
+    band = box(-60, 60, -60, 60, z0, z1)
+    groove_band = box(-60, 60, -60, 60, z0 - c, z1 + c)
+    tongue = whole.intersect(top_region(TONGUE_DEPTH).cut(top_region()).intersect(band))
+    groove = top_region(TONGUE_DEPTH + c).intersect(groove_band)
+    top = whole.intersect(top_region()).union(tongue)
+    body = whole.cut(top_region(SPLIT_GAP)).cut(groove)
     z = PLATE_T / 2
     for x in JOIN_SCREW_X:
         clear = cq.Solid.makeCylinder(JOIN_CLEAR_D / 2, 20, cq.Vector(x, BAR_Y0 - 0.01, z), cq.Vector(0, 1, 0))

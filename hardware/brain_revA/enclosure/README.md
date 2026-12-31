@@ -36,6 +36,10 @@ The J2-end (antenna) cap is not designed yet.
   - The pilot holes run down the middle of the plate's thickness and take screws up to 12 mm long.
   - The heads sit on the top edge, about 2 mm proud. The plate is too thin to recess them.
   - For M2.3 or M3 screws, change `JOIN_PILOT_D` (about 1.9 mm for M2.3, 2.5 mm for M3) and `JOIN_CLEAR_D`.
+- **Tongue and groove:** a tongue on the top piece runs all along the joint, in a groove in the body. It goes up both slot walls, along both shoulders, and up the ends of the crossbar.
+  - It helps seal the joint and keeps the faces flush.
+  - The tongue is 1.6 mm wide, centred in the plate's thickness, and sticks out 1.0 mm. The groove has 0.15 mm clearance on each face.
+  - The tongues all run up and down or point down, so the top piece drops straight in and lifts straight out.
 - 0.1 mm clearance to the body on every face.
 
 **Taking the cap off without de-pinning the plug:**
@@ -60,6 +64,7 @@ Things to check:
 
 **Printing.** ASA, PC or nylon. Print both parts with the outer face down. No supports are needed, but turn on bridging in the slicer:
 - Both parts: the inner web bridges over the grommet pocket.
+- The tongue and groove print as short sideways overhangs (about 1 mm).
 
 **Checked against** Hammond's 1455D801 STEP and the KiCad board (`../cb750_brain.kicad_pcb`), with the board in the lowest slot and pushed against the cap:
 - no overlaps between the body, the top piece, the tube and the board;
