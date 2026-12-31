@@ -52,8 +52,10 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 
 ## Status (update as things change)
 
-- First brain board soldered (2026-12-30); bring-up starting (`firmware/bringup/CHECKLIST.md`). All firmware is
-  written but **not run on hardware** yet.
+- First brain board soldered (2026-12-30). Bring-up (`firmware/bringup/CHECKLIST.md`) steps 1–4 done
+  2026-12-31: all nine automatic checks pass (CAN bus WARN, no bus partner yet); steps 5–11 still to do. Fixed on
+  the way: U4 pad 39 (SPI_SCK) open, reflowed; ADC clock moved to synchronous PCLK/4; missing IPCC and RTC wake-up
+  IRQ handlers. The application firmware (`Debug`) has not run on hardware yet.
 - Debug builds clean with the BLE glue and SMPS on (2026-12-07: 0 errors, 0 warnings; text 87432,
   data 2409, bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
