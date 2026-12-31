@@ -62,7 +62,7 @@
 ### Enclosure fit (checked 2026-12-03 against Hammond's 1455D801 model)
 Lowest slot: 0.6 mm side clearance, 1.15 mm engagement, 80 mm tube. Under the board 2.0 mm (tallest bottom part D1, 1.0 mm). Above the board ≥ 16 mm in the middle (C4, 10.5 mm, has ~5.7 mm to spare); the screw channels sit 3.4 mm above the board along the outer 3 mm of each edge. Trim J1/J2 wire ends flush on the bottom. The middle slot does not fit.
 
-J1-end cap: `enclosure/` (CadQuery model, STEP, STL). Three parts: a C-shaped body with a rubber grommet seat, a removable T-shaped top piece (two recessed M2.6 screws down into pilot holes), and a separate funnel-topped spacer cable-tied to the board for the wires to lie on, so the cap comes off without de-pinning the plug or cutting the tie. J2-end cap still to do.
+J1-end cap: `enclosure/` (CadQuery model, STEP, STL). Split horizontally through the two tube screws, which hold both halves (no other screws), with a rubber grommet seat centred on the split, plus a separate funnel-topped spacer cable-tied to the board for the wires to lie on, so the cap comes off without de-pinning the plug or cutting the tie. J2-end cap still to do.
 
 ---
 
