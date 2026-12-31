@@ -1,7 +1,8 @@
 """
 J1 end cap for the brain board in a Hammond 1455D801 tube (replaces Hammond's bezel + end plate).
 
-    python endcap_j1.py            -> endcap_j1.step, endcap_j1.stl next to this file
+    python endcap_j1.py   -> endcap_j1.step/.stl (plain wire slot, sealed with sealant)
+                             endcap_j1_grommet.step/.stl (rubber grommet)
 
 Needs CadQuery (pip install cadquery). All sizes in mm.
 
@@ -15,7 +16,14 @@ What it does:
 - Spacer that reaches into the tube and rests on the top of the PCB between J1's two cable-tie slots,
   stopping short of the solder pads. The J1 wires lie on its top face; the cable tie goes through the two
   slots and round the wires, the spacer and the board, which also ties the cap to the board.
-- Wire hole (slot) level with the spacer's top face. Seal it with silicone or adhesive heat shrink.
+- Wire exit, one of two variants:
+  slot     obround slot level with the spacer's top face; seal it with silicone or adhesive heat shrink.
+  grommet  hole for a standard rubber grommet (5/16" ID, 5/8" OD, 7/16" panel hole, 1/16" panel). The
+           grommet's inner flange is too big for the space above the spacer, so the plate is thicker and
+           the inner flange sits in a pocket inside it: outer web 1/16" thick with the 7/16" hole, the
+           pocket, then an inner web with a hole the size of the grommet's bore, level with the spacer top.
+           The screw holes are counterbored so the screws still reach as far into the tube.
+- "Inputs" engraved on the outer face.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
 local, see ../datasheets.md). Board sizes are from ../cb750_brain.kicad_pcb.
@@ -63,6 +71,17 @@ WIRE_SLOT_W = 10.0                            # wire hole: obround, bottom level
 WIRE_SLOT_H = 5.0
 WIRE_SLOT_CHAMFER = 0.6
 
+# Grommet: common 5/16" ID x 5/8" OD for a 7/16" hole in 1/16" panel (e.g. Lawson 3430, Heyco and Essentra
+# equivalents). Measure yours, especially the flange thickness, and adjust.
+GROMMET_ID = 7.94                             # 5/16": takes 14 x 22 AWG (bundle about 5.5 .. 7 mm)
+GROMMET_OD = 15.9                             # 5/8"
+GROMMET_PANEL_HOLE = 11.2                     # 7/16" (11.11) + print allowance
+GROMMET_PANEL_T = 1.6                         # 1/16"
+GROMMET_FLANGE_T = 3.2                        # each flange (assumed; overall height about 8 mm)
+GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: radial and axial
+INNER_WEB_T = 1.6                             # carries the spacer
+LABEL = "Inputs"
+
 # Spacer length check: board centred -> it ends 6 - 1 = 5 mm in from the board edge, 2.2 mm short of the
 # pads. Board pushed 1 mm towards this cap -> 1.2 mm short of the pads. Board pushed 1 mm away -> it still
 # covers the tie slots (board 0.7 .. 3.7 mm from its edge).
@@ -74,31 +93,48 @@ def rounded_rect(w, h, r):
     return cq.Sketch().rect(w, h).vertices().fillet(r)
 
 
-def build():
-    # Plate (Z 0 .. PLATE_T) and skirt (Z -SKIRT_DEPTH .. 0), one outline.
+def screw_holes(plate_t):
+    """Through holes with the countersink seated 3 mm above the tube end, counterbored above that."""
+    cut = None
+    for x in (-SCREW_X, SCREW_X):
+        c = cq.Workplane("XY").workplane(offset=-0.01).center(x, SCREW_Y).circle(SCREW_HOLE_D / 2).extrude(plate_t + 0.02)
+        h = (CSK_D - SCREW_HOLE_D) / 2                           # 90 degree countersink depth
+        cone = cq.Solid.makeCone(SCREW_HOLE_D / 2, CSK_D / 2, h, cq.Vector(x, SCREW_Y, PLATE_T - h))
+        c = c.union(cq.Workplane().add(cone))
+        if plate_t > PLATE_T:
+            c = c.union(cq.Workplane("XY").workplane(offset=PLATE_T).center(x, SCREW_Y)
+                        .circle(CSK_D / 2 + 0.2).extrude(plate_t - PLATE_T + 0.01))
+        cut = c if cut is None else cut.union(c)
+    return cut
+
+
+def build(variant="slot"):
+    spacer_bottom = PCB_TOP_Y + SPACER_SEAT_GAP
+    spacer_top = spacer_bottom + SPACER_H
+    pocket_d = GROMMET_OD + 2 * GROMMET_POCKET_CLEAR
+    pocket_t = GROMMET_FLANGE_T + GROMMET_POCKET_CLEAR
+    plate_t = PLATE_T if variant == "slot" else INNER_WEB_T + pocket_t + GROMMET_PANEL_T
+    grommet_y = spacer_top + GROMMET_ID / 2                      # bore bottom level with the spacer top
+    if variant == "grommet":
+        assert grommet_y + pocket_d / 2 <= BEZEL_H / 2 - 1.0     # >= 1 mm wall above the pocket
+        assert J1_CENTRE_X + pocket_d / 2 < SCREW_X - CSK_D / 2 - 1.0
+
+    # Plate (Z 0 .. plate_t) and skirt (Z -SKIRT_DEPTH .. 0), one outline.
     body = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
         .placeSketch(rounded_rect(BEZEL_W, BEZEL_H, BEZEL_R))
-        .extrude(SKIRT_DEPTH + PLATE_T)
+        .extrude(SKIRT_DEPTH + plate_t)
     )
-    pocket = (
+    skirt_pocket = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
         .placeSketch(rounded_rect(TUBE_W + 2 * SKIRT_CLEAR, TUBE_H + 2 * SKIRT_CLEAR, TUBE_R + SKIRT_CLEAR))
         .extrude(SKIRT_DEPTH)
     )
-    body = body.cut(pocket)
-
-    # Countersunk screw holes from the outer face.
-    body = (
-        body.faces(">Z").workplane(centerOption="ProjectedOrigin")
-        .pushPoints([(-SCREW_X, SCREW_Y), (SCREW_X, SCREW_Y)])
-        .cskHole(SCREW_HOLE_D, CSK_D, 90)
-    )
+    body = body.cut(skirt_pocket).cut(screw_holes(plate_t))
 
     # Spacer: from the tube end face (Z = 0) into the tube (towards -Z), resting on the board.
-    spacer_bottom = PCB_TOP_Y + SPACER_SEAT_GAP
     spacer = (
         cq.Workplane("XY")
         .center(J1_CENTRE_X, spacer_bottom + SPACER_H / 2)
@@ -109,31 +145,42 @@ def build():
     )
     body = body.union(spacer)
 
-    # Wire hole through the plate, bottom level with the spacer top.
-    slot_cy = spacer_bottom + SPACER_H + WIRE_SLOT_H / 2
-    hole = (
-        cq.Workplane("XY")
-        .workplane(offset=-0.01)
-        .center(J1_CENTRE_X, slot_cy)
-        .slot2D(WIRE_SLOT_W, WIRE_SLOT_H)
-        .extrude(PLATE_T + 0.02)
-    )
-    body = body.cut(hole)
-    body = body.faces(">Z").edges(cq.selectors.BoxSelector(
-        (J1_CENTRE_X - WIRE_SLOT_W, slot_cy - WIRE_SLOT_H, PLATE_T - 0.1),
-        (J1_CENTRE_X + WIRE_SLOT_W, slot_cy + WIRE_SLOT_H, PLATE_T + 0.1))).chamfer(WIRE_SLOT_CHAMFER)
+    if variant == "slot":
+        # Wire slot through the plate, bottom level with the spacer top.
+        slot_cy = spacer_top + WIRE_SLOT_H / 2
+        hole = (
+            cq.Workplane("XY")
+            .workplane(offset=-0.01)
+            .center(J1_CENTRE_X, slot_cy)
+            .slot2D(WIRE_SLOT_W, WIRE_SLOT_H)
+            .extrude(plate_t + 0.02)
+        )
+        body = body.cut(hole)
+        body = body.faces(">Z").edges(cq.selectors.BoxSelector(
+            (J1_CENTRE_X - WIRE_SLOT_W, slot_cy - WIRE_SLOT_H, plate_t - 0.1),
+            (J1_CENTRE_X + WIRE_SLOT_W, slot_cy + WIRE_SLOT_H, plate_t + 0.1))).chamfer(WIRE_SLOT_CHAMFER)
+        label_y = 7.5
+    else:
+        wp = cq.Workplane("XY").center(J1_CENTRE_X, grommet_y)
+        bore = wp.workplane(offset=-0.01).circle(GROMMET_ID / 2).extrude(INNER_WEB_T + 0.02)
+        pocket = wp.workplane(offset=INNER_WEB_T).circle(pocket_d / 2).extrude(pocket_t)
+        panel = wp.workplane(offset=INNER_WEB_T + pocket_t - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
+        body = body.cut(bore).cut(pocket).cut(panel)
+        body = body.faces(">Z").edges(cq.selectors.BoxSelector(
+            (J1_CENTRE_X - 6, grommet_y - 6, plate_t - 0.1),
+            (J1_CENTRE_X + 6, grommet_y + 6, plate_t + 0.1))).chamfer(0.3)
+        label_y = -10.0                                          # below the grommet's outer flange
 
-    # Marking on the outer face, top edge: which end and which way up.
-    label = cq.Workplane("XY").workplane(offset=PLATE_T).center(0, 7.5).text("J1  TOP", 3.5, -0.4, kind="bold")
-    body = body.cut(label)
-    return body
+    label = cq.Workplane("XY").workplane(offset=plate_t).center(0, label_y).text(LABEL, 3.5, -0.4, kind="bold")
+    return body.cut(label)
 
 
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
-    cap = build()
-    cq.exporters.export(cap, str(here / "endcap_j1.step"))
-    cq.exporters.export(cap, str(here / "endcap_j1.stl"), tolerance=0.02, angularTolerance=0.1)
-    bb = cap.val().BoundingBox()
-    print(f"endcap_j1: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {cap.val().Volume():.0f} mm^3")
+    for variant, name in (("slot", "endcap_j1"), ("grommet", "endcap_j1_grommet")):
+        cap = build(variant)
+        cq.exporters.export(cap, str(here / f"{name}.step"))
+        cq.exporters.export(cap, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+        bb = cap.val().BoundingBox()
+        print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {cap.val().Volume():.0f} mm^3")
     print(f"spacer {SPACER_W:.1f} wide x {SPACER_H:.1f} high x {SPACER_LEN:.1f} long, centre X {J1_CENTRE_X:+.2f}")
