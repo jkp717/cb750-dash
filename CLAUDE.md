@@ -57,7 +57,7 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 - Debug builds clean with the BLE glue and SMPS on (2026-12-07: 0 errors, 0 warnings; text 87432,
   data 2409, bss 5043).
 - Host tests pass (2026-12-07: 363 checks, 0 failed, no compiler warnings).
-- `Debug_Bringup` configuration builds clean (2026-12-07: text 79984, data 2409, bss 5811).
+- `Debug_Bringup` configuration builds clean (2026-12-31: 0 errors, 0 warnings; text 81364, data 2409, bss 5811).
 - P2P Server demo service stays until the brain has its own GATT service (see `firmware/README.md`, "Not done
   yet": disabling it alone in CubeMX deletes `app_ble.c`).
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
