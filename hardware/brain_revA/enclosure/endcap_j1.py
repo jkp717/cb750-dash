@@ -13,8 +13,11 @@ The board sits in the tube's lowest slot, component side up, J1 end towards this
 What it does:
 - Plate with the bezel's outline and two countersunk screw holes into the tube's screw channels.
 - Skirt over the outside of the tube end (like Hammond's bezel) to locate it.
-- Spacer that reaches into the tube and rests on the top of the PCB between J1's two cable-tie slots,
-  stopping short of the solder pads. The J1 wires lie on its top face; the cable tie goes through the two
+- Spacer that reaches into the tube and rests on the top of the PCB, spanning the full width between J1's
+  two cable-tie slots (its sides line up with the slots' inner edges), stopping short of the solder pads.
+  A lip on each side, just past the far end of the tie slot, keeps the strap in place; the plate's inner
+  face closes the near end, so each strap runs in a channel. The lips assume the board is pushed against
+  the cap's inner face when it is tied. The J1 wires lie on its top face; the cable tie goes through the two
   slots and round the wires, the spacer and the board, which also ties the cap to the board.
 - Wire exit, one of two variants:
   slot     obround slot level with the spacer's top face; seal it with silicone or adhesive heat shrink.
@@ -51,6 +54,8 @@ BOARD_END_GAP = 1.0                           # 78 mm board in an 80 mm tube, ce
 J1_CENTRE_X = 120.0 - 119.15                  # +0.85: J1 and its tie slots are centred on board Y = 120
 TIE_SLOT_PITCH = 12.0                         # slots at board Y 114 and 126 (1.4 mm wide, 3 mm long)
 TIE_SLOT_W = 1.4
+TIE_SLOT_LEN = 3.0
+TIE_SLOT_FROM_BOARD_END = 0.7                 # slot runs 0.7 .. 3.7 mm in from the board edge
 PAD_EDGE_FROM_BOARD_END = 7.2                 # first pad row at 8.2 mm, pads 2.0 mm across
 
 # ---- Cap design parameters ---------------------------------------------------------------------
@@ -60,12 +65,14 @@ SKIRT_CLEAR = 0.15                            # per side, skirt to tube
 SCREW_HOLE_D = 3.8                            # clearance for the 3.5 mm screw
 CSK_D = 5.9                                   # countersink at the outer face (head 5.45)
 
-SPACER_CLEAR_EACH_SIDE = 0.8                  # room for the tie strap rising out of each slot
-SPACER_W = TIE_SLOT_PITCH - TIE_SLOT_W - 2 * SPACER_CLEAR_EACH_SIDE   # 9.0
+SPACER_W = TIE_SLOT_PITCH - TIE_SLOT_W         # 10.6: sides flush with the tie slots' inner edges
 SPACER_LEN = 6.0                              # from the tube end face into the tube (see note below)
 SPACER_H = 3.0                                # above the board; the wires lie on top
 SPACER_SEAT_GAP = 0.05                        # spacer bottom just above the board top
 SPACER_EDGE_R = 1.2                           # rounded inner top edge where the wires bend down to the pads
+LIP_CLEAR = 0.2                               # strap channel: slot length + this at the far end
+LIP_T = 0.9                                   # lip thickness along the tube
+LIP_OUT = 1.2                                 # lip sticks out this far from the spacer side (slot is 1.4 wide)
 
 WIRE_SLOT_W = 10.0                            # wire hole: obround, bottom level with the spacer top
 WIRE_SLOT_H = 5.0
@@ -82,11 +89,10 @@ GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: ra
 INNER_WEB_T = 1.6                             # carries the spacer
 LABEL = "Inputs"
 
-# Spacer length check: board centred -> it ends 6 - 1 = 5 mm in from the board edge, 2.2 mm short of the
-# pads. Board pushed 1 mm towards this cap -> 1.2 mm short of the pads. Board pushed 1 mm away -> it still
-# covers the tie slots (board 0.7 .. 3.7 mm from its edge).
-assert PAD_EDGE_FROM_BOARD_END - SPACER_LEN >= 1.0          # board against the cap: >= 1 mm to the pads
-assert SPACER_LEN - 2 * BOARD_END_GAP >= 3.7                # board 2 mm away: still over the tie slots
+# Board pushed against the cap's inner face (as tied): spacer ends 1.2 mm short of the pads, lips clear too.
+LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the cap's inner face
+assert PAD_EDGE_FROM_BOARD_END - SPACER_LEN >= 1.0
+assert LIP_Z0 + LIP_T <= SPACER_LEN - SPACER_EDGE_R + 1e-9
 
 
 def rounded_rect(w, h, r):
@@ -144,6 +150,16 @@ def build(variant="slot"):
         .edges("|Z and >Y").fillet(0.5)
     )
     body = body.union(spacer)
+    for side in (-1, 1):
+        lip = (
+            cq.Workplane("XY")
+            .workplane(offset=-LIP_Z0)
+            .center(J1_CENTRE_X + side * (SPACER_W / 2 + LIP_OUT / 2 - 0.25), spacer_bottom + SPACER_H / 2)
+            .rect(LIP_OUT + 0.5, SPACER_H)                       # 0.5 overlap into the spacer
+            .extrude(-LIP_T)
+            .edges("|Z").fillet(0.3)
+        )
+        body = body.union(lip)
 
     if variant == "slot":
         # Wire slot through the plate, bottom level with the spacer top.
@@ -183,4 +199,5 @@ if __name__ == "__main__":
         cq.exporters.export(cap, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = cap.val().BoundingBox()
         print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {cap.val().Volume():.0f} mm^3")
+    print(f"lips: strap channel {LIP_Z0:.1f} mm from the cap's inner face, {LIP_T} thick, stick out {LIP_OUT}")
     print(f"spacer {SPACER_W:.1f} wide x {SPACER_H:.1f} high x {SPACER_LEN:.1f} long, centre X {J1_CENTRE_X:+.2f}")

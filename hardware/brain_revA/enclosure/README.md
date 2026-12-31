@@ -13,7 +13,8 @@ The J2-end (antenna) cap is not designed yet.
 ## J1 cap
 
 - The plate has the bezel's outline. A 3 mm skirt fits over the tube end. Two countersunk holes take Hammond's screws into the tube's screw channels.
-- A spacer (9 × 3 × 6 mm) reaches into the tube and sits on the top of the board, between J1's two cable-tie slots. It stops 1.2 mm or more short of the pads.
+- A spacer (10.6 × 3 × 6 mm) reaches into the tube and sits on the top of the board. It spans the full width between J1's two cable-tie slots, with its sides flush with the slots' inner edges, so each strap rises straight up against the spacer's side. It stops 1.2 mm short of the pads.
+- A lip (0.9 mm thick, sticking out 1.2 mm) on each side of the spacer, just past the far end of the tie slot, stops the strap sliding towards the pads. The plate's inner face closes the near end, so each strap runs in a 3.2 mm channel (for a 2.5 mm tie).
 - Wire exit, one of two variants:
   - **Slot:** 10 × 5 mm, level with the spacer's top face. Seal it after assembly with silicone or adhesive-lined heat shrink. Plate 3 mm.
   - **Grommet:** standard rubber grommet, 5/16" ID × 5/8" OD, for a 7/16" hole in a 1/16" panel (e.g. Lawson 3430). The bore's bottom edge is level with the spacer top.
@@ -28,7 +29,7 @@ The J2-end (antenna) cap is not designed yet.
 
 1. Thread the 14 wires through the cap's slot (or the fitted grommet) before crimping the DTM pins.
 2. Solder the wires to J1.
-3. Hold the cap against the board end, spacer on the board, with the wires lying on the spacer.
+3. Hold the cap against the board end, with the board's edge pushed against the cap's inner face, the spacer on the board, and the wires lying on the spacer. The lips are placed for the board in that position.
 4. Pass a 2.5 mm cable tie down through one slot, under the board, and up through the other. Pull it tight over the wires.
    - The tie also holds the cap to the board.
    - Put the tie head on top. Under the board there is only 2 mm.
@@ -39,7 +40,7 @@ The J2-end (antenna) cap is not designed yet.
 **Checked against** Hammond's 1455D801 STEP and the KiCad board (`../cb750_brain.kicad_pcb`), with the board in the lowest slot:
 - no overlaps between the cap, the tube and the board;
 - spacer 0.05 mm above the board;
-- only the tie slots under the spacer, with 0.8 mm left on each side for the strap.
+- only the tie slots under the spacer and lips.
 
 The PCB has only 3 component 3D models, so component clearance was checked from footprint pads.
 
