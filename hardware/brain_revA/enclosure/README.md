@@ -5,13 +5,29 @@
 | File | What |
 |---|---|
 | `endcap_j1.py` | Parametric CadQuery model of the J1-end cap. Run it to regenerate the files below. |
-| `endcap_j1_ring.stl`, `.step` | Ring (bezel): print this. |
+| `endcap_j1_ring.stl`, `.step` | Ring (bezel): print this, or one of the mounting rings below. |
+| `endcap_j1_ring_mount.stl`, `.step` | Ring with an M5 mounting foot each side. Fits either end. |
+| `endcap_j1_ring_mount1.stl`, `.step` | Ring with one M5 mounting foot, on the right seen from outside the J1 end. |
 | `endcap_j1_body.stl`, `.step` | C-shaped body of the cap: print this. |
 | `endcap_j1_top.stl`, `.step` | Removable top piece of the cap: print this. |
 | `endcap_j1_spacer.stl`, `.step` | Wire spacer, tied to the board: print this. |
 | `endcap_j1_assembly.step` | All four parts in place, for viewing in CAD. |
+| `endcap_j2.py` | CadQuery model of the J2-end cap (so far the ring only). Imports `endcap_j1.py`. |
+| `endcap_j2_ring.stl`, `.step` | J2-end ring, plain. Identical to `endcap_j1_ring`. |
+| `endcap_j2_ring_mount1.stl`, `.step` | J2-end ring with one M5 mounting foot, on the left seen from outside the J2 end. |
 
-The J2-end (antenna) cap is not designed yet.
+The J2-end (antenna) cap plate, top piece and spacer are not designed yet; they wait on measurements of the grommet (sold as 5/16", i.e. for a 5/16" panel hole).
+
+## Rings and mounting feet
+
+All the rings have the same outline and thickness, because both caps use the same tube and the same plate thickness (7.7 mm). So a plain ring or a two-foot ring fits either end.
+
+**Mounting feet** (for M5 socket-head bolts going down into a bracket or plate under the enclosure):
+- 13 mm long out from the ring's side, 6 mm thick, flush with the ring's bottom and running its full depth (12.3 mm), with a 1.5 mm gusset up the ring's side.
+- 5.5 mm hole, 6.5 mm out from the ring's side, leaving 3.75 mm of wall beyond it. An 8.5 mm head clears the gusset.
+- The two-foot ring is 70.6 mm wide, a one-foot ring 57.6 mm.
+
+**One-foot rings:** the J1 and J2 versions are mirror images, not the same part. Each puts its foot on the same side of the box (board Y above 119.15, i.e. the side away from the BLE module), so one bracket along that side takes both bolts. At the J2 end that also keeps the bolt away from the antenna.
 
 ## J1 cap
 
@@ -22,6 +38,7 @@ Four parts, laid out like Hammond's own end: a ring (the bezel) over the tube en
 - A 1.6 mm web sits between the tube end and the cap. Its opening matches the tube's inside, with bosses round the two tube screws. The board's edge stops against it.
 - A 1.5 mm wall round the cap's edge, flush with the cap's outer face. It holds the cap pieces in place sideways and up and down, and covers the top piece's screw heads.
 - The tube screws pass through the cap and then the web, so tightening them clamps cap and ring to the tube, as on Hammond's end. Hammond's bezel is 1.4 mm web and 1.1 mm wall; these are thicker for ASA.
+- Or use one of the mounting rings above: same ring with M5 feet.
 - **The ring is a closed loop round the wire bundle.** Thread it onto the bundle before soldering the wires to J1, or before pinning them into the plug. After that it stays on the harness: when the cap is off, it slides loose along the wires.
 
 **Cap body** (C-shaped):
@@ -78,7 +95,7 @@ Things to check:
 
 **Printing.** ASA, PC or nylon. Turn on bridging in the slicer:
 - Print the body and top piece with the outer face down. The inner web bridges over the grommet pocket. The top piece's screw counterbores print as short sideways overhangs. No supports.
-- Print the ring with the outer face down. The web overhangs inwards by up to about 3 mm at the sides; use supports from the build plate under it if your printer can't manage that.
+- Print the ring with the outer face down. The web overhangs inwards by up to about 3 mm at the sides; use supports from the build plate under it if your printer can't manage that. On the mounting rings the feet and gussets print flat on the plate with the ring, and the bolt holes run sideways (round holes printed on their side: check the M5 fits, or drill to 5.5 mm).
 - Print the spacer with the board side down.
 
 **Checked against** Hammond's 1455D801 STEP and the KiCad board (`../cb750_brain.kicad_pcb`), with the board in the lowest slot and its edge at the tube end:
@@ -88,4 +105,4 @@ Things to check:
 
 The PCB has only 3 component 3D models, so component clearance was checked from footprint pads.
 
-Hammond's model is not in this repo (see `../datasheets.md`). To regenerate the parts: `pip install cadquery`, then `python endcap_j1.py`.
+Hammond's model is not in this repo (see `../datasheets.md`). To regenerate the parts: `pip install cadquery`, then `python endcap_j1.py` and `python endcap_j2.py`.
