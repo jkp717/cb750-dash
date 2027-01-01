@@ -46,3 +46,6 @@ hardware/**/Enclousure_*.zip
 
 # Python
 __pycache__/
+
+# Python
+__pycache__/

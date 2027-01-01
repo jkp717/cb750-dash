@@ -6,15 +6,15 @@
 |---|---|
 | `endcap_j1.py` | Parametric CadQuery model of the J1-end cap. Run it to regenerate the files below. |
 | `endcap_j1_ring.stl`, `.step` | Ring (bezel): print this, or one of the mounting rings below. |
-| `endcap_j1_ring_mount.stl`, `.step` | Ring with an M5 mounting foot each side. Fits either end. |
-| `endcap_j1_ring_mount1.stl`, `.step` | Ring with one M5 mounting foot, on the right seen from outside the J1 end. |
+| `endcap_j1_ring_m5_feet_both_sides.stl`, `.step` | Ring with an M5 mounting foot each side. Fits either end. |
+| `endcap_j1_ring_m5_foot_one_side.stl`, `.step` | Ring with one M5 mounting foot, on the right seen from outside the J1 end. |
 | `endcap_j1_body.stl`, `.step` | C-shaped body of the cap: print this. |
 | `endcap_j1_top.stl`, `.step` | Removable top piece of the cap: print this. |
 | `endcap_j1_spacer.stl`, `.step` | Wire spacer, tied to the board: print this. |
 | `endcap_j1_assembly.step` | All four parts in place, for viewing in CAD. |
 | `endcap_j2.py` | CadQuery model of the J2-end cap (same design as J1; its notes list the differences). Imports `endcap_j1.py`. |
 | `endcap_j2_ring.stl`, `.step` | J2-end ring, plain. Identical to `endcap_j1_ring`. |
-| `endcap_j2_ring_mount1.stl`, `.step` | J2-end ring with one M5 mounting foot, on the left seen from outside the J2 end. |
+| `endcap_j2_ring_m5_foot_one_side.stl`, `.step` | J2-end ring with one M5 mounting foot, on the left seen from outside the J2 end. |
 | `endcap_j2_body.stl`, `endcap_j2_top.stl`, `endcap_j2_spacer.stl` (and `.step`) | J2-end cap body, top piece and spacer. |
 | `endcap_j2_assembly.step` | J2-end parts in place, for viewing in CAD. |
 

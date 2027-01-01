@@ -3,6 +3,8 @@ J1 end cap for the brain board in a Hammond 1455D801 tube (replaces Hammond's be
 
     python endcap_j1.py   -> endcap_j1_ring.stl/.step, endcap_j1_body.stl/.step, endcap_j1_top.stl/.step,
                              endcap_j1_spacer.stl/.step (print these)
+                             endcap_j1_ring_m5_feet_both_sides.stl/.step, endcap_j1_ring_m5_foot_one_side.stl/.step
+                             (the ring with M5 mounting feet: print one of these instead of endcap_j1_ring if wanted)
                              endcap_j1_assembly.step (all four in place, for viewing)
 
 Needs CadQuery (pip install cadquery). All sizes in mm.
@@ -373,7 +375,7 @@ if __name__ == "__main__":
               f"solids {len(part.solids().vals())}")
     ring_m = build_mount_ring()
     ring_m1 = build_mount_ring(sides=(1,))                   # one foot, on the +X side (right, seen from outside)
-    for name, part in (("endcap_j1_ring_mount", ring_m), ("endcap_j1_ring_mount1", ring_m1)):
+    for name, part in (("endcap_j1_ring_m5_feet_both_sides", ring_m), ("endcap_j1_ring_m5_foot_one_side", ring_m1)):
         cq.exporters.export(part, str(here / f"{name}.step"))
         cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = part.val().BoundingBox()

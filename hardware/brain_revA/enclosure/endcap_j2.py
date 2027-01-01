@@ -1,7 +1,7 @@
 """
 J2 (antenna) end cap for the brain board in a Hammond 1455D801 tube (replaces Hammond's bezel + end plate).
 
-    python endcap_j2.py   -> endcap_j2_ring.stl/.step, endcap_j2_ring_mount1.stl/.step,
+    python endcap_j2.py   -> endcap_j2_ring.stl/.step, endcap_j2_ring_m5_foot_one_side.stl/.step,
                              endcap_j2_body.stl/.step, endcap_j2_top.stl/.step, endcap_j2_spacer.stl/.step
                              endcap_j2_assembly.step (body, top, spacer and plain ring in place, for viewing)
 
@@ -23,7 +23,7 @@ What differs from J1:
   and the ring's wall holds the top piece in, as on J1.
 - The plate is J1's thickness, so the ring is J1's: the plain ring is identical to endcap_j1_ring. The
   one-foot ring has its foot on -X (left, seen from outside this end), the same side of the box as the foot
-  on endcap_j1_ring_mount1, so a bracket along that side takes both. That is also the side away from the BLE
+  on endcap_j1_ring_m5_foot_one_side, so a bracket along that side takes both. That is also the side away from the BLE
   module's antenna (board Y 106..112, X +7 .. +13 here): keep metal away from the right half of this cap.
 """
 
@@ -191,7 +191,7 @@ if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     body, top, spacer, ring = build()
     for name, part in (("endcap_j2_body", body), ("endcap_j2_top", top), ("endcap_j2_spacer", spacer),
-                       ("endcap_j2_ring", ring), ("endcap_j2_ring_mount1", build_ring(feet=(-1,)))):
+                       ("endcap_j2_ring", ring), ("endcap_j2_ring_m5_foot_one_side", build_ring(feet=(-1,)))):
         export(here, name, part)
     cq.exporters.export(cq.Workplane().add(cq.Compound.makeCompound([body.val(), top.val(), spacer.val(), ring.val()])),
                         str(here / "endcap_j2_assembly.step"))
