@@ -257,9 +257,9 @@ def build_whole():
         (J1_CENTRE_X + 7, GROMMET_Y + 7, CAP_Z1 + 0.1))).chamfer(0.3)
 
 
-def build_ring(feet=False):
+def build_ring(feet=()):
     """The bezel: skirt over the tube, web between the tube end and the cap, wall round the cap's edge.
-    feet=True adds the M5 mounting feet."""
+    feet: the sides (-1 = -X, +1 = +X) to add an M5 mounting foot to."""
     ring = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
@@ -267,20 +267,19 @@ def build_ring(feet=False):
         .extrude(SKIRT_DEPTH + CAP_Z1)
     )
     x_side, y_bot, zl = BEZEL_W / 2, -BEZEL_H / 2, SKIRT_DEPTH + CAP_Z1
-    if feet:
-        for sx in (-1, 1):
-            # From inside the ring's outline (filling the rounded corner) out to FOOT_LEN past its side;
-            # the pockets cut below take back anything inside the ring.
-            x0, x1 = x_side - BEZEL_R, x_side + FOOT_LEN
-            foot = box(min(sx * x0, sx * x1), max(sx * x0, sx * x1), y_bot, y_bot + FOOT_T, -SKIRT_DEPTH, CAP_Z1)
-            g = FOOT_GUSSET
-            gusset = (cq.Workplane("XY").workplane(offset=-SKIRT_DEPTH)
-                      .polyline([(sx * (x_side - 0.5), y_bot + FOOT_T - 0.01), (sx * (x_side + g), y_bot + FOOT_T - 0.01),
-                                 (sx * (x_side - 0.5), y_bot + FOOT_T + g + 0.5)]).close().extrude(zl))
-            hole = (cq.Workplane("XZ").workplane(offset=-(y_bot - 1))          # XZ normal is -Y
-                    .center(sx * (x_side + FOOT_HOLE_FROM_RING), (CAP_Z1 - SKIRT_DEPTH) / 2)
-                    .circle(FOOT_HOLE_D / 2).extrude(-(FOOT_T + 2)))          # up (+Y)
-            ring = ring.union(foot).union(gusset).cut(hole)
+    for sx in feet:
+        # From inside the ring's outline (filling the rounded corner) out to FOOT_LEN past its side;
+        # the pockets cut below take back anything inside the ring.
+        x0, x1 = x_side - BEZEL_R, x_side + FOOT_LEN
+        foot = box(min(sx * x0, sx * x1), max(sx * x0, sx * x1), y_bot, y_bot + FOOT_T, -SKIRT_DEPTH, CAP_Z1)
+        g = FOOT_GUSSET
+        gusset = (cq.Workplane("XY").workplane(offset=-SKIRT_DEPTH)
+                  .polyline([(sx * (x_side - 0.5), y_bot + FOOT_T - 0.01), (sx * (x_side + g), y_bot + FOOT_T - 0.01),
+                             (sx * (x_side - 0.5), y_bot + FOOT_T + g + 0.5)]).close().extrude(zl))
+        hole = (cq.Workplane("XZ").workplane(offset=-(y_bot - 1))          # XZ normal is -Y
+                .center(sx * (x_side + FOOT_HOLE_FROM_RING), (CAP_Z1 - SKIRT_DEPTH) / 2)
+                .circle(FOOT_HOLE_D / 2).extrude(-(FOOT_T + 2)))          # up (+Y)
+        ring = ring.union(foot).union(gusset).cut(hole)
     skirt_pocket = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
@@ -356,8 +355,8 @@ def build():
     return body, top, build_spacer(), build_ring()
 
 
-def build_mount_ring():
-    return build_ring(feet=True)
+def build_mount_ring(sides=(-1, 1)):
+    return build_ring(feet=sides)
 
 
 if __name__ == "__main__":
@@ -371,7 +370,8 @@ if __name__ == "__main__":
         print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {part.val().Volume():.0f} mm^3, "
               f"solids {len(part.solids().vals())}")
     ring_m = build_mount_ring()
-    for name, part in (("endcap_j1_ring_mount", ring_m),):
+    ring_m1 = build_mount_ring(sides=(1,))                   # one foot, on the +X side (right, seen from outside)
+    for name, part in (("endcap_j1_ring_mount", ring_m), ("endcap_j1_ring_mount1", ring_m1)):
         cq.exporters.export(part, str(here / f"{name}.step"))
         cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = part.val().BoundingBox()
