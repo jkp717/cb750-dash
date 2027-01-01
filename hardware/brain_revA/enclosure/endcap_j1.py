@@ -35,8 +35,9 @@ What it does:
   its crossbar along the top edge sits on shoulders of the body, and an M2.6 screw down through each end
   of the crossbar threads straight into a pilot hole in the body (no inserts). The screw heads sit in
   counterbores, below the top edge. The vertical faces (the slot walls and the crossbar ends) are lap
-  joints: the outer half of the top piece reaches 1 mm further sideways and lies over a ledge on the
-  inner half of the body, so the joint line steps halfway through. The horizontal faces are plain.
+  joints: the inner half of the top piece reaches 1 mm further sideways, under a flap on the outer half
+  of the body, so the joint line steps halfway through. When the tube screws pull the body onto the
+  tube, the flaps press the top piece against the tube end. The horizontal faces are plain.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
 local, see ../datasheets.md). Board sizes are from ../cb750_brain.kicad_pcb.
@@ -91,6 +92,7 @@ GROMMET_PANEL_HOLE = 11.7                     # 7/16" (11.11) + print allowance 
 GROMMET_PANEL_T = 1.6                         # 1/16"
 GROMMET_FLANGE_T = 3.2                        # each flange (assumed; overall height about 8 mm)
 GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: radial and axial
+BACK_HOLE_D = GROMMET_ID + 0.7                # hole in the inner web, behind the grommet (same centre)
 INNER_WEB_T = 2.6                             # thick enough that the plate takes the join screws' counterbores
 
 # Removable top piece (a T): everything above the grommet axis within the pocket's width (full depth,
@@ -99,10 +101,13 @@ TOP_HALF_W = None                             # set below: pocket radius, so the
 BAR_HALF_W = 16.0                             # crossbar reaches this far either side of the grommet axis
 BAR_Y0 = 7.0                                  # crossbar from here up to the top edge (5.55 tall)
 SPLIT_GAP = 0.1                               # clearance between top piece and body, each face
-# Lap joint on the vertical faces only (slot walls, crossbar ends): the top piece's outer half (outside
-# mid-plate) reaches LAP_W further sideways over a ledge on the body's inner half. All the faces run
-# along Y, so the top piece still drops in. SPLIT_GAP clearance on every face of the lap.
+# Lap joint on the vertical faces only (slot walls, crossbar ends): the top piece's inner half (inside
+# mid-plate) reaches LAP_W further sideways, under a flap on the body's outer half. Tightening the tube
+# screws pulls the body towards the tube, so the flaps clamp the top piece against the tube end. All the
+# faces run along Y, so the top piece still drops in. SPLIT_GAP clearance on the sideways faces; none on
+# the lap face itself, so it clamps (raise LAP_PRELOAD to make the top piece stand proud into the flaps).
 LAP_W = 1.0
+LAP_PRELOAD = 0.0
 # Join screws: M2.6 x 10 round head Phillips (a machine screw cutting its own thread), driven down (-Y)
 # from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness. The heads
 # sit in counterbores in the crossbar, just below the top edge.
@@ -216,7 +221,7 @@ def build_whole():
 
     # Grommet: bore in the inner web, pocket for the inner flange, panel hole in the outer web.
     wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
-    bore = wp.workplane(offset=-0.01).circle(GROMMET_ID / 2).extrude(INNER_WEB_T + 0.02)
+    bore = wp.workplane(offset=-0.01).circle(BACK_HOLE_D / 2).extrude(INNER_WEB_T + 0.02)
     pocket = wp.workplane(offset=INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)
     panel = wp.workplane(offset=INNER_WEB_T + POCKET_T - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
     body = body.cut(bore).cut(pocket).cut(panel)
@@ -259,8 +264,9 @@ def build():
     whole = build_whole()
     g = SPLIT_GAP
     # Sideways growth only: laps on the vertical faces, none on the shoulders.
-    flap = whole.intersect(top_region(LAP_W, 0).cut(top_region()).intersect(box(-60, 60, -60, 60, LAP_Z, 60)))
-    ledge_cut = top_region(LAP_W + g, g).intersect(box(-60, 60, -60, 60, LAP_Z - g, 60))
+    zl = LAP_Z + LAP_PRELOAD
+    flap = whole.intersect(top_region(LAP_W, 0).cut(top_region()).intersect(box(-60, 60, -60, 60, -60, zl)))
+    ledge_cut = top_region(LAP_W + g, g).intersect(box(-60, 60, -60, 60, -60, zl))
     top = whole.intersect(top_region()).union(flap)
     body = whole.cut(top_region(g)).cut(ledge_cut)
     z = PLATE_T / 2

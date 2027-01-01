@@ -17,7 +17,7 @@ The J2-end (antenna) cap is not designed yet.
 **Body** (C-shaped):
 - The plate has the bezel's outline. A 3 mm skirt fits over the tube end. Two countersunk holes take Hammond's screws into the tube's screw channels.
 - **Grommet seat:** the lower half of the seat for a standard rubber grommet: 5/16" ID × 5/8" OD, for a 7/16" hole in a 1/16" panel (e.g. Lawson 3430).
-  - The grommet's inner flange won't fit above the spacer, so it sits in a pocket inside a thicker plate (7.7 mm). From the outside in: a 1/16" outer web with an 11.7 mm hole for the grommet (7/16" is 11.1 mm; 11.2 mm printed too tight), the pocket, then a 2.6 mm inner web with a hole the size of the grommet's bore.
+  - The grommet's inner flange won't fit above the spacer, so it sits in a pocket inside a thicker plate (7.7 mm). From the outside in: a 1/16" outer web with an 11.7 mm hole for the grommet (7/16" is 11.1 mm; 11.2 mm printed too tight), the pocket, then a 2.6 mm inner web with an 8.6 mm hole (the grommet's 7.9 mm bore plus 0.7 mm) on the same centre.
   - The screw holes are counterbored, so the tube screws still reach as far into the tube.
 
 **Spacer** (a separate part, not joined to the cap):
@@ -38,11 +38,12 @@ The J2-end (antenna) cap is not designed yet.
   - The pilot holes run down the middle of the plate's thickness and take screws up to 12 mm long.
   - The heads sit in 5.4 mm counterbores, 2.2 mm deep, so they end up about 0.2 mm below the top edge. This assumes a 5.0 mm × 2.0 mm head: measure yours and set `JOIN_HEAD_D` and `JOIN_HEAD_H`. The inner web was thickened by 1 mm to leave 1.15 mm walls either side of the counterbores.
   - For M2.3 or M3 screws, change `JOIN_PILOT_D` (about 1.9 mm for M2.3, 2.5 mm for M3) and `JOIN_CLEAR_D`.
-- **Lap joint:** only on the vertical faces, up both slot walls and up both ends of the crossbar. The outer half of the top piece reaches 1 mm further sideways and lies over a ledge on the inner half of the body, so the joint line steps halfway through the plate. The shoulders and the slot bottom are plain.
+- **Lap joint:** only on the vertical faces, up both slot walls and up both ends of the crossbar. The inner half of the top piece reaches 1 mm further sideways, under a flap on the outer half of the body, so the joint line steps halfway through the plate. The shoulders and the slot bottom are plain.
+  - When the tube screws pull the body onto the tube, the flaps press the top piece against the tube end, squeezing the joint shut. The lap face has no designed clearance for this; if it doesn't clamp on your print, raise `LAP_PRELOAD` (e.g. 0.1) so the top piece stands slightly proud into the flaps.
   - It helps seal the joint: there is no straight path through.
   - All the lap faces run up and down, so the top piece drops straight in and lifts straight out.
-  - From outside, the joint line on the face is 1 mm further out than the edge of the slot behind it.
-- 0.1 mm clearance to the body on every face.
+  - From outside, the joint line follows the slot edge; on the inner face it is 1 mm further out.
+- 0.1 mm clearance to the body on every other face.
 
 **Taking the cap off without de-pinning the plug:**
 1. Remove the two tube screws and the two screws on the top edge, and lift off the top piece.
