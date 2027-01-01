@@ -36,14 +36,14 @@ Four parts, laid out like Hammond's own end: a ring (the bezel) over the tube en
 **Ring** (the bezel):
 - 46.6 × 27.1 mm: Hammond's bezel outline (44.6 × 25.1 mm) grown 1 mm each side, for strength in ASA. A 3 mm skirt, 1.9 mm thick, fits over the tube end.
 - A 1.6 mm web sits between the tube end and the cap. Its opening matches the tube's inside, with bosses round the two tube screws. The board's edge stops against it.
-- A 2.5 mm wall round the cap's edge, flush with the cap's outer face. It holds the cap pieces in place sideways and up and down, and covers the top piece's screw heads.
+- A 2.5 mm wall round the cap's edge (1.4 mm at the notches for the cap's bulges at the tube screws), flush with the cap's outer face. It holds the cap pieces in place sideways and up and down, and covers the top piece's screw heads.
 - The tube screws pass through the cap and then the web, so tightening them clamps cap and ring to the tube, as on Hammond's end. Hammond's bezel is 1.4 mm web, 1.1 mm wall and 0.9 mm skirt; these are thicker for ASA.
 - Or use one of the mounting rings above: same ring with M5 feet.
 - **The ring is a closed loop round the wire bundle.** Thread it onto the bundle before soldering the wires to J1, or before pinning them into the plug. After that it stays on the harness: when the cap is off, it slides loose along the wires.
 
 **Cap body** (C-shaped):
 - A 7.7 mm plate, 41.3 × 21.8 mm, sitting in the ring on its web. Two countersunk holes take Hammond's screws into the tube's screw channels.
-  - The screw holes are counterbored above the countersinks, The screw heads sit 4.65 mm below the plate's outer face (the countersinks' tops are 3.05 mm above its inner face), so the screws reach about 1.6 mm less far into the tube than through Hammond's plate: Hammond's 8 mm screws still bite about 3.3 mm into the screw channels. 10 mm screws of the same type bring that back to about 5 mm. The counterbores break through the plate's side edges; the ring's wall closes them, and the screw heads (5.45 mm) clear it.
+  - The screw holes are counterbored above the countersinks. The screw heads sit 4.65 mm below the plate's outer face (the countersinks' tops are 3.05 mm above its inner face), so the screws reach about 1.6 mm less far into the tube than through Hammond's plate: Hammond's 8 mm screws still bite about 3.3 mm into the screw channels. 10 mm screws of the same type bring that back to about 5 mm. The counterbores (6.3 mm) are fully enclosed: the plate's side edge has a round bulge at each screw (1.1 mm proud) leaving a 0.8 mm wall round the counterbore, and the bulge sits in a matching notch in the ring's wall.
 - **Grommet seat:** the lower half of the seat for a standard rubber grommet: 5/16" ID × 5/8" OD, for a 7/16" hole in a 1/16" panel (e.g. Lawson 3430).
   - The grommet's inner flange won't fit above the spacer, so it sits in a pocket inside the thick plate. From the outside in: a 1/16" outer web with an 11.7 mm hole for the grommet (7/16" is 11.1 mm; 11.2 mm printed too tight), the pocket, then a 2.6 mm inner web with an 8.6 mm hole (the grommet's 7.9 mm bore plus 0.7 mm) on the same centre.
 

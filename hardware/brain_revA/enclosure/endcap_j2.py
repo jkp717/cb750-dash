@@ -32,7 +32,7 @@ from pathlib import Path
 import cadquery as cq
 
 import endcap_j1 as j1
-from endcap_j1 import (box, build_ring, rounded_rect, screw_holes,
+from endcap_j1 import (box, build_ring, cap_plate, rounded_rect, screw_holes,
                        CAP_W, CAP_H, CAP_R, CAP_Z0, CAP_Z1, PLATE_T, RING_CLEAR, SCREW_X, SCREW_Y, CSK_D, SCREW_HOLE_D,
                        SPACER_BOTTOM, TROUGH_Y, TOP_EDGE_Y, JOIN_SEAT_Y, LAP_Z, LAP_W, LAP_PRELOAD, SPLIT_GAP,
                        BAR_Y0, JOIN_CLEAR_D, JOIN_PILOT_D, JOIN_CBORE_D, JOIN_PILOT_BOTTOM_Y, JOIN_SCREW_LEN,
@@ -139,8 +139,7 @@ def build_spacer():
 
 
 def build_whole():
-    body = (cq.Workplane("XY").workplane(offset=CAP_Z0).placeSketch(rounded_rect(CAP_W, CAP_H, CAP_R)).extrude(PLATE_T))
-    body = body.cut(screw_holes())
+    body = cap_plate().cut(screw_holes())
     wp = cq.Workplane("XY").center(GROMMET_X, GROMMET_Y)
     bore = wp.workplane(offset=CAP_Z0 - 0.01).circle(BACK_HOLE_D / 2).extrude(INNER_WEB_T + 0.02)
     pocket = wp.workplane(offset=CAP_Z0 + INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)

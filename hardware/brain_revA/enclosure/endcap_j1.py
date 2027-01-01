@@ -19,8 +19,8 @@ What it does (laid out like Hammond's end: a bezel over the tube end with a plat
   the cap's edge, flush with its outer face. The tube screws go through the cap and the web, so they clamp
   both to the tube; the wall holds the cap pieces in place. The ring is a closed loop round the wires.
 - Cap: a plate inside the ring, on its web, with two countersunk screw holes into the tube's screw
-  channels (counterbored above, so the screws still reach about as far; the counterbores break through
-  the plate's side edges and the ring's wall closes them).
+  channels (counterbored above; a round bulge on each side edge keeps a wall all round the counterbores,
+  sitting in a notch in the ring's wall).
 - A standard rubber grommet (5/16" ID, 5/8" OD, 7/16" panel hole, 1/16" panel) for the wires. Its inner
   flange is too big for the space above the spacer, so the plate is thick and the inner flange sits in
   a pocket inside it: outer web 1/16" thick with the 7/16" hole, the pocket, then an inner web with a hole
@@ -97,6 +97,10 @@ FOOT_GUSSET = 1.5                             # 45 degree gusset between the foo
 SCREW_SEAT_Z = RING_WEB_T + 3.05              # countersink's top: cone (1.05 deep) 2.0 above the cap's inner face
 SCREW_HOLE_D = 3.8                            # clearance for the 3.5 mm screw
 CSK_D = 5.9                                   # countersink (head 5.45)
+CBORE_R = CSK_D / 2 + 0.2                     # counterbore above the countersink
+CAP_LOBE_R = CBORE_R + 0.8                    # round bulge on the cap's side edge at each tube screw: 0.8 mm
+                                              # wall round the counterbore (the plate's straight edge alone is
+                                              # 0.3 mm short); the ring's wall has a matching notch
 
 SPACER_W = TIE_SLOT_PITCH - TIE_SLOT_W         # 10.6: sides flush with the tie slots' inner edges
 SPACER_LEN = 6.0                              # from the tube end face into the tube
@@ -168,9 +172,7 @@ assert PAD_EDGE_FROM_BOARD_END - SPACER_LEN >= 1.0
 assert LIP_Z0 + LIP_T <= SPACER_LEN - SPACER_EDGE_R + 1e-9
 assert GROMMET_Y + POCKET_D / 2 <= TOP_EDGE_Y - 1.0           # >= 1 mm wall above the pocket
 assert SCREW_SEAT_Z - (CSK_D - SCREW_HOLE_D) / 2 >= CAP_Z0 + 0.5   # countersink within the cap
-# The counterbores above the countersinks break through the cap's side edges; the ring's wall closes them.
-assert SCREW_X + SCREW_HOLE_D / 2 + 0.8 <= CAP_W / 2                 # wall outside the shank hole
-assert SCREW_X + SCREW_HEAD_D / 2 + 0.2 <= CAP_W / 2 + RING_CLEAR     # head clears the ring's wall
+assert SCREW_X + CAP_LOBE_R + RING_CLEAR + 1.2 <= RING_W / 2         # ring's wall at the notch
 assert FOOT_HOLE_FROM_RING - M5_HEAD_D / 2 - FOOT_GUSSET >= 0.5            # M5 head clears the gusset
 assert FOOT_LEN - FOOT_HOLE_FROM_RING - FOOT_HOLE_D / 2 >= 3.0             # wall beyond the M5 hole
 assert SKIRT_DEPTH + CAP_Z1 - M5_HEAD_D >= 3.0                             # foot wider than the head
@@ -191,6 +193,19 @@ def rounded_rect(w, h, r):
     return cq.Sketch().rect(w, h).vertices().fillet(r)
 
 
+def cap_plate(grow=0.0, z0=None, h=None):
+    """The cap plate's outline (rounded rectangle plus a round bulge at each tube screw), extruded; grow
+    enlarges it all round (the ring's pocket)."""
+    z0 = CAP_Z0 if z0 is None else z0
+    h = PLATE_T if h is None else h
+    plate = (cq.Workplane("XY").workplane(offset=z0)
+             .placeSketch(rounded_rect(CAP_W + 2 * grow, CAP_H + 2 * grow, CAP_R + grow)).extrude(h))
+    for x in (-SCREW_X, SCREW_X):
+        plate = plate.union(cq.Workplane("XY").workplane(offset=z0).center(x, SCREW_Y)
+                            .circle(CAP_LOBE_R + grow).extrude(h))
+    return plate
+
+
 def screw_holes():
     """Through holes (cap and ring web) with the countersink seated SCREW_SEAT_Z above the tube end,
     counterbored above that to the cap's face."""
@@ -201,7 +216,7 @@ def screw_holes():
         cone = cq.Solid.makeCone(SCREW_HOLE_D / 2, CSK_D / 2, h, cq.Vector(x, SCREW_Y, SCREW_SEAT_Z - h))
         c = c.union(cq.Workplane().add(cone))
         c = c.union(cq.Workplane("XY").workplane(offset=SCREW_SEAT_Z).center(x, SCREW_Y)
-                    .circle(CSK_D / 2 + 0.2).extrude(CAP_Z1 - SCREW_SEAT_Z + 0.01))
+                    .circle(CBORE_R).extrude(CAP_Z1 - SCREW_SEAT_Z + 0.01))
         cut = c if cut is None else cut.union(c)
     return cut
 
@@ -242,13 +257,7 @@ def funnel_spacer():
 
 def build_whole():
     """The cap (without the ring or spacer) in one piece, before splitting."""
-    body = (
-        cq.Workplane("XY")
-        .workplane(offset=CAP_Z0)
-        .placeSketch(rounded_rect(CAP_W, CAP_H, CAP_R))
-        .extrude(PLATE_T)
-    )
-    body = body.cut(screw_holes())
+    body = cap_plate().cut(screw_holes())
 
     # Grommet: hole in the inner web, pocket for the inner flange, panel hole in the outer web.
     wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
@@ -290,12 +299,7 @@ def build_ring(feet=()):
         .placeSketch(rounded_rect(TUBE_W + 2 * SKIRT_CLEAR, TUBE_H + 2 * SKIRT_CLEAR, TUBE_R + SKIRT_CLEAR))
         .extrude(SKIRT_DEPTH)
     )
-    cap_pocket = (
-        cq.Workplane("XY")
-        .workplane(offset=CAP_Z0)
-        .placeSketch(rounded_rect(CAP_W + 2 * RING_CLEAR, CAP_H + 2 * RING_CLEAR, CAP_R + RING_CLEAR))
-        .extrude(PLATE_T + 0.01)
-    )
+    cap_pocket = cap_plate(RING_CLEAR, CAP_Z0, PLATE_T + 0.01)
     opening = cq.Workplane("XY").workplane(offset=-0.01).placeSketch(rounded_rect(TUBE_IN_W, TUBE_IN_H, 0.5)) \
         .extrude(CAP_Z0 + 0.02)
     for x in (-SCREW_X, SCREW_X):
