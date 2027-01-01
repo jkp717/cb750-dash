@@ -82,6 +82,14 @@ RING_WALL_T = 1.5
 RING_CLEAR = 0.15                             # cap edge to ring wall, per side
 RING_BOSS_R = 3.3                             # web round each tube screw
 TUBE_IN_W, TUBE_IN_H = 35.5, 20.0             # tube inside (walls at X +/-17.75, floor/ceiling Y +/-10)
+# Mounting feet (the _mount ring only): one each side at the bottom, flush with the ring's bottom face,
+# for M5 socket-head bolts going down (-Y) into a bracket or plate under the enclosure.
+FOOT_LEN = 13.0                               # out from the ring's side
+FOOT_T = 6.0                                  # thickness (Y) under the bolt head
+FOOT_HOLE_D = 5.5                             # M5 clearance
+FOOT_HOLE_FROM_RING = 6.5                     # hole centre out from the ring's side
+M5_HEAD_D = 8.5                               # socket head (ISO 4762), for clearance checks
+FOOT_GUSSET = 1.5                             # 45 degree gusset between the foot's top and the ring's side
 SCREW_SEAT_Z = RING_WEB_T + 1.55              # countersink's top: cone (1.05 deep) 0.5 above the cap's inner face
 SCREW_HOLE_D = 3.8                            # clearance for the 3.5 mm screw
 CSK_D = 5.9                                   # countersink (head 5.45)
@@ -159,6 +167,9 @@ assert SCREW_SEAT_Z - (CSK_D - SCREW_HOLE_D) / 2 >= CAP_Z0 + 0.5   # countersink
 # The counterbores above the countersinks break through the cap's side edges; the ring's wall closes them.
 assert SCREW_X + SCREW_HOLE_D / 2 + 0.8 <= CAP_W / 2                 # wall outside the shank hole
 assert SCREW_X + SCREW_HEAD_D / 2 + 0.2 <= CAP_W / 2 + RING_CLEAR     # head clears the ring's wall
+assert FOOT_HOLE_FROM_RING - M5_HEAD_D / 2 - FOOT_GUSSET >= 0.5            # M5 head clears the gusset
+assert FOOT_LEN - FOOT_HOLE_FROM_RING - FOOT_HOLE_D / 2 >= 3.0             # wall beyond the M5 hole
+assert SKIRT_DEPTH + CAP_Z1 - M5_HEAD_D >= 3.0                             # foot wider than the head
 assert J1_CENTRE_X + POCKET_D / 2 < SCREW_X - CSK_D / 2 - 1.0
 for x in JOIN_SCREW_X:
     d = abs(x - J1_CENTRE_X)
@@ -246,14 +257,30 @@ def build_whole():
         (J1_CENTRE_X + 7, GROMMET_Y + 7, CAP_Z1 + 0.1))).chamfer(0.3)
 
 
-def build_ring():
-    """The bezel: skirt over the tube, web between the tube end and the cap, wall round the cap's edge."""
+def build_ring(feet=False):
+    """The bezel: skirt over the tube, web between the tube end and the cap, wall round the cap's edge.
+    feet=True adds the M5 mounting feet."""
     ring = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
         .placeSketch(rounded_rect(BEZEL_W, BEZEL_H, BEZEL_R))
         .extrude(SKIRT_DEPTH + CAP_Z1)
     )
+    x_side, y_bot, zl = BEZEL_W / 2, -BEZEL_H / 2, SKIRT_DEPTH + CAP_Z1
+    if feet:
+        for sx in (-1, 1):
+            # From inside the ring's outline (filling the rounded corner) out to FOOT_LEN past its side;
+            # the pockets cut below take back anything inside the ring.
+            x0, x1 = x_side - BEZEL_R, x_side + FOOT_LEN
+            foot = box(min(sx * x0, sx * x1), max(sx * x0, sx * x1), y_bot, y_bot + FOOT_T, -SKIRT_DEPTH, CAP_Z1)
+            g = FOOT_GUSSET
+            gusset = (cq.Workplane("XY").workplane(offset=-SKIRT_DEPTH)
+                      .polyline([(sx * (x_side - 0.5), y_bot + FOOT_T - 0.01), (sx * (x_side + g), y_bot + FOOT_T - 0.01),
+                                 (sx * (x_side - 0.5), y_bot + FOOT_T + g + 0.5)]).close().extrude(zl))
+            hole = (cq.Workplane("XZ").workplane(offset=-(y_bot - 1))          # XZ normal is -Y
+                    .center(sx * (x_side + FOOT_HOLE_FROM_RING), (CAP_Z1 - SKIRT_DEPTH) / 2)
+                    .circle(FOOT_HOLE_D / 2).extrude(-(FOOT_T + 2)))          # up (+Y)
+            ring = ring.union(foot).union(gusset).cut(hole)
     skirt_pocket = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
@@ -329,11 +356,22 @@ def build():
     return body, top, build_spacer(), build_ring()
 
 
+def build_mount_ring():
+    return build_ring(feet=True)
+
+
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     body, top, spacer, ring = build()
     for name, part in (("endcap_j1_body", body), ("endcap_j1_top", top), ("endcap_j1_spacer", spacer),
                        ("endcap_j1_ring", ring)):
+        cq.exporters.export(part, str(here / f"{name}.step"))
+        cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+        bb = part.val().BoundingBox()
+        print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {part.val().Volume():.0f} mm^3, "
+              f"solids {len(part.solids().vals())}")
+    ring_m = build_mount_ring()
+    for name, part in (("endcap_j1_ring_mount", ring_m),):
         cq.exporters.export(part, str(here / f"{name}.step"))
         cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = part.val().BoundingBox()
