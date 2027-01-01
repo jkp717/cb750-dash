@@ -1,43 +1,47 @@
 """
 J1 end cap for the brain board in a Hammond 1455D801 tube (replaces Hammond's bezel + end plate).
 
-    python endcap_j1.py   -> endcap_j1_body.stl/.step, endcap_j1_top.stl/.step,
+    python endcap_j1.py   -> endcap_j1_ring.stl/.step, endcap_j1_body.stl/.step, endcap_j1_top.stl/.step,
                              endcap_j1_spacer.stl/.step (print these)
-                             endcap_j1_assembly.step (all three in place, for viewing)
+                             endcap_j1_assembly.step (all four in place, for viewing)
 
 Needs CadQuery (pip install cadquery). All sizes in mm.
 
 Frame (same as Hammond's STEP model): tube axis = Z, the tube end face at Z = 0, outside towards +Z.
 X = across the tube, Y = up (component side of the board). Seen from outside the cap, +X is to the right.
-The board sits in the tube's lowest slot, component side up, J1 end towards this cap.
+The board sits in the tube's lowest slot, component side up, J1 end towards this cap, its edge at Z = 0.
 
-What it does:
-- Plate with the bezel's outline, a skirt over the outside of the tube end (like Hammond's bezel) to
-  locate it, and two countersunk screw holes into the tube's screw channels.
+What it does (laid out like Hammond's end: a bezel over the tube end with a plate inside it):
+- Ring (the bezel): the bezel's outline, a skirt over the outside of the tube end, a web between the tube
+  end and the cap (opening the size of the tube's inside, bosses round the tube screws), and a wall round
+  the cap's edge, flush with its outer face. The tube screws go through the cap and the web, so they clamp
+  both to the tube; the wall holds the cap pieces in place. The ring is a closed loop round the wires.
+- Cap: a plate inside the ring, on its web, with two countersunk screw holes into the tube's screw
+  channels (counterbored above, so the screws still reach about as far; the counterbores break through
+  the plate's side edges and the ring's wall closes them).
 - A standard rubber grommet (5/16" ID, 5/8" OD, 7/16" panel hole, 1/16" panel) for the wires. Its inner
-  flange is too big for the space above the spacer, so the plate is thicker and the inner flange sits in
+  flange is too big for the space above the spacer, so the plate is thick and the inner flange sits in
   a pocket inside it: outer web 1/16" thick with the 7/16" hole, the pocket, then an inner web with a hole
-  the size of the grommet's bore. The screw holes are counterbored so the screws still reach as far.
-- A separate spacer that sits inside the tube on the top of the PCB, against the cap's inner face, spanning the full width between J1's
-  two cable-tie slots (its sides line up with the slots' inner edges), stopping short of the solder pads.
-  Its top is a funnel: a half-pipe matching the grommet bore at the plate, opening out towards the pads,
-  with the trough bottom level with the bore bottom all the way. The side walls have one flat top, as
-  high as the far end allows while leaving a rim. The wires lie in it; the cable tie goes
-  through the two slots and round the wires, the spacer and the board, which holds the spacer in place.
-  It is not joined to the cap, so the cap comes off without cutting the tie.
-- A lip on each side of the spacer, just past the far end of the tie slot, keeps the strap in place; the
-  plate's inner face closes the near end, so each strap runs in a channel. The lips assume the board is
-  pushed against the cap's inner face when it is tied.
+  a little bigger than the grommet's bore.
 - The cap is two parts, so it comes off the wires without de-pinning the plug: a C-shaped body (both tube
-  screws, the skirt, the lower half of the grommet seat) and a removable top piece (the part
-  above the grommet's centre line, as wide as the grommet pocket). With the top piece out, the grommet
-  lifts out of the body with the wires still in it; it does not need slitting. The top piece is a T:
-  its crossbar along the top edge sits on shoulders of the body, and an M2.6 screw down through each end
-  of the crossbar threads straight into a pilot hole in the body (no inserts). The screw heads sit in
-  counterbores, below the top edge. The vertical faces (the slot walls and the crossbar ends) are lap
-  joints: the inner half of the top piece reaches 1 mm further sideways, under a flap on the outer half
-  of the body, so the joint line steps halfway through. When the tube screws pull the body onto the
-  tube, the flaps press the top piece against the tube end. The horizontal faces are plain.
+  screws, the lower half of the grommet seat) and a removable top piece (the part above the grommet's
+  centre line, as wide as the grommet pocket). With the top piece out, the grommet lifts out of the body
+  with the wires still in it; it does not need slitting. The top piece is a T: its crossbar along the top
+  edge sits on shoulders of the body, and an M2.6 screw down through each end of the crossbar threads
+  straight into a pilot hole in the body (no inserts). The screw heads sit in counterbores, below the top
+  edge, under the ring's wall. The vertical faces (the slot walls and the crossbar ends) are lap joints:
+  the inner half of the top piece reaches 1 mm further sideways, under a flap on the outer half of the
+  body, so the joint line steps halfway through. When the tube screws pull the body onto the ring, the
+  flaps press the top piece onto the ring's web. The horizontal faces are plain.
+- A separate spacer on the top of the PCB, reaching past the board's edge through the ring's web to the
+  cap's inner face, spanning the full width between J1's two cable-tie slots (its sides line up with the
+  slots' inner edges), stopping short of the solder pads. Its top is a funnel: a half-pipe matching the
+  grommet bore at the cap, opening out towards the pads, with the trough bottom level with the bore
+  bottom all the way. The side walls have one flat top, as high as the far end allows while leaving a
+  rim. The wires lie in it; the cable tie goes through the two slots and round the wires, the spacer and
+  the board, which holds the spacer in place. It is not joined to the cap, so the cap comes off without
+  cutting the tie.
+- A lip on each side of the spacer, just past the far end of the tie slot, keeps the strap in place.
 
 Tube and screw sizes were measured from Hammond's 1455D801 STEP model (not included: Hammond's file stays
 local, see ../datasheets.md). Board sizes are from ../cb750_brain.kicad_pcb.
@@ -67,9 +71,18 @@ TIE_SLOT_FROM_BOARD_END = 0.7                 # slot runs 0.7 .. 3.7 mm in from 
 PAD_EDGE_FROM_BOARD_END = 7.2                 # first pad row at 8.2 mm, pads 2.0 mm across
 
 # ---- Cap design parameters ---------------------------------------------------------------------
-SCREW_SEAT_Z = 3.0                            # countersink's top 3 mm above the tube end (as Hammond's plate)
-SKIRT_DEPTH = 3.0                             # over the tube outside: Z -3 .. 0 (same as Hammond's bezel)
+SKIRT_DEPTH = 3.0                             # ring over the tube outside: Z -3 .. 0 (same as Hammond's bezel)
 SKIRT_CLEAR = 0.15                            # per side, skirt to tube
+# Ring (the bezel), as Hammond's: a web between the tube end and the cap (with bosses round the tube
+# screws), the skirt over the tube, and a wall round the cap's edge, flush with the cap's outer face.
+# The tube screws clamp cap and web to the tube; the wall holds the cap's edge. Thicker than Hammond's
+# (web 1.4, wall 1.1) for ASA.
+RING_WEB_T = 1.6
+RING_WALL_T = 1.5
+RING_CLEAR = 0.15                             # cap edge to ring wall, per side
+RING_BOSS_R = 3.3                             # web round each tube screw
+TUBE_IN_W, TUBE_IN_H = 35.5, 20.0             # tube inside (walls at X +/-17.75, floor/ceiling Y +/-10)
+SCREW_SEAT_Z = RING_WEB_T + 1.55              # countersink's top: cone (1.05 deep) 0.5 above the cap's inner face
 SCREW_HOLE_D = 3.8                            # clearance for the 3.5 mm screw
 CSK_D = 5.9                                   # countersink (head 5.45)
 
@@ -95,11 +108,10 @@ GROMMET_POCKET_CLEAR = 0.3                    # pocket over the inner flange: ra
 BACK_HOLE_D = GROMMET_ID + 0.7                # hole in the inner web, behind the grommet (same centre)
 INNER_WEB_T = 2.6                             # thick enough that the plate takes the join screws' counterbores
 
-# Removable top piece (a T): everything above the grommet axis within the pocket's width (full depth,
-# top skirt included), plus a crossbar along the top edge that sits on shoulders of the body.
+# Removable top piece (a T): everything above the grommet axis within the pocket's width, plus a crossbar along the top edge that sits on shoulders of the body.
 TOP_HALF_W = None                             # set below: pocket radius, so the grommet lifts out
 BAR_HALF_W = 16.0                             # crossbar reaches this far either side of the grommet axis
-BAR_Y0 = 7.0                                  # crossbar from here up to the top edge (5.55 tall)
+BAR_Y0 = 6.5                                  # crossbar from here up to the top edge
 SPLIT_GAP = 0.1                               # clearance between top piece and body, each face
 # Lap joint on the vertical faces only (slot walls, crossbar ends): the top piece's inner half (inside
 # mid-plate) reaches LAP_W further sideways, under a flap on the body's outer half. Tightening the tube
@@ -110,7 +122,7 @@ LAP_W = 1.0
 LAP_PRELOAD = 0.0
 # Join screws: M2.6 x 10 round head Phillips (a machine screw cutting its own thread), driven down (-Y)
 # from the top edge through the crossbar into a pilot hole in the body, at mid-plate thickness. The heads
-# sit in counterbores in the crossbar, just below the top edge.
+# sit in counterbores in the crossbar, just below the top edge (the ring's wall covers them).
 JOIN_SCREW_X = [J1_CENTRE_X - 11.4, J1_CENTRE_X + 11.4]
 JOIN_SCREW_LEN = 10.0
 JOIN_CLEAR_D = 3.0                            # M2.6 clearance through the crossbar
@@ -118,7 +130,7 @@ JOIN_PILOT_D = 2.2                            # M2.6 pilot in the body; about 1.
 JOIN_HEAD_D, JOIN_HEAD_H = 5.0, 2.0           # round head (measure yours)
 JOIN_CBORE_D = JOIN_HEAD_D + 0.4
 JOIN_CBORE_DEPTH = JOIN_HEAD_H + 0.2          # head 0.2 below the top edge
-JOIN_PILOT_BOTTOM_Y = -2.0                    # takes M2.6 x 10 (tip at Y +0.35) or x 12
+JOIN_PILOT_BOTTOM_Y = -3.5                    # takes M2.6 x 10 or x 12
 
 # ---- Derived -------------------------------------------------------------------------------------
 SPACER_BOTTOM = PCB_TOP_Y + SPACER_SEAT_GAP
@@ -128,15 +140,25 @@ POCKET_D = GROMMET_OD + 2 * GROMMET_POCKET_CLEAR
 POCKET_T = GROMMET_FLANGE_T + GROMMET_POCKET_CLEAR
 PLATE_T = INNER_WEB_T + POCKET_T + GROMMET_PANEL_T
 TOP_HALF_W = POCKET_D / 2
-LAP_Z = PLATE_T / 2                           # the lap's face
-TOP_EDGE_Y = BEZEL_H / 2
+CAP_Z0 = RING_WEB_T                           # cap's inner face (on the ring's web)
+CAP_Z1 = CAP_Z0 + PLATE_T                     # cap's outer face, flush with the ring
+CAP_W = BEZEL_W - 2 * (RING_WALL_T + RING_CLEAR)
+CAP_H = BEZEL_H - 2 * (RING_WALL_T + RING_CLEAR)
+CAP_R = BEZEL_R - (RING_WALL_T + RING_CLEAR)
+LAP_Z = CAP_Z0 + PLATE_T / 2                  # the lap's face
+TOP_EDGE_Y = CAP_H / 2
 JOIN_SEAT_Y = TOP_EDGE_Y - JOIN_CBORE_DEPTH   # under the screw heads
-LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the cap's inner face
+LIP_Z0 = TIE_SLOT_FROM_BOARD_END + TIE_SLOT_LEN + LIP_CLEAR  # 3.9: lip inner face, from the board edge
 
-# Board pushed against the cap's inner face (as tied): spacer ends 1.2 mm short of the pads, lips clear too.
+# Board edge at the tube end (Z = 0), against the ring's web, as tied: spacer ends 1.2 mm short of the
+# pads, lips clear too. The spacer reaches past the board edge to the cap's inner face.
 assert PAD_EDGE_FROM_BOARD_END - SPACER_LEN >= 1.0
 assert LIP_Z0 + LIP_T <= SPACER_LEN - SPACER_EDGE_R + 1e-9
-assert GROMMET_Y + POCKET_D / 2 <= BEZEL_H / 2 - 1.0          # >= 1 mm wall above the pocket
+assert GROMMET_Y + POCKET_D / 2 <= TOP_EDGE_Y - 1.0           # >= 1 mm wall above the pocket
+assert SCREW_SEAT_Z - (CSK_D - SCREW_HOLE_D) / 2 >= CAP_Z0 + 0.5   # countersink within the cap
+# The counterbores above the countersinks break through the cap's side edges; the ring's wall closes them.
+assert SCREW_X + SCREW_HOLE_D / 2 + 0.8 <= CAP_W / 2                 # wall outside the shank hole
+assert SCREW_X + SCREW_HEAD_D / 2 + 0.2 <= CAP_W / 2 + RING_CLEAR     # head clears the ring's wall
 assert J1_CENTRE_X + POCKET_D / 2 < SCREW_X - CSK_D / 2 - 1.0
 for x in JOIN_SCREW_X:
     d = abs(x - J1_CENTRE_X)
@@ -144,7 +166,7 @@ for x in JOIN_SCREW_X:
     assert d - JOIN_PILOT_D / 2 - TOP_HALF_W - LAP_W - SPLIT_GAP >= 0.8   # wall to the lap
     assert BAR_HALF_W - d - JOIN_CBORE_D / 2 >= 1.0                       # wall, counterbore to crossbar end
     assert (PLATE_T - JOIN_CBORE_D) / 2 >= 1.0                            # walls, counterbore to the faces
-    assert JOIN_SEAT_Y - BAR_Y0 >= 2.0                                    # crossbar under the heads
+    assert JOIN_SEAT_Y - BAR_Y0 >= 2.0 - 1e-9                                   # crossbar under the heads
     assert JOIN_SEAT_Y - JOIN_SCREW_LEN - JOIN_PILOT_BOTTOM_Y >= 1.0      # pilot deeper than the screw
     # pilot clear of the tube screw's counterbore (centre at SCREW_X, SCREW_Y)
     assert abs(abs(x) - SCREW_X) > CSK_D / 2 + 0.2 + JOIN_PILOT_D / 2 + 1.0
@@ -155,23 +177,24 @@ def rounded_rect(w, h, r):
 
 
 def screw_holes():
-    """Through holes with the countersink seated SCREW_SEAT_Z above the tube end, counterbored above that."""
+    """Through holes (cap and ring web) with the countersink seated SCREW_SEAT_Z above the tube end,
+    counterbored above that to the cap's face."""
     cut = None
     for x in (-SCREW_X, SCREW_X):
-        c = cq.Workplane("XY").workplane(offset=-0.01).center(x, SCREW_Y).circle(SCREW_HOLE_D / 2).extrude(PLATE_T + 0.02)
+        c = cq.Workplane("XY").workplane(offset=-0.01).center(x, SCREW_Y).circle(SCREW_HOLE_D / 2).extrude(CAP_Z1 + 0.02)
         h = (CSK_D - SCREW_HOLE_D) / 2                           # 90 degree countersink depth
         cone = cq.Solid.makeCone(SCREW_HOLE_D / 2, CSK_D / 2, h, cq.Vector(x, SCREW_Y, SCREW_SEAT_Z - h))
         c = c.union(cq.Workplane().add(cone))
         c = c.union(cq.Workplane("XY").workplane(offset=SCREW_SEAT_Z).center(x, SCREW_Y)
-                    .circle(CSK_D / 2 + 0.2).extrude(PLATE_T - SCREW_SEAT_Z + 0.01))
+                    .circle(CSK_D / 2 + 0.2).extrude(CAP_Z1 - SCREW_SEAT_Z + 0.01))
         cut = c if cut is None else cut.union(c)
     return cut
 
 
 def funnel_spacer():
-    """Spacer whose top is a funnel from the grommet bore (at Z = 0) out to the far end (Z = -SPACER_LEN).
-    Returns the solid and the wall-top height."""
-    L, cx, r0 = SPACER_LEN, J1_CENTRE_X, GROMMET_ID / 2
+    """Spacer whose top is a funnel from the grommet bore (at the cap's inner face, Z = CAP_Z0) out to the
+    far end (Z = -SPACER_LEN). Returns the solid and the wall-top height."""
+    L, cx, r0 = SPACER_LEN + CAP_Z0, J1_CENTRE_X, GROMMET_ID / 2   # built from Z = 0, moved up at the end
     r_at = lambda z: r0 + (FUNNEL_R_END - r0) * (-z / L)       # trough radius, linear along the spacer
     half_w = SPACER_W / 2 - FUNNEL_MIN_RIM
 
@@ -198,18 +221,38 @@ def funnel_spacer():
         .translate((cx, TROUGH_Y - R, -L - 0.1))
     cyl = cq.Workplane("YZ").workplane(offset=cx - SPACER_W / 2 - 1).center(TROUGH_Y - R, -L + R) \
         .circle(R).extrude(SPACER_W + 2)
-    sp = sp.cut(box.cut(cyl))
-    return sp, wall_top(-(LIP_Z0 + LIP_T))
+    sp = sp.cut(box.cut(cyl)).translate((0, 0, CAP_Z0))
+    return sp, wall_top(0)
 
 
 def build_whole():
-    """The cap (without the spacer) in one piece, before splitting."""
-    # Plate (Z 0 .. PLATE_T) and skirt (Z -SKIRT_DEPTH .. 0), one outline.
+    """The cap (without the ring or spacer) in one piece, before splitting."""
     body = (
+        cq.Workplane("XY")
+        .workplane(offset=CAP_Z0)
+        .placeSketch(rounded_rect(CAP_W, CAP_H, CAP_R))
+        .extrude(PLATE_T)
+    )
+    body = body.cut(screw_holes())
+
+    # Grommet: hole in the inner web, pocket for the inner flange, panel hole in the outer web.
+    wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
+    bore = wp.workplane(offset=CAP_Z0 - 0.01).circle(BACK_HOLE_D / 2).extrude(INNER_WEB_T + 0.02)
+    pocket = wp.workplane(offset=CAP_Z0 + INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)
+    panel = wp.workplane(offset=CAP_Z1 - GROMMET_PANEL_T - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
+    body = body.cut(bore).cut(pocket).cut(panel)
+    return body.faces(">Z").edges(cq.selectors.BoxSelector(
+        (J1_CENTRE_X - 7, GROMMET_Y - 7, CAP_Z1 - 0.1),
+        (J1_CENTRE_X + 7, GROMMET_Y + 7, CAP_Z1 + 0.1))).chamfer(0.3)
+
+
+def build_ring():
+    """The bezel: skirt over the tube, web between the tube end and the cap, wall round the cap's edge."""
+    ring = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
         .placeSketch(rounded_rect(BEZEL_W, BEZEL_H, BEZEL_R))
-        .extrude(SKIRT_DEPTH + PLATE_T)
+        .extrude(SKIRT_DEPTH + CAP_Z1)
     )
     skirt_pocket = (
         cq.Workplane("XY")
@@ -217,21 +260,26 @@ def build_whole():
         .placeSketch(rounded_rect(TUBE_W + 2 * SKIRT_CLEAR, TUBE_H + 2 * SKIRT_CLEAR, TUBE_R + SKIRT_CLEAR))
         .extrude(SKIRT_DEPTH)
     )
-    body = body.cut(skirt_pocket).cut(screw_holes())
-
-    # Grommet: bore in the inner web, pocket for the inner flange, panel hole in the outer web.
-    wp = cq.Workplane("XY").center(J1_CENTRE_X, GROMMET_Y)
-    bore = wp.workplane(offset=-0.01).circle(BACK_HOLE_D / 2).extrude(INNER_WEB_T + 0.02)
-    pocket = wp.workplane(offset=INNER_WEB_T).circle(POCKET_D / 2).extrude(POCKET_T)
-    panel = wp.workplane(offset=INNER_WEB_T + POCKET_T - 0.01).circle(GROMMET_PANEL_HOLE / 2).extrude(GROMMET_PANEL_T + 0.02)
-    body = body.cut(bore).cut(pocket).cut(panel)
-    return body.faces(">Z").edges(cq.selectors.BoxSelector(
-        (J1_CENTRE_X - 6, GROMMET_Y - 6, PLATE_T - 0.1),
-        (J1_CENTRE_X + 6, GROMMET_Y + 6, PLATE_T + 0.1))).chamfer(0.3)
+    cap_pocket = (
+        cq.Workplane("XY")
+        .workplane(offset=CAP_Z0)
+        .placeSketch(rounded_rect(CAP_W + 2 * RING_CLEAR, CAP_H + 2 * RING_CLEAR, CAP_R + RING_CLEAR))
+        .extrude(PLATE_T + 0.01)
+    )
+    opening = cq.Workplane("XY").workplane(offset=-0.01).placeSketch(rounded_rect(TUBE_IN_W, TUBE_IN_H, 0.5)) \
+        .extrude(CAP_Z0 + 0.02)
+    for x in (-SCREW_X, SCREW_X):
+        opening = opening.cut(cq.Workplane("XY").workplane(offset=-0.02).center(x, SCREW_Y)
+                              .circle(RING_BOSS_R).extrude(CAP_Z0 + 0.04))
+    ring = ring.cut(skirt_pocket).cut(cap_pocket).cut(opening)
+    for x in (-SCREW_X, SCREW_X):
+        ring = ring.cut(cq.Workplane("XY").workplane(offset=-0.05).center(x, SCREW_Y)
+                        .circle(SCREW_HOLE_D / 2).extrude(CAP_Z0 + 0.1))
+    return ring
 
 
 def build_spacer():
-    """Spacer from the cap's inner face (Z = 0) into the tube (towards -Z), resting on the board."""
+    """Spacer from the cap's inner face into the tube (towards -Z), resting on the board."""
     body, lip_top = funnel_spacer()
     for side in (-1, 1):
         lip = (
@@ -260,7 +308,7 @@ def top_region(gx=0.0, gy=None):
 
 
 def build():
-    """Returns (body, top, spacer), in place."""
+    """Returns (body, top, spacer, ring), in place."""
     whole = build_whole()
     g = SPLIT_GAP
     # Sideways growth only: laps on the vertical faces, none on the shoulders.
@@ -269,7 +317,7 @@ def build():
     ledge_cut = top_region(LAP_W + g, g).intersect(box(-60, 60, -60, 60, -60, zl))
     top = whole.intersect(top_region()).union(flap)
     body = whole.cut(top_region(g)).cut(ledge_cut)
-    z = PLATE_T / 2
+    z = LAP_Z
     for x in JOIN_SCREW_X:
         clear = cq.Solid.makeCylinder(JOIN_CLEAR_D / 2, 20, cq.Vector(x, BAR_Y0 - 0.01, z), cq.Vector(0, 1, 0))
         cbore = cq.Solid.makeCylinder(JOIN_CBORE_D / 2, 20, cq.Vector(x, JOIN_SEAT_Y, z), cq.Vector(0, 1, 0))
@@ -278,20 +326,21 @@ def build():
                                       cq.Vector(x, JOIN_PILOT_BOTTOM_Y, z), cq.Vector(0, 1, 0))
         top = top.cut(cq.Workplane().add(clear))
         body = body.cut(cq.Workplane().add(pilot))
-    return body, top, build_spacer()
+    return body, top, build_spacer(), build_ring()
 
 
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
-    body, top, spacer = build()
-    for name, part in (("endcap_j1_body", body), ("endcap_j1_top", top), ("endcap_j1_spacer", spacer)):
+    body, top, spacer, ring = build()
+    for name, part in (("endcap_j1_body", body), ("endcap_j1_top", top), ("endcap_j1_spacer", spacer),
+                       ("endcap_j1_ring", ring)):
         cq.exporters.export(part, str(here / f"{name}.step"))
         cq.exporters.export(part, str(here / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         bb = part.val().BoundingBox()
         print(f"{name}: {bb.xlen:.2f} x {bb.ylen:.2f} x {bb.zlen:.2f} mm, volume {part.val().Volume():.0f} mm^3, "
               f"solids {len(part.solids().vals())}")
-    cq.exporters.export(cq.Workplane().add(cq.Compound.makeCompound([body.val(), top.val(), spacer.val()])),
+    cq.exporters.export(cq.Workplane().add(cq.Compound.makeCompound([body.val(), top.val(), spacer.val(), ring.val()])),
                         str(here / "endcap_j1_assembly.step"))
     print(f"funnel: bore radius {GROMMET_ID / 2:.2f} at the plate -> {FUNNEL_R_END} at the far end, rim at least {FUNNEL_MIN_RIM} mm")
-    print(f"lips: strap channel {LIP_Z0:.1f} mm from the cap's inner face, {LIP_T} thick, stick out {LIP_OUT}")
+    print(f"lips: strap channel {LIP_Z0:.1f} mm from the board edge, {LIP_T} thick, stick out {LIP_OUT}")
     print(f"spacer {SPACER_W:.1f} wide x {SPACER_H:.1f} high x {SPACER_LEN:.1f} long, centre X {J1_CENTRE_X:+.2f}")
