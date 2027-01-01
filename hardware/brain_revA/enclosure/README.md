@@ -12,11 +12,11 @@
 | `endcap_j1_top.stl`, `.step` | Removable top piece of the cap: print this. |
 | `endcap_j1_spacer.stl`, `.step` | Wire spacer, tied to the board: print this. |
 | `endcap_j1_assembly.step` | All four parts in place, for viewing in CAD. |
-| `endcap_j2.py` | CadQuery model of the J2-end cap (so far the ring only). Imports `endcap_j1.py`. |
+| `endcap_j2.py` | CadQuery model of the J2-end cap (same design as J1; its notes list the differences). Imports `endcap_j1.py`. |
 | `endcap_j2_ring.stl`, `.step` | J2-end ring, plain. Identical to `endcap_j1_ring`. |
 | `endcap_j2_ring_mount1.stl`, `.step` | J2-end ring with one M5 mounting foot, on the left seen from outside the J2 end. |
-
-The J2-end (antenna) cap plate, top piece and spacer are not designed yet; they wait on measurements of the grommet (sold as 5/16", i.e. for a 5/16" panel hole).
+| `endcap_j2_body.stl`, `endcap_j2_top.stl`, `endcap_j2_spacer.stl` (and `.step`) | J2-end cap body, top piece and spacer. First version, not yet test-printed. |
+| `endcap_j2_assembly.step` | J2-end parts in place, for viewing in CAD. |
 
 ## Rings and mounting feet
 
