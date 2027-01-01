@@ -12,7 +12,7 @@ X = across the tube, Y = up (component side of the board). Seen from outside the
 The board sits in the tube's lowest slot, component side up, J1 end towards this cap, its edge at Z = 0.
 
 What it does (laid out like Hammond's end: a bezel over the tube end with a plate inside it):
-- Ring (the bezel): the bezel's outline, a skirt over the outside of the tube end, a web between the tube
+- Ring (the bezel): the bezel's outline grown 1 mm each side, a skirt over the outside of the tube end, a web between the tube
   end and the cap (opening the size of the tube's inside, bosses round the tube screws), and a wall round
   the cap's edge, flush with its outer face. The tube screws go through the cap and the web, so they clamp
   both to the tube; the wall holds the cap pieces in place. The ring is a closed loop round the wires.
@@ -53,7 +53,7 @@ import cadquery as cq
 
 # ---- Hammond 1455D801 tube (measured from Hammond's model) --------------------------------------
 TUBE_W, TUBE_H, TUBE_R = 42.5, 23.0, 4.0      # outside profile: rounded rectangle
-BEZEL_W, BEZEL_H, BEZEL_R = 44.6, 25.1, 5.05  # Hammond bezel outside; the cap keeps this outline
+BEZEL_W, BEZEL_H, BEZEL_R = 44.6, 25.1, 5.05  # Hammond bezel outside
 SLOT_BOTTOM_Y = -7.97                         # lowest card slot: Y -7.97 .. -6.17, out to X +/-19.75
 SCREW_X, SCREW_Y = 17.8, 0.0                  # screw channels
 SCREW_D, SCREW_HEAD_D = 3.5, 5.45             # Hammond screw: 3.5 shank, countersunk head ~5.5
@@ -77,8 +77,10 @@ SKIRT_CLEAR = 0.15                            # per side, skirt to tube
 # screws), the skirt over the tube, and a wall round the cap's edge, flush with the cap's outer face.
 # The tube screws clamp cap and web to the tube; the wall holds the cap's edge. Thicker than Hammond's
 # (web 1.4, wall 1.1) for ASA.
+RING_GROW = 1.0                               # ring outline this much bigger than Hammond's bezel, each side
+RING_W, RING_H, RING_R = BEZEL_W + 2 * RING_GROW, BEZEL_H + 2 * RING_GROW, BEZEL_R + RING_GROW   # 46.6 x 27.1
 RING_WEB_T = 1.6
-RING_WALL_T = 1.5
+RING_WALL_T = 1.5 + RING_GROW                 # 2.5; skirt 1.9 (Hammond's: wall 1.1, skirt 0.9)
 RING_CLEAR = 0.15                             # cap edge to ring wall, per side
 RING_BOSS_R = 3.3                             # web round each tube screw
 TUBE_IN_W, TUBE_IN_H = 35.5, 20.0             # tube inside (walls at X +/-17.75, floor/ceiling Y +/-10)
@@ -90,7 +92,7 @@ FOOT_HOLE_D = 5.5                             # M5 clearance
 FOOT_HOLE_FROM_RING = 6.5                     # hole centre out from the ring's side
 M5_HEAD_D = 8.5                               # socket head (ISO 4762), for clearance checks
 FOOT_GUSSET = 1.5                             # 45 degree gusset between the foot's top and the ring's side
-SCREW_SEAT_Z = RING_WEB_T + 1.55              # countersink's top: cone (1.05 deep) 0.5 above the cap's inner face
+SCREW_SEAT_Z = RING_WEB_T + 3.05              # countersink's top: cone (1.05 deep) 2.0 above the cap's inner face
 SCREW_HOLE_D = 3.8                            # clearance for the 3.5 mm screw
 CSK_D = 5.9                                   # countersink (head 5.45)
 
@@ -150,9 +152,9 @@ PLATE_T = INNER_WEB_T + POCKET_T + GROMMET_PANEL_T
 TOP_HALF_W = POCKET_D / 2
 CAP_Z0 = RING_WEB_T                           # cap's inner face (on the ring's web)
 CAP_Z1 = CAP_Z0 + PLATE_T                     # cap's outer face, flush with the ring
-CAP_W = BEZEL_W - 2 * (RING_WALL_T + RING_CLEAR)
-CAP_H = BEZEL_H - 2 * (RING_WALL_T + RING_CLEAR)
-CAP_R = BEZEL_R - (RING_WALL_T + RING_CLEAR)
+CAP_W = RING_W - 2 * (RING_WALL_T + RING_CLEAR)
+CAP_H = RING_H - 2 * (RING_WALL_T + RING_CLEAR)
+CAP_R = RING_R - (RING_WALL_T + RING_CLEAR)
 LAP_Z = CAP_Z0 + PLATE_T / 2                  # the lap's face
 TOP_EDGE_Y = CAP_H / 2
 JOIN_SEAT_Y = TOP_EDGE_Y - JOIN_CBORE_DEPTH   # under the screw heads
@@ -263,14 +265,14 @@ def build_ring(feet=()):
     ring = (
         cq.Workplane("XY")
         .workplane(offset=-SKIRT_DEPTH)
-        .placeSketch(rounded_rect(BEZEL_W, BEZEL_H, BEZEL_R))
+        .placeSketch(rounded_rect(RING_W, RING_H, RING_R))
         .extrude(SKIRT_DEPTH + CAP_Z1)
     )
-    x_side, y_bot, zl = BEZEL_W / 2, -BEZEL_H / 2, SKIRT_DEPTH + CAP_Z1
+    x_side, y_bot, zl = RING_W / 2, -RING_H / 2, SKIRT_DEPTH + CAP_Z1
     for sx in feet:
         # From inside the ring's outline (filling the rounded corner) out to FOOT_LEN past its side;
         # the pockets cut below take back anything inside the ring.
-        x0, x1 = x_side - BEZEL_R, x_side + FOOT_LEN
+        x0, x1 = x_side - RING_R, x_side + FOOT_LEN
         foot = box(min(sx * x0, sx * x1), max(sx * x0, sx * x1), y_bot, y_bot + FOOT_T, -SKIRT_DEPTH, CAP_Z1)
         g = FOOT_GUSSET
         gusset = (cq.Workplane("XY").workplane(offset=-SKIRT_DEPTH)

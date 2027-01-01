@@ -15,7 +15,7 @@
 | `endcap_j2.py` | CadQuery model of the J2-end cap (same design as J1; its notes list the differences). Imports `endcap_j1.py`. |
 | `endcap_j2_ring.stl`, `.step` | J2-end ring, plain. Identical to `endcap_j1_ring`. |
 | `endcap_j2_ring_mount1.stl`, `.step` | J2-end ring with one M5 mounting foot, on the left seen from outside the J2 end. |
-| `endcap_j2_body.stl`, `endcap_j2_top.stl`, `endcap_j2_spacer.stl` (and `.step`) | J2-end cap body, top piece and spacer. First version, not yet test-printed. |
+| `endcap_j2_body.stl`, `endcap_j2_top.stl`, `endcap_j2_spacer.stl` (and `.step`) | J2-end cap body, top piece and spacer. |
 | `endcap_j2_assembly.step` | J2-end parts in place, for viewing in CAD. |
 
 ## Rings and mounting feet
@@ -25,7 +25,7 @@ All the rings have the same outline and thickness, because both caps use the sam
 **Mounting feet** (for M5 socket-head bolts going down into a bracket or plate under the enclosure):
 - 13 mm long out from the ring's side, 6 mm thick, flush with the ring's bottom and running its full depth (12.3 mm), with a 1.5 mm gusset up the ring's side.
 - 5.5 mm hole, 6.5 mm out from the ring's side, leaving 3.75 mm of wall beyond it. An 8.5 mm head clears the gusset.
-- The two-foot ring is 70.6 mm wide, a one-foot ring 57.6 mm.
+- The two-foot ring is 72.6 mm wide, a one-foot ring 59.6 mm.
 
 **One-foot rings:** the J1 and J2 versions are mirror images, not the same part. Each puts its foot on the same side of the box (board Y above 119.15, i.e. the side away from the BLE module), so one bracket along that side takes both bolts. At the J2 end that also keeps the bolt away from the antenna.
 
@@ -34,16 +34,16 @@ All the rings have the same outline and thickness, because both caps use the sam
 Four parts, laid out like Hammond's own end: a ring (the bezel) over the tube end, a cap plate inside it in two pieces (the C-shaped body and the top piece), and a spacer on the board.
 
 **Ring** (the bezel):
-- The bezel's outline (44.6 × 25.1 mm). A 3 mm skirt fits over the tube end.
+- 46.6 × 27.1 mm: Hammond's bezel outline (44.6 × 25.1 mm) grown 1 mm each side, for strength in ASA. A 3 mm skirt, 1.9 mm thick, fits over the tube end.
 - A 1.6 mm web sits between the tube end and the cap. Its opening matches the tube's inside, with bosses round the two tube screws. The board's edge stops against it.
-- A 1.5 mm wall round the cap's edge, flush with the cap's outer face. It holds the cap pieces in place sideways and up and down, and covers the top piece's screw heads.
-- The tube screws pass through the cap and then the web, so tightening them clamps cap and ring to the tube, as on Hammond's end. Hammond's bezel is 1.4 mm web and 1.1 mm wall; these are thicker for ASA.
+- A 2.5 mm wall round the cap's edge, flush with the cap's outer face. It holds the cap pieces in place sideways and up and down, and covers the top piece's screw heads.
+- The tube screws pass through the cap and then the web, so tightening them clamps cap and ring to the tube, as on Hammond's end. Hammond's bezel is 1.4 mm web, 1.1 mm wall and 0.9 mm skirt; these are thicker for ASA.
 - Or use one of the mounting rings above: same ring with M5 feet.
 - **The ring is a closed loop round the wire bundle.** Thread it onto the bundle before soldering the wires to J1, or before pinning them into the plug. After that it stays on the harness: when the cap is off, it slides loose along the wires.
 
 **Cap body** (C-shaped):
 - A 7.7 mm plate, 41.3 × 21.8 mm, sitting in the ring on its web. Two countersunk holes take Hammond's screws into the tube's screw channels.
-  - The screw holes are counterbored above the countersinks, so the screws reach 0.15 mm less far into the tube than through Hammond's plate. The counterbores break through the plate's side edges; the ring's wall closes them, and the screw heads (5.45 mm) clear it.
+  - The screw holes are counterbored above the countersinks, The screw heads sit 4.65 mm below the plate's outer face (the countersinks' tops are 3.05 mm above its inner face), so the screws reach about 1.6 mm less far into the tube than through Hammond's plate: Hammond's 8 mm screws still bite about 3.3 mm into the screw channels. 10 mm screws of the same type bring that back to about 5 mm. The counterbores break through the plate's side edges; the ring's wall closes them, and the screw heads (5.45 mm) clear it.
 - **Grommet seat:** the lower half of the seat for a standard rubber grommet: 5/16" ID × 5/8" OD, for a 7/16" hole in a 1/16" panel (e.g. Lawson 3430).
   - The grommet's inner flange won't fit above the spacer, so it sits in a pocket inside the thick plate. From the outside in: a 1/16" outer web with an 11.7 mm hole for the grommet (7/16" is 11.1 mm; 11.2 mm printed too tight), the pocket, then a 2.6 mm inner web with an 8.6 mm hole (the grommet's 7.9 mm bore plus 0.7 mm) on the same centre.
 
@@ -104,5 +104,21 @@ Things to check:
 - only the tie slots under the spacer and lips.
 
 The PCB has only 3 component 3D models, so component clearance was checked from footprint pads.
+
+## J2 cap
+
+The same design as the J1 cap (ring, C-shaped body, removable top piece, tied spacer); `endcap_j2.py` reuses `endcap_j1.py`'s ring, tube-screw holes and plate, so only the differences are listed here.
+
+- **J2:** 4 wires (20 AWG), centred 8.85 mm left of the tube's centre seen from outside; tie slots 9 mm apart; pads 7.7 mm in from the board edge.
+- **Grommet:** sold as 5/16" (the panel hole size). Assumed 3/16" (4.76 mm) bore and 1/2" (12.7 mm) OD, with the same flanges and groove as J1's grommet. Panel hole 8.5 mm (5/16" plus the 0.6 mm J1's hole needed), back hole 5.5 mm. Measure yours and set the `GROMMET_*` values in `endcap_j2.py`.
+- **Grommet position:** 2.85 mm right of J2's centre (X −6.0), so its pocket stays 1 mm clear of the left tube screw's counterbore. Same height rule as J1: the bore bottom is level with the spacer's trough.
+- **Spacer:** 7.6 mm wide (flush with J2's tie slots), 3.5 mm trough height, 5.5 mm long (1 mm short of the pads), lips as on J1. The funnel runs at an angle, from the grommet bore at the cap to J2's centre at the far end (radius 6 mm there); the wall tops are 0.75 mm above the trough. Between the board edge and the cap it is widened to the right, under the moved bore.
+- **Top piece:** one M2.6 join screw, on the right (X +3.65). A left one has no room: its pilot would run into the left tube screw's counterbore. The crossbar's left end sits on its shoulder under a lap flap, and the ring's wall holds the top piece in.
+- **Antenna:** the BLE module's antenna is behind the right half of this cap. Keep metal away from it: the one-foot ring's foot is on the left. The join screw is about 1 cm from the module; a nylon M2.6 screw avoids any doubt, or leave it out.
+- **Board length:** the board is 78 mm long and the tube 80 mm. With the board against the J1 ring, its J2 edge is 2 mm inside the tube, so the J2 spacer ends 2 mm short of the J2 cap. The wires are still supported by the spacer and the grommet; the board can move up to 2 mm lengthways.
+
+Assembly, taking it off and printing are as for J1.
+
+**Board-to-tube clearance:** C6 and the fuse F3 are 1.1 mm from the tube's side walls, 0.5 mm with the board pushed fully sideways in its slot (it cannot go further). Put a strip of polyimide (Kapton) tape along the inside of each side wall, above the slot, the full length of the tube, as insulation against rubbing through the conformal coat and anodising.
 
 Hammond's model is not in this repo (see `../datasheets.md`). To regenerate the parts: `pip install cadquery`, then `python endcap_j1.py` and `python endcap_j2.py`.
