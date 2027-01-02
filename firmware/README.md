@@ -7,7 +7,7 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
 
 | Path | What |
 |---|---|
-| `docs/` | `can_protocol.md` (brain ↔ gauge CAN), `cubemx_checklist.md` (CubeMX settings and BLE stack install). |
+| `docs/` | `can_protocol.md` (brain ↔ gauge CAN), `ota.md` (firmware updates from the phone), `cubemx_checklist.md` (CubeMX settings and BLE stack install). |
 | `cb750_brain/` | CubeIDE project (generated from `cb750_brain.ioc`). Hand-written files: `Core/Src/app_main.c`, `port_stm32.c`, `ble_glue.c`, `bringup_hw_stm32.c`; hooks in the `USER CODE` blocks of `main.c`, `rtc.c` and `STM32_WPAN/App/app_ble.c`. |
 | `app/` | Hand-written, hardware-independent modules. Added to the CubeIDE project's source and include paths. |
 | `app/port.h` | The only hardware interface the modules use (SPI + chip selects, ms tick, IRQ lock, log). Implement it once in the CubeIDE project on top of HAL. |
@@ -52,10 +52,8 @@ Firmware for the CB750K brain board (STM32WB1MMC = STM32WB15 module). Hardware: 
   Template** with that service. Don't just disable Custom P2P Server: with no other service CubeMX deletes
   `app_ble.c` and its USER CODE. Custom Template with zero services doesn't compile either (empty enum in
   `custom_stm.h`, and its pairing `case`s duplicate ours in `BLUE_EVT`; move ours out when switching).
-- Bootloader / OTA. **Decision pending:** what sends a brain update from the phone. ANCS and the clock need no
-  app, but a BLE firmware upload does: our own iOS app, or a general-purpose BLE tool from the App Store (clunkier,
-  nothing to write). SWD works on the bench, but the brain is sealed on the bike. Decide before designing the BLE
-  update service.
+- Bootloader / OTA: not built. Decided 2027-01-02: ST BLE Sensor app + our copy of ST's `BLE_Ota` loader,
+  routing brain and gauge images by a file header. Design and bench checks in `docs/ota.md`.
 
 ## Placeholders to confirm
 

@@ -65,4 +65,5 @@ also talks to an iPhone (ANCS notifications, CTS clock).
 - At first board: install the BLE stack, check SFSA = 0x45, then follow `firmware/bringup/CHECKLIST.md`.
 - Harness connectors: Deutsch DTM: J1A 8-pin (power, grounds, engine), J1B 6-pin (lamps, speed, AUX), J2 4-pin.
   Cavity map in `hardware/brain_revA/WIRING.md`.
-- Open decisions: OTA/phone-app approach; AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.
+- OTA: ST BLE Sensor app + our copy of ST's BLE_Ota loader (decided 2027-01-02, design in `firmware/docs/ota.md`).
+- Open decisions: AUX pin use (ignition sense vs. oil pressure sensor); VBAT backup cell for Rev B.

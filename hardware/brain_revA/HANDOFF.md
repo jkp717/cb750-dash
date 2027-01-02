@@ -176,11 +176,10 @@ Module list and status: `../../firmware/README.md`. CAN messages: `../../firmwar
 
 - **Odometer/trip/maintenance in FRAM:** integer metres, two copies with sequence number + CRC, saved every 100 ms while the distance changes. No brownout save (decided 2026-12-05): key-off normally happens stopped; power lost while moving costs at most ~0.1 s of travel.
 - **BLE (iPhone, no app):** GATT **client** for Apple **ANCS** (incoming/missed calls with caller name, texts from Messages) and **CTS** (clock). Bond once in iOS Bluetooth settings, reconnect at key-on. Decline-call via ANCS (button B long press on the gauge → CAN → brain). Alerts go to the gauge over CAN. Out of scope: navigation, Android.
-- **OTA (not built yet):**
-  - Brain: phone sends the image over BLE → W25Q128 → small bootloader verifies and copies to internal flash; previous image kept as fallback.
-  - Gauge: brain stores gauge firmware + graphics in W25Q128 and relays them over CAN-FD to the gauge bootloader.
-  - Only with the bike stopped, in neutral, from the bonded phone. SWD is the last-resort recovery.
-  - Flash budget: CPU1 has 138 KB below the BLE stack (see `CLAUDE.md`).
+- **OTA (not built yet; design in `../../firmware/docs/ota.md`):**
+  - From the iPhone with ST's ST BLE Sensor app. Brain reboots into a loader (our copy of ST's `BLE_Ota`, first 28 KB of flash); the file's header says whether it's for the brain (written to internal flash) or the gauge (written to the W25Q128, relayed over CAN-FD to the gauge bootloader).
+  - Only with the bike stopped, in neutral, from the bonded phone. Watchdog and a key-on switch combination get back into update mode if a new firmware is broken. SWD is the last-resort recovery.
+  - Flash budget: CPU1 firmware 110 KB (0x08007000 up to the BLE stack).
 - **Debug:** USART1 TX log at 115200 on TP5.
 
 ### Gauge-side behaviour the brain must support
